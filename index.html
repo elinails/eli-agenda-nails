@@ -778,6 +778,38 @@
             min-width: 84px;
         }
 
+        /* ── I101 · precio individual ───────────────────────────────────── */
+        .precio-lista-tachado {
+            display: block;
+            color: var(--ink-soft);
+            font-size: 11px;
+            font-weight: 400;
+            opacity: .75;
+            font-variant-numeric: tabular-nums;
+        }
+        .precio-tipo-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 3px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            background: var(--gold-soft, rgba(190, 158, 111, .16));
+            color: var(--gold-ink);
+            border: 1px solid rgba(190, 158, 111, .35);
+        }
+        .precio-tipo-chip.amiga { background: rgba(197, 142, 130, .16); color: #8C4A3C; border-color: rgba(197, 142, 130, .38); }
+        .precio-tipo-chip.promo { background: rgba(143, 183, 143, .18); color: #2E6B3E; border-color: rgba(143, 183, 143, .42); }
+        .precio-tipo-chip.ajuste { background: rgba(190, 158, 111, .18); color: var(--gold-ink); border-color: rgba(190, 158, 111, .45); }
+        .precio-preview-descuento { color: #2E6B3E; font-weight: 600; }
+        .precio-preview-recargo { color: var(--cancelled); font-weight: 600; }
+        .precio-preview-neutro { color: var(--ink-soft); }
+
         /* ── badge de estado ── */
         .badge {
             display: inline-flex;
@@ -3215,6 +3247,11 @@
                         <option value="completed">Realizado</option>
                         <option value="cancelled">Cancelado</option>
                     </select>
+                    <select id="price-filter" class="flex-1 md:flex-none min-w-0 px-4 py-2 rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-eli-lilac focus:border-transparent">
+                        <option value="all">Todos los precios</option>
+                        <option value="ajuste">Con ajuste</option>
+                        <option value="promo">Solo promos</option>
+                    </select>
                     <input type="date" id="date-filter" class="flex-1 md:flex-none min-w-0 px-4 py-2 rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-eli-lilac focus:border-transparent">
                     <button id="export-excel" class="export-btn w-full md:w-auto px-4 py-2.5 rounded-lg font-medium">
                         <i class="fas fa-file-excel mr-2"></i> Exportar
@@ -3306,9 +3343,10 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label for="appointment-price" class="block text-sm font-medium text-ink-soft mb-1">Precio ($)</label>
-                                <input type="number" id="appointment-price" min="0" step="100" inputmode="decimal" readonly
+                                <label for="appointment-price" class="block text-sm font-medium text-ink-soft mb-1">Precio acordado ($)</label>
+                                <input type="number" id="appointment-price" min="0" step="100" inputmode="decimal"
                                        class="input-field w-full px-4 py-2 rounded-lg border border-line focus:outline-none">
+                                <p id="precio-ayuda" class="hidden text-xs text-ink-soft mt-1"></p>
                             </div>
                             <div>
                                 <label for="appointment-status" class="block text-sm font-medium text-ink-soft mb-1">Estado <span class="text-st-pending font-bold" aria-hidden="true">*</span></label>
@@ -3320,6 +3358,31 @@
                                     <option value="cancelled">Cancelado</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <!-- I101 · precio individual (lista / amiga / promo / ajuste) -->
+                        <div class="mt-4" id="precio-ajuste-bloque">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="appointment-precio-tipo" class="block text-sm font-medium text-ink-soft mb-1">Tipo de precio</label>
+                                    <select id="appointment-precio-tipo"
+                                            class="input-field w-full px-4 py-2 rounded-lg border border-line focus:outline-none">
+                                        <option value="lista">Precio de lista</option>
+                                        <option value="amiga">Precio de amiga</option>
+                                        <option value="promo">Promoción</option>
+                                        <option value="ajuste">Ajuste manual</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="appointment-precio-motivo" class="block text-sm font-medium text-ink-soft mb-1">
+                                        Motivo <span id="precio-motivo-req" class="text-st-pending font-bold hidden" aria-hidden="true">*</span>
+                                    </label>
+                                    <input type="text" id="appointment-precio-motivo" maxlength="200"
+                                           placeholder="Ej.: promo de temporada"
+                                           class="input-field w-full px-4 py-2 rounded-lg border border-line focus:outline-none">
+                                </div>
+                            </div>
+                            <p id="precio-preview" class="hidden text-xs mt-2 leading-snug" role="status" aria-live="polite"></p>
                         </div>
 
                         <div class="mt-4">
@@ -4654,6 +4717,12 @@
             const appointmentDateInput = document.getElementById('appointment-date');
             const appointmentTimeInput = document.getElementById('appointment-time');
             const appointmentPriceInput = document.getElementById('appointment-price');
+            const precioAyuda = document.getElementById('precio-ayuda');
+            const precioTipoInput = document.getElementById('appointment-precio-tipo');
+            const precioMotivoInput = document.getElementById('appointment-precio-motivo');
+            const precioMotivoReq = document.getElementById('precio-motivo-req');
+            const precioPreview = document.getElementById('precio-preview');
+            const precioAjusteBloque = document.getElementById('precio-ajuste-bloque');
                 const appointmentSenaInput = document.getElementById('appointment-sena');
                 const senaAyuda = document.getElementById('sena-ayuda');
             const appointmentNotesInput = document.getElementById('appointment-notes');
@@ -4668,6 +4737,7 @@
             
             const searchInput = document.getElementById('search-input');
             const statusFilter = document.getElementById('status-filter');
+            const priceFilter = document.getElementById('price-filter');
             const dateFilter = document.getElementById('date-filter');
             const exportExcelBtn = document.getElementById('export-excel');
             
@@ -5638,6 +5708,118 @@
                 return Math.max(0, parseInt(appointmentPriceInput && appointmentPriceInput.value, 10) || 0);
             }
 
+            // ── I101 · precio individual del turno ───────────────────────
+            // turnoEditando guarda la fila original mientras se edita.
+            // Permite conservar descuento_puntos (fix P1-1) y el snapshot
+            // de precio_lista sin pedírselo de nuevo al usuario.
+            let turnoEditando = null;
+
+            function precioAcordado() {
+                return precioDelFormulario();
+            }
+
+            function precioListaDelServicio() {
+                const select = document.getElementById('service-type');
+                const opcion = select && select.options ? select.options[select.selectedIndex] : null;
+                const crudo = opcion && opcion.dataset ? Number(opcion.dataset.precio) : NaN;
+                return Number.isFinite(crudo) && crudo > 0 ? crudo : 0;
+            }
+
+            function precioListaActual() {
+                if (turnoEditando && Number(turnoEditando.precioLista) > 0) {
+                    return Number(turnoEditando.precioLista);
+                }
+                return precioListaDelServicio();
+            }
+
+            function tipoPrecioElegido() {
+                return normalizarPrecioTipo(precioTipoInput && precioTipoInput.value);
+            }
+
+            function motivoPrecioElegido() {
+                return String((precioMotivoInput && precioMotivoInput.value) || '').trim();
+            }
+
+            // Pinta la ayuda bajo el precio y la vista previa lista vs acordado.
+            function pintarPreviewPrecio() {
+                const tipo = tipoPrecioElegido();
+                const lista = precioListaActual();
+                const acordado = precioAcordado();
+
+                if (precioMotivoReq) {
+                    precioMotivoReq.classList.toggle('hidden', tipo !== 'ajuste');
+                }
+
+                // Ayuda contextual bajo el input de precio
+                if (precioAyuda) {
+                    let ayuda = '';
+                    const cerrado = turnoEditando && turnoCerrado(turnoEditando);
+                    if (cerrado) {
+                        ayuda = 'Turno cerrado: el precio ya no se puede modificar.';
+                    } else if (esStaff() && !esOwner()) {
+                        ayuda = 'Solo la dueña puede cambiar el precio. Se usa el precio de lista.';
+                    } else if (lista <= 0 && acordado <= 0) {
+                        ayuda = 'Elegí un servicio para traer el precio de lista.';
+                    } else if (acordado <= 0) {
+                        ayuda = 'El precio quedó en $0.';
+                    }
+                    precioAyuda.textContent = ayuda;
+                    precioAyuda.classList.toggle('hidden', !ayuda);
+                }
+
+                if (!precioPreview) return;
+
+                if (lista <= 0 && acordado <= 0) {
+                    precioPreview.textContent = '';
+                    precioPreview.classList.add('hidden');
+                    return;
+                }
+
+                precioPreview.classList.remove('hidden');
+                const dif = lista - acordado;          // > 0 descuento, < 0 recargo
+                const pct = lista > 0 ? Math.round((dif / lista) * 100) : 0;
+
+                if (lista > 0 && dif === 0) {
+                    precioPreview.className = 'text-xs mt-2 leading-snug precio-preview-neutro';
+                    precioPreview.textContent = 'Precio de lista ' + money(lista) + ' · sin diferencia.';
+                    return;
+                }
+
+                if (dif > 0) {
+                    precioPreview.className = 'text-xs mt-2 leading-snug';
+                    precioPreview.innerHTML =
+                        'Lista <s>' + money(lista) + '</s> → acordado <strong>' + money(acordado) + '</strong>' +
+                        ' · <span class="precio-preview-descuento">descuento ' + money(dif) + ' (' + pct + '%)</span>';
+                } else if (dif < 0) {
+                    precioPreview.className = 'text-xs mt-2 leading-snug';
+                    precioPreview.innerHTML =
+                        'Lista ' + money(lista) + ' → acordado <strong>' + money(acordado) + '</strong>' +
+                        ' · <span class="precio-preview-recargo">recargo ' + money(-dif) + ' (' + Math.abs(pct) + '%)</span>';
+                } else {
+                    precioPreview.className = 'text-xs mt-2 leading-snug precio-preview-neutro';
+                    precioPreview.textContent = 'Sin precio de lista para comparar.';
+                }
+            }
+
+            // Bloquea (o libera) los campos de precio según rol y estado.
+            function aplicarPermisosPrecio() {
+                const cerrado = !!(turnoEditando && turnoCerrado(turnoEditando));
+                const sinPermiso = esStaff() && !esOwner();
+                const bloquear = cerrado || sinPermiso;
+
+                if (appointmentPriceInput) appointmentPriceInput.disabled = bloquear;
+                if (precioTipoInput) precioTipoInput.disabled = bloquear;
+                if (precioMotivoInput) precioMotivoInput.disabled = bloquear;
+
+                if (sinPermiso && !cerrado) {
+                    if (precioTipoInput) precioTipoInput.value = 'lista';
+                    const lista = precioListaActual();
+                    if (lista > 0 && appointmentPriceInput) appointmentPriceInput.value = lista;
+                }
+
+                pintarPreviewPrecio();
+            }
+
             function topeEnPuntos() {
                 return Math.floor(precioDelFormulario() * TOPE_PUNTOS);
             }
@@ -5671,8 +5853,29 @@
             }
 
             function actualizarBloquePuntos() {
-                const { bloque, input } = vinculoPuntos();
+                const { bloque, input, ayuda } = vinculoPuntos();
                 if (!bloque) return;
+
+                // I101 · en edición los puntos NO se vuelven a canjear:
+                // se muestran los ya aplicados y el input queda bloqueado.
+                if (turnoEditando) {
+                    const ya = Math.floor(Number(turnoEditando.descuentoPuntos) || 0);
+                    bloque.classList.toggle('hidden', ya <= 0);
+                    if (input) {
+                        input.value = ya > 0 ? String(ya) : '';
+                        input.disabled = true;
+                    }
+                    if (ayuda) {
+                        ayuda.textContent = ya > 0
+                            ? '⭐ ' + ya.toLocaleString('es-AR') +
+                              ' Elima Points ya aplicados. No se vuelven a canjear al guardar.'
+                            : '';
+                    }
+                    return;
+                }
+
+                if (input) input.disabled = false;
+
                 const clienteId = tomarId('appointment-cliente-id');
                 const hayPuntos = saldoPuntosClienta > 0 && topeEnPuntos() > 0;
                 bloque.classList.toggle('hidden', !(clienteId && hayPuntos));
@@ -6183,9 +6386,15 @@
             function actualizarAyudaSena() {
                 if (!senaAyuda) return;
                 const sena = Number(appointmentSenaInput && appointmentSenaInput.value) || 0;
-                const precio = Number(appointmentPriceInput && appointmentPriceInput.value) || 0;
+                const acordado = Number(appointmentPriceInput && appointmentPriceInput.value) || 0;
+                // I101 · en edición el input trae el precio acordado; el saldo
+                // real descuenta los puntos ya canjeados en ese turno.
+                const puntosAplicados = turnoEditando
+                    ? Math.max(0, Math.floor(Number(turnoEditando.descuentoPuntos) || 0))
+                    : 0;
+                const neto = Math.max(0, acordado - puntosAplicados);
                 if (sena > 0) {
-                    senaAyuda.textContent = 'Saldo pendiente: ' + money(saldoPendiente(precio, sena));
+                    senaAyuda.textContent = 'Saldo pendiente: ' + money(saldoPendiente(neto, sena));
                     senaAyuda.classList.remove('hidden');
                 } else {
                     senaAyuda.textContent = '';
@@ -6211,6 +6420,7 @@
 
             function resetForm() {
                 appointmentForm.reset();
+                turnoEditando = null;            // I101 · volver a modo alta
                 appointmentIdInput.value = '';
                 const clienteIdReset = document.getElementById('appointment-cliente-id');
                 const servicioIdReset = document.getElementById('appointment-servicio-id');
@@ -6225,6 +6435,12 @@
                 saldoPuntosClienta = 0;
                 const { input: inputPuntos } = vinculoPuntos();
                 if (inputPuntos) inputPuntos.value = '';
+                // I101 · limpiar clasificación de precio
+                if (precioTipoInput) precioTipoInput.value = 'lista';
+                if (precioMotivoInput) precioMotivoInput.value = '';
+                if (precioPreview) { precioPreview.textContent = ''; precioPreview.classList.add('hidden'); }
+                if (precioAyuda) { precioAyuda.textContent = ''; precioAyuda.classList.add('hidden'); }
+                aplicarPermisosPrecio();
                 actualizarBloquePuntos();
                 saveBtn.classList.remove('hidden');
                 updateBtn.classList.add('hidden');
@@ -6283,6 +6499,20 @@
             async function saveAppointment() {
                 if (guardandoTurno) return;
 
+                const editando = appointmentIdInput.value;
+                const soloLista = esStaff() && !esOwner();
+                const cierreBloqueado = !!(turnoEditando && turnoCerrado(turnoEditando));
+
+                // I101 · clasificación del precio
+                let precioTipo = tipoPrecioElegido();
+                let precioMotivo = motivoPrecioElegido();
+                if (soloLista) { precioTipo = 'lista'; precioMotivo = ''; }
+
+                const acordado = precioAcordado();
+                const descuentoPrevio = (editando && turnoEditando)
+                    ? Math.floor(Number(turnoEditando.descuentoPuntos) || 0)
+                    : 0;
+
                 const appointment = {
                     clientName: clientNameInput.value.trim(),
                     serviceType: serviceTypeInput.value,
@@ -6290,7 +6520,13 @@
                     servicioId: tomarId('appointment-servicio-id'),
                     date: appointmentDateInput.value,
                     time: appointmentTimeInput.value,
-                    price: appointmentPriceInput.value ? parseInt(appointmentPriceInput.value) : 0,
+                    // OJO: price es el precio ACORDADO (antes de puntos).
+                    // Más abajo se le restan los puntos canjeados.
+                    price: acordado,
+                    precioLista: precioListaActual() || acordado,
+                    precioTipo: precioTipo,
+                    precioMotivo: precioMotivo,
+                    descuentoPuntos: descuentoPrevio,
                     sena: appointmentSenaInput && appointmentSenaInput.value ? parseInt(appointmentSenaInput.value) : 0,
                     notes: appointmentNotesInput.value.trim(),
                     status: appointmentStatusInput.value
@@ -6302,12 +6538,28 @@
                     return;
                 }
 
+                // I101 · el ajuste manual exige motivo
+                if (precioTipo === 'ajuste' && !appointment.precioMotivo) {
+                    mostrarBanner('El ajuste manual necesita un motivo (ej.: "Precio de amiga").', 'error');
+                    if (precioMotivoInput) { try { precioMotivoInput.focus(); } catch (e) { /* noop */ } }
+                    return;
+                }
+
+                // I101 · defensa extra: no tocar precio de un turno cerrado
+                if (cierreBloqueado) {
+                    const precioOriginal = Math.max(0, (Number(turnoEditando.price) || 0) + descuentoPrevio);
+                    if (acordado !== precioOriginal) {
+                        mostrarBanner('El turno ya está cerrado: no se puede cambiar el precio.', 'error');
+                        return;
+                    }
+                }
+
                 if (appointment.sena < 0) {
                     mostrarBanner('La seña no puede ser negativa.', 'error');
                     return;
                 }
                 if (appointment.sena > appointment.price) {
-                    mostrarBanner('La seña no puede ser mayor al precio del turno.', 'error');
+                    mostrarBanner('La seña no puede ser mayor al precio acordado del turno.', 'error');
                     return;
                 }
 
@@ -6321,7 +6573,6 @@
                     return;
                 }
 
-                const editando = appointmentIdInput.value;
                 guardandoTurno = true;
                 saveBtn.disabled = true;
                 updateBtn.disabled = true;
@@ -6331,13 +6582,19 @@
                         ? contexto.userId
                         : ((selectStaffTurno && selectStaffTurno.value) || contexto.userId);
 
-                    // I68 · descuento con puntos (solo al crear)
-                    const descuento = editando ? { usados: 0, neto: appointment.price }
-                                              : aplicarDescuentoPuntosEnvio(appointment.price);
+                    // I101 · en edición se CONSERVA el canje previo (fix P1-1):
+                    // price = acordado - puntos ya usados. Nunca se re-canjearon.
+                    const descuento = editando
+                        ? { usados: descuentoPrevio,
+                            neto: Math.max(0, appointment.price - descuentoPrevio) }
+                        : aplicarDescuentoPuntosEnvio(appointment.price);
                     let turnoConPuntos = null;
 
                     if (editando) {
                         const filaEdicion = toDb(appointment);
+                        // price que va a la base es el NETO; descuento_puntos se conserva
+                        filaEdicion.price = descuento.neto;
+                        filaEdicion.descuento_puntos = descuento.usados;
                         if (staffElegido) filaEdicion.staff_user_id = staffElegido;
                         const { error } = await supabase.from('turnos')
                             .update(filaEdicion)
@@ -6490,6 +6747,18 @@
                 if (filter.status && filter.status !== 'all') {
                     appointments = appointments.filter(app => app.status === filter.status);
                 }
+
+                // I101 · filtro por clasificación de precio
+                if (filter.price && filter.price !== 'all') {
+                    if (filter.price === 'ajuste') {
+                        appointments = appointments.filter(app => {
+                            const tipo = normalizarPrecioTipo(app.precioTipo);
+                            return tipo === 'amiga' || tipo === 'ajuste';
+                        });
+                    } else if (filter.price === 'promo') {
+                        appointments = appointments.filter(app => normalizarPrecioTipo(app.precioTipo) === 'promo');
+                    }
+                }
                 
                 if (filter.date) {
                     appointments = appointments.filter(app => app.date === filter.date);
@@ -6508,7 +6777,10 @@
             function renderAppointmentsList(appointments, filter = {}) {
                 appointmentsList.innerHTML = '';
                 
-                const hasFilter = !!(filter.search || (filter.status && filter.status !== 'all') || filter.date);
+                const hasFilter = !!(filter.search ||
+                                     (filter.status && filter.status !== 'all') ||
+                                     (filter.price && filter.price !== 'all') ||
+                                     filter.date);
                 
                 if (appointments.length === 0) {
                     const box = document.createElement('div');
@@ -6577,6 +6849,25 @@
                     const price = document.createElement('div');
                     price.className = 'appt-price';
                     price.textContent = appointment.price ? formatMoney(appointment.price) : '—';
+
+                    // I101 · precio de lista tachado + chip de clasificación
+                    const tipoPrecio = normalizarPrecioTipo(appointment.precioTipo);
+                    const listaPrecio = Math.max(0, Number(appointment.precioLista) || 0);
+                    const puntosPrecio = Math.max(0, Math.floor(Number(appointment.descuentoPuntos) || 0));
+                    const acordadoPrecio = Math.max(0, (Number(appointment.price) || 0) + puntosPrecio);
+                    if (listaPrecio > 0 && acordadoPrecio !== listaPrecio) {
+                        const listaEl = document.createElement('s');
+                        listaEl.className = 'precio-lista-tachado';
+                        listaEl.textContent = formatMoney(listaPrecio);
+                        price.appendChild(listaEl);
+                    }
+                    if (tipoPrecio !== 'lista') {
+                        const chip = document.createElement('span');
+                        chip.className = 'precio-tipo-chip ' + tipoPrecio;
+                        chip.textContent = etiquetaPrecioTipo(tipoPrecio);
+                        if (appointment.precioMotivo) chip.title = appointment.precioMotivo;
+                        price.appendChild(chip);
+                    }
                     
                     const badge = document.createElement('span');
                     badge.className = 'badge ' + appointment.status;
@@ -6608,6 +6899,7 @@
                 loadAppointmentsList({
                     search: this.value,
                     status: statusFilter.value,
+                    price: priceFilter ? priceFilter.value : 'all',
                     date: dateFilter.value
                 });
             });
@@ -6616,14 +6908,28 @@
                 loadAppointmentsList({
                     search: searchInput.value,
                     status: this.value,
+                    price: priceFilter ? priceFilter.value : 'all',
                     date: dateFilter.value
                 });
             });
+
+            // I101 · filtro por tipo de precio
+            if (priceFilter) {
+                priceFilter.addEventListener('change', function() {
+                    loadAppointmentsList({
+                        search: searchInput.value,
+                        status: statusFilter.value,
+                        price: this.value,
+                        date: dateFilter.value
+                    });
+                });
+            }
             
             dateFilter.addEventListener('change', function() {
                 loadAppointmentsList({
                     search: searchInput.value,
                     status: statusFilter.value,
+                    price: priceFilter ? priceFilter.value : 'all',
                     date: this.value
                 });
             });
@@ -7754,6 +8060,10 @@
                     date: fecha,
                     time: hora,                    price: r.price || 0,
                     descuentoPuntos: Number(r.descuento_puntos) || 0,
+                    // I101 · precio individual
+                    precioLista: r.precio_lista != null ? Number(r.precio_lista) : null,
+                    precioTipo: normalizarPrecioTipo(r.precio_tipo),
+                    precioMotivo: r.precio_motivo || '',
                     sena: Number(r.sena) || 0,
                     metodoPago: normalizarMetodo(r.metodo_pago),
                     staffUserId: r.staff_user_id || null,
@@ -7776,10 +8086,37 @@
                     notes: a.notes,
                     status: normalizarEstado(a.status)
                 };
+                // I101 · precio individual (snapshot + clasificación + motivo)
+                if (a.precioLista != null && Number(a.precioLista) >= 0) {
+                    fila.precio_lista = Number(a.precioLista);
+                }
+                fila.precio_tipo = normalizarPrecioTipo(a.precioTipo);
+                const motivo = String(a.precioMotivo || '').trim();
+                fila.precio_motivo = motivo ? motivo.slice(0, 200) : null;
                 fila[COLS.date] = a.date;
                 fila[COLS.time] = a.time;
                 if (contexto.salonId) fila.salon_id = contexto.salonId;
                 return fila;
+            }
+
+            // I101 · helper de clasificación de precio
+            function normalizarPrecioTipo(valor) {
+                const tipo = String(valor || '').trim().toLowerCase();
+                return (tipo === 'amiga' || tipo === 'promo' || tipo === 'ajuste') ? tipo : 'lista';
+            }
+
+            function etiquetaPrecioTipo(valor) {
+                const tipo = normalizarPrecioTipo(valor);
+                if (tipo === 'amiga') return 'Amiga';
+                if (tipo === 'promo') return 'Promo';
+                if (tipo === 'ajuste') return 'Ajuste';
+                return 'Lista';
+            }
+
+            // ¿El turno ya no admite cambios de precio? (misma regla que el trigger)
+            function turnoCerrado(turno) {
+                const estado = normalizarEstado(turno && turno.status);
+                return estado === 'completed' || estado === 'cancelled';
             }
 
             // Si la tabla usa appointment_date/appointment_time, se detecta solo.
@@ -10928,6 +11265,7 @@
                         const idOcultoReset = document.getElementById('appointment-servicio-id');
                         if (idOcultoReset) idOcultoReset.value = '';
                         if (appointmentPriceInput) appointmentPriceInput.value = '';
+                        pintarPreviewPrecio();
                         mostrarSeccion('ajustes');
                         const panelServicios = document.getElementById('servicios-list');
                         if (panelServicios && panelServicios.scrollIntoView) {
@@ -10938,11 +11276,24 @@
                     }
                     const opcion = selectServicioTurno.options[selectServicioTurno.selectedIndex];
                     const idOculto = document.getElementById('appointment-servicio-id');
-                    if (idOculto) idOculto.value = opcion && opcion.dataset.id ? opcion.dataset.id : '';
+                    if (idOculto) idOculto.value = opcion && opcion.dataset ? opcion.dataset.id : '';
                     const precio = opcion && opcion.dataset ? opcion.dataset.precio : '';
                     if (appointmentPriceInput) {
                         appointmentPriceInput.value = (precio !== '' && precio != null) ? precio : '';
                     }
+                    // I101 · al cambiar de servicio el precio vuelve a "lista"
+                    if (precioTipoInput && !precioTipoInput.disabled) {
+                        precioTipoInput.value = 'lista';
+                        if (precioMotivoInput) precioMotivoInput.value = '';
+                    }
+                    pintarPreviewPrecio();
+                });
+
+                // I101 · vista previa en vivo del precio
+                [appointmentPriceInput, precioTipoInput, precioMotivoInput].forEach(function (campo) {
+                    if (!campo) return;
+                    campo.addEventListener('input', pintarPreviewPrecio);
+                    campo.addEventListener('change', pintarPreviewPrecio);
                 });
             }            // ─────────────────────────────────────────────────────────────
             // Tema claro / oscuro
@@ -13128,7 +13479,56 @@
                 document.getElementById('modal-service').textContent = appointment.serviceType;
                 document.getElementById('modal-date').textContent = formatDate(appointment.date);
                 document.getElementById('modal-time').textContent = appointment.time;
-                document.getElementById('modal-price').textContent = `$${appointment.price || '--'}`;
+
+                // I101 · precio con detalle de lista / descuento / motivo
+                const precioEl = document.getElementById('modal-price');
+                if (precioEl) {
+                    precioEl.textContent = '';
+                    const monto = document.createElement('span');
+                    monto.textContent = appointment.price ? formatMoney(appointment.price) : '—';
+                    precioEl.appendChild(monto);
+
+                    const tipo = normalizarPrecioTipo(appointment.precioTipo);
+                    const lista = Math.max(0, Number(appointment.precioLista) || 0);
+                    const puntosUsados = Math.max(0, Math.floor(Number(appointment.descuentoPuntos) || 0));
+                    const acordado = Math.max(0, (Number(appointment.price) || 0) + puntosUsados);
+
+                    if (tipo !== 'lista') {
+                        const chip = document.createElement('span');
+                        chip.className = 'precio-tipo-chip ' + tipo;
+                        chip.textContent = etiquetaPrecioTipo(tipo);
+                        chip.style.marginLeft = '8px';
+                        precioEl.appendChild(chip);
+                    }
+
+                    if (lista > 0 && acordado !== lista) {
+                        const dif = lista - acordado;
+                        const pct = Math.round((dif / lista) * 100);
+
+                        const detalle = document.createElement('span');
+                        detalle.className = 'precio-lista-tachado';
+                        detalle.style.textDecoration = 'none';
+
+                        const tachado = document.createElement('s');
+                        tachado.textContent = money(lista);
+                        detalle.appendChild(tachado);
+                        detalle.appendChild(document.createTextNode(
+                            dif > 0
+                                ? ' · descuento ' + money(dif) + ' (' + pct + '%)'
+                                : ' · recargo ' + money(-dif) + ' (' + Math.abs(pct) + '%)'
+                        ));
+                        precioEl.appendChild(detalle);
+                    }
+
+                    if (appointment.precioMotivo) {
+                        const motivo = document.createElement('span');
+                        motivo.className = 'precio-lista-tachado';
+                        motivo.style.textDecoration = 'none';
+                        motivo.textContent = 'Motivo: ' + appointment.precioMotivo;
+                        precioEl.appendChild(motivo);
+                    }
+                }
+
                 const senaTurno = Number(appointment.sena) || 0;
                 const bloqueSena = document.getElementById('modal-sena-bloque');
                 const bloqueSaldo = document.getElementById('modal-saldo-bloque');
@@ -13201,7 +13601,11 @@
             // Edit appointment
             function editAppointment(appointment) {
                 showView('new');
-                
+
+                // I101 · recordar la fila original: conserva descuento_puntos y
+                // el snapshot de precio_lista (fix P1-1).
+                turnoEditando = appointment;
+
                 asegurarOpcion(clientNameInput, appointment.clientName);
                 asegurarOpcion(serviceTypeInput, appointment.serviceType);
                 appointmentIdInput.value = appointment.id;
@@ -13213,21 +13617,34 @@
                 if (servicioIdOculto) servicioIdOculto.value = appointment.servicioId != null ? appointment.servicioId : '';
                 appointmentDateInput.value = appointment.date;
                 appointmentTimeInput.value = appointment.time;
-                appointmentPriceInput.value = appointment.price;
+
+                // El formulario trabaja con el precio ACORDADO (neto + puntos).
+                const puntosAplicados = Math.max(0, Math.floor(Number(appointment.descuentoPuntos) || 0));
+                appointmentPriceInput.value = Math.max(0, (Number(appointment.price) || 0) + puntosAplicados);
+
+                // I101 · clasificación guardada
+                if (precioTipoInput) precioTipoInput.value = normalizarPrecioTipo(appointment.precioTipo);
+                if (precioMotivoInput) precioMotivoInput.value = appointment.precioMotivo || '';
+
                 if (appointmentSenaInput) appointmentSenaInput.value = Number(appointment.sena) > 0 ? appointment.sena : '';
                 actualizarAyudaSena();
                 appointmentNotesInput.value = appointment.notes || '';
                 appointmentStatusInput.value = appointment.status;
                 const staffEditando = document.getElementById('appointment-staff');
                 if (staffEditando) staffEditando.value = appointment.staffUserId || contexto.userId || '';
-                
+
+                // Bloquea precio/tipo/motivo si el turno está cerrado o si es staff
+                aplicarPermisosPrecio();
+                actualizarBloquePuntos();
+                actualizarAyudaSena();
+
                 const tituloForm = document.getElementById('form-title');
                 if (tituloForm) tituloForm.textContent = 'Editar turno';
                 saveBtn.classList.add('hidden');
                 updateBtn.classList.remove('hidden');
                 deleteBtn.classList.remove('hidden');
                 whatsappBtn.classList.remove('hidden');
-                
+
                 updateBtn.onclick = saveAppointment;
                 deleteBtn.onclick = function() {
                     confirmDelete(appointment.id);
