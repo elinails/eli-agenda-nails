@@ -810,6 +810,31 @@
         .precio-preview-recargo { color: var(--cancelled); font-weight: 600; }
         .precio-preview-neutro { color: var(--ink-soft); }
 
+        /* I102 · atajos de precio (-10/-20/-30 %) */
+        .precio-rapido {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .precio-chip {
+            min-height: 30px;
+            padding: 0 11px;
+            border: 1px solid var(--line-strong, var(--line));
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink-soft);
+            font-family: 'Inter', sans-serif;
+            font-size: 11.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+        }
+        .precio-chip:hover:not(:disabled) { background: var(--blush-2); color: var(--ink); border-color: var(--gold); }
+        .precio-chip:disabled { opacity: .45; cursor: not-allowed; }
+        .precio-chip.activo { background: var(--gold-soft, rgba(190,158,111,.16)); color: var(--gold-ink); border-color: var(--gold); }
+
         /* ── badge de estado ── */
         .badge {
             display: inline-flex;
@@ -885,11 +910,42 @@
             border-radius: 6px;
             padding: 2px 5px;
             font-size: 11px;
+            font-weight: 600;
+            line-height: 1.25;
         }
-        .fc-event-pending   { background-color: var(--pending-tint) !important; border-left-color: var(--pending) !important; color: var(--pending-tint-ink); }
-        .fc-event-confirmed { background-color: var(--confirmed-tint) !important; border-left-color: var(--confirmed) !important; color: var(--confirmed-tint-ink); }
-        .fc-event-completed { background-color: var(--done-tint) !important; border-left-color: var(--done) !important; color: var(--done-tint-ink); }
-        .fc-event-cancelled { background-color: var(--cancelled-tint) !important; border-left-color: var(--cancelled) !important; color: var(--cancelled-tint-ink); }
+
+        /* I102 · CONTRASTE DE EVENTOS
+           FullCalendar trae `.fc-h-event .fc-event-main { color:#fff;
+           color: var(--fc-event-text-color,#fff) }` con especificidad (0,2,0),
+           así que pintar `color` en el contenedor no llega al título: quedaba
+           blanco sobre el tint claro (ratio 1.14:1). Se fija la variable que FC
+           sí respeta y se refuerza el color en los nodos internos. */
+        .fc-event-pending   { --fc-event-text-color: var(--pending-tint-ink);   background-color: var(--pending-tint)   !important; border-left-color: var(--pending)   !important; color: var(--pending-tint-ink); }
+        .fc-event-confirmed { --fc-event-text-color: var(--confirmed-tint-ink); background-color: var(--confirmed-tint) !important; border-left-color: var(--confirmed) !important; color: var(--confirmed-tint-ink); }
+        .fc-event-completed { --fc-event-text-color: var(--done-tint-ink);      background-color: var(--done-tint)      !important; border-left-color: var(--done)      !important; color: var(--done-tint-ink); }
+        .fc-event-cancelled { --fc-event-text-color: var(--cancelled-tint-ink); background-color: var(--cancelled-tint) !important; border-left-color: var(--cancelled) !important; color: var(--cancelled-tint-ink); }
+
+        /* Refuerzo: cubre .fc-h-event (mes/semana horizontal) y .fc-v-event (día) */
+        .fc .fc-event-pending   .fc-event-main,
+        .fc .fc-event-pending   .fc-event-title,
+        .fc .fc-event-pending   .fc-event-time,
+        .fc .fc-event-pending   a { color: var(--pending-tint-ink) !important; }
+
+        .fc .fc-event-confirmed .fc-event-main,
+        .fc .fc-event-confirmed .fc-event-title,
+        .fc .fc-event-confirmed .fc-event-time,
+        .fc .fc-event-confirmed a { color: var(--confirmed-tint-ink) !important; }
+
+        .fc .fc-event-completed .fc-event-main,
+        .fc .fc-event-completed .fc-event-title,
+        .fc .fc-event-completed .fc-event-time,
+        .fc .fc-event-completed a { color: var(--done-tint-ink) !important; }
+
+        .fc .fc-event-cancelled .fc-event-main,
+        .fc .fc-event-cancelled .fc-event-title,
+        .fc .fc-event-cancelled .fc-event-time,
+        .fc .fc-event-cancelled a { color: var(--cancelled-tint-ink) !important; }
+
         .fc-button-group { border-radius: 8px; overflow: hidden; }
 
         /* ── vista agenda (mobile) ── */
@@ -1535,6 +1591,29 @@
         .setting-note { font-size: 12px; color: var(--ink-soft); margin: 2px 0 0; }
 
         /* ── segmented ── */
+
+        /* I102 · cabecera de Agenda: pestañas + CTA de alta siempre visible */
+        .agenda-cab {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .agenda-cab .seg { margin-bottom: 0; }
+        .agenda-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 0 18px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .agenda-cta.hidden { display: none; }
 
         .seg-cal { margin-bottom: 14px; }
         @media (max-width: 767px) {
@@ -3197,12 +3276,17 @@
         
         <!-- Agenda: Calendario / Listado -->
         <section class="section" data-section="agenda">
-            <div class="seg" role="tablist" aria-label="Vista de agenda">
-                <button type="button" id="calendar-tab" class="nav-tab active" data-view="calendar" role="tab">
-                    <i class="fas fa-calendar-alt mr-2"></i> Calendario
-                </button>
-                <button type="button" id="appointments-tab" class="nav-tab" data-view="appointments" role="tab">
-                    <i class="fas fa-list mr-2"></i> Listado
+            <div class="agenda-cab">
+                <div class="seg" role="tablist" aria-label="Vista de agenda">
+                    <button type="button" id="calendar-tab" class="nav-tab active" data-view="calendar" role="tab">
+                        <i class="fas fa-calendar-alt mr-2"></i> Calendario
+                    </button>
+                    <button type="button" id="appointments-tab" class="nav-tab" data-view="appointments" role="tab">
+                        <i class="fas fa-list mr-2"></i> Listado
+                    </button>
+                </div>
+                <button type="button" id="nuevo-turno-btn" class="btn-primary agenda-cta">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Nuevo turno
                 </button>
             </div>
 
@@ -3344,8 +3428,14 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label for="appointment-price" class="block text-sm font-medium text-ink-soft mb-1">Precio acordado ($)</label>
-                                <input type="number" id="appointment-price" min="0" step="100" inputmode="decimal"
+                                <input type="number" id="appointment-price" min="0" step="1" inputmode="numeric"
                                        class="input-field w-full px-4 py-2 rounded-lg border border-line focus:outline-none">
+                                <div id="precio-rapido" class="precio-rapido" role="group" aria-label="Cálculo rápido del precio">
+                                    <button type="button" class="precio-chip" data-pct="0">Lista</button>
+                                    <button type="button" class="precio-chip" data-pct="10">−10%</button>
+                                    <button type="button" class="precio-chip" data-pct="20">−20%</button>
+                                    <button type="button" class="precio-chip" data-pct="30">−30%</button>
+                                </div>
                                 <p id="precio-ayuda" class="hidden text-xs text-ink-soft mt-1"></p>
                             </div>
                             <div>
@@ -4723,6 +4813,7 @@
             const precioMotivoReq = document.getElementById('precio-motivo-req');
             const precioPreview = document.getElementById('precio-preview');
             const precioAjusteBloque = document.getElementById('precio-ajuste-bloque');
+            const precioRapido = document.getElementById('precio-rapido');
                 const appointmentSenaInput = document.getElementById('appointment-sena');
                 const senaAyuda = document.getElementById('sena-ayuda');
             const appointmentNotesInput = document.getElementById('appointment-notes');
@@ -4800,6 +4891,8 @@
                     newAppointmentView.classList.remove('hidden');
                     resetForm();
                 }
+                // I102 · el CTA de alta no se duplica con el formulario abierto
+                if (nuevoTurnoBtn) nuevoTurnoBtn.classList.toggle('hidden', view === 'new');
                 if (fabNuevo) fabNuevo.classList.toggle('hidden', view === 'new');
             }
 
@@ -5580,8 +5673,9 @@
                 pintarSecciones();
                 // I69: al entrar a Agenda, refrescar solicitudes pendientes.
                 if (destino === 'agenda' && contexto.salonId) cargarSolicitudes();
-                // Ocultar FAB también al entrar a las nuevas vistas
-                if (fabNuevo) fabNuevo.classList.toggle('hidden', destino !== 'agenda' && destino !== 'billetera' && destino !== 'tienda');
+                // I102 · el FAB es SOLO un atajo de Agenda (antes se colaba en
+                // Billetera y Tienda por esta segunda asignación).
+                if (fabNuevo) fabNuevo.classList.toggle('hidden', destino !== 'agenda');
                 // I99 · el aviso de perfil no debe tapar el formulario en Ajustes.
                 try { actualizarBannerPerfil(); } catch (error) { /* aún sin contexto */ }
                 window.scrollTo({ top: 0, behavior: 'auto' });
@@ -5810,6 +5904,11 @@
                 if (appointmentPriceInput) appointmentPriceInput.disabled = bloquear;
                 if (precioTipoInput) precioTipoInput.disabled = bloquear;
                 if (precioMotivoInput) precioMotivoInput.disabled = bloquear;
+                if (precioRapido) {
+                    precioRapido.querySelectorAll('button').forEach(function (chip) {
+                        chip.disabled = bloquear;
+                    });
+                }
 
                 if (sinPermiso && !cerrado) {
                     if (precioTipoInput) precioTipoInput.value = 'lista';
@@ -5817,6 +5916,29 @@
                     if (lista > 0 && appointmentPriceInput) appointmentPriceInput.value = lista;
                 }
 
+                pintarPreviewPrecio();
+            }
+
+            // I102 · atajos de precio: aplica un % sobre el precio de lista.
+            // 0 = volver al precio de lista. No cambia el tipo elegido salvo
+            // que sea una rebaja sobre "lista" (ahí propone "promo").
+            function aplicarPorcentajePrecio(descuentoPct) {
+                const lista = precioListaActual();
+                if (lista <= 0) {
+                    mostrarBanner('Elegí un servicio para usar el cálculo por porcentaje.', 'error');
+                    return;
+                }
+                const pct = Math.max(0, Math.min(100, Number(descuentoPct) || 0));
+                const nuevo = Math.max(0, Math.round(lista * (1 - pct / 100)));
+                if (appointmentPriceInput) appointmentPriceInput.value = String(nuevo);
+
+                if (precioTipoInput && !precioTipoInput.disabled) {
+                    if (pct === 0) {
+                        precioTipoInput.value = 'lista';
+                    } else if (normalizarPrecioTipo(precioTipoInput.value) === 'lista') {
+                        precioTipoInput.value = 'promo';
+                    }
+                }
                 pintarPreviewPrecio();
             }
 
@@ -6438,6 +6560,11 @@
                 // I101 · limpiar clasificación de precio
                 if (precioTipoInput) precioTipoInput.value = 'lista';
                 if (precioMotivoInput) precioMotivoInput.value = '';
+                if (precioRapido) {
+                    precioRapido.querySelectorAll('button').forEach(function (chip) {
+                        chip.classList.remove('activo');
+                    });
+                }
                 if (precioPreview) { precioPreview.textContent = ''; precioPreview.classList.add('hidden'); }
                 if (precioAyuda) { precioAyuda.textContent = ''; precioAyuda.classList.add('hidden'); }
                 aplicarPermisosPrecio();
@@ -11294,6 +11421,27 @@
                     if (!campo) return;
                     campo.addEventListener('input', pintarPreviewPrecio);
                     campo.addEventListener('change', pintarPreviewPrecio);
+                });
+
+                // I102 · si se escribe un precio a mano, ningún atajo queda marcado
+                if (appointmentPriceInput && precioRapido) {
+                    appointmentPriceInput.addEventListener('input', function () {
+                        precioRapido.querySelectorAll('button').forEach(function (chip) {
+                            chip.classList.remove('activo');
+                        });
+                    });
+                }
+            }
+
+            // I102 · atajos -10% / -20% / -30% y "Lista"
+            if (precioRapido) {
+                precioRapido.addEventListener('click', function (evento) {
+                    const chip = evento.target.closest('button[data-pct]');
+                    if (!chip || chip.disabled) return;
+                    precioRapido.querySelectorAll('button').forEach(function (boton) {
+                        boton.classList.toggle('activo', boton === chip);
+                    });
+                    aplicarPorcentajePrecio(chip.dataset.pct);
                 });
             }            // ─────────────────────────────────────────────────────────────
             // Tema claro / oscuro
