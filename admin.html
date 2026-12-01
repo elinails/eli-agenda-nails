@@ -1328,9 +1328,14 @@
         .filtro-masivo {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 12px;
             padding: 12px 0;
             border-bottom: 1px solid var(--hairline);
+        }
+        /* I103 · en móvil el texto explicativo ocupa su propia línea */
+        @media (max-width: 640px) {
+            #seccion-suscripciones .filtro-masivo > span:first-child { flex: 1 1 100%; }
         }
         .checkbox-todo {
             display: flex;
@@ -1776,6 +1781,11 @@
                             <option value="tatuajes">Tatuajes</option>
                             <option value="sin-rubro">Sin rubro</option>
                         </select>
+                        <select id="filtro-fundador" aria-label="Filtrar por Fundador">
+                            <option value="todos">Todos los planes</option>
+                            <option value="si">★ Solo Fundadores</option>
+                            <option value="no">Sin Fundador</option>
+                        </select>
                         <button type="button" id="csv-salones" class="btn">↗ CSV</button>
                         <span class="contador" id="salones-contador"></span>
                     </div>
@@ -1788,6 +1798,9 @@
                         </label>
                         <button type="button" id="aprobar-seleccionados" class="btn btn-sm btn-ok">
                             Aprobar seleccionados
+                        </button>
+                        <button type="button" id="fundador-seleccionados" class="btn btn-sm">
+                            ★ Fundador a seleccionados
                         </button>
                     </div>
 
@@ -1843,6 +1856,24 @@
                             <strong class="kpi-valor" id="kpi-gratis">—</strong>
                             <span class="kpi-pie">plan sin costo</span>
                         </div>
+                        <div class="kpi">
+                            <span class="kpi-label">Fundadores</span>
+                            <strong class="kpi-valor" id="kpi-fundadores">—</strong>
+                            <span class="kpi-pie">Pro sin vencimiento</span>
+                        </div>
+                    </div>
+
+                    <!-- I103 · acciones masivas de Fundador -->
+                    <div class="filtro-masivo">
+                        <span class="contador" style="margin-right:auto">
+                            Pro Fundador: acceso sin vencimiento, revocable en cualquier momento.
+                        </span>
+                        <button type="button" id="fundador-masivo-aplicar" class="btn btn-sm">
+                            ★ Aplicar a todos los activos
+                        </button>
+                        <button type="button" id="fundador-masivo-quitar" class="btn btn-sm">
+                            Quitar a todos
+                        </button>
                     </div>
 
                     <p class="nota" id="suscripciones-nota"></p>
@@ -2594,6 +2625,8 @@
         var salones = [];
         var planesDisponibles = true;
         var perfilDisponible = true;
+        // I103 · si el SQL todavía no está aplicado, el panel sigue funcionando
+        var fundadorDisponible = true;
         var detalleActual = null;
         var focoAnterior = null;
         var anuncios = [];
@@ -4607,25 +4640,41 @@
 
             var mapa = {};
             perfilDisponible = true;
+            fundadorDisponible = true;
             try {
                 var CAMPOS_PLAN = 'id, plan_id, estado_suscripcion, trial_hasta, suscripcion_desde, dueno_user_id';
-                var CAMPOS_PERFIL = CAMPOS_PLAN + ', rubro, publicado, slug';
-                var planes = await supabase
-                    .from('salones')
-                    .select(CAMPOS_PERFIL);
-                if (planes.error && errorFaltaColumna(planes.error)) {
-                    // I62 todavía no está aplicado: el admin sigue funcionando.
-                    perfilDisponible = false;
-                    planes = await supabase
-                        .from('salones')
-                        .select(CAMPOS_PLAN);
+
+                // I103 · se intenta el set más rico y se degrada si falta una
+                // columna (I62 o I103 sin aplicar). Antes era un if de dos pasos.
+                var INTENTOS = [
+                    { campos: CAMPOS_PLAN + ', rubro, publicado, slug, es_fundador, fundador_desde, fundador_nota',
+                      perfil: true,  fundador: true  },
+                    { campos: CAMPOS_PLAN + ', rubro, publicado, slug',
+                      perfil: true,  fundador: false },
+                    { campos: CAMPOS_PLAN,
+                      perfil: false, fundador: false }
+                ];
+
+                var planes = null;
+                for (var intento = 0; intento < INTENTOS.length; intento++) {
+                    var prueba = await supabase.from('salones').select(INTENTOS[intento].campos);
+                    if (!prueba.error) {
+                        planes = prueba;
+                        perfilDisponible = INTENTOS[intento].perfil;
+                        fundadorDisponible = INTENTOS[intento].fundador;
+                        break;
+                    }
+                    planes = prueba;
+                    if (!errorFaltaColumna(prueba.error)) break;
                 }
+
                 if (planes.error) throw planes.error;
                 planesDisponibles = true;
                 (planes.data || []).forEach(function (p) { mapa[p.id] = p; });
             } catch (error) {
                 planesDisponibles = false;
                 perfilDisponible = false;
+                fundadorDisponible = false;
                 console.warn('No se pudo leer salones (plan/perfil):', error);
             }
 
@@ -4649,7 +4698,11 @@
                     rubro: campo(s, ['rubro'], p.rubro || ''),
                     publicado: campo(s, ['publicado'], p.publicado) === true,
                     readyForReview: !p.publicado && p.rubro && p.slug && p.activo !== false,
-                    slug: campo(s, ['slug'], p.slug || '')
+                    slug: campo(s, ['slug'], p.slug || ''),
+                    // I103 · Fundador
+                    es_fundador: p.es_fundador === true,
+                    fundador_desde: p.fundador_desde || null,
+                    fundador_nota: p.fundador_nota || ''
                 };
             });
         }
@@ -4683,12 +4736,15 @@
             var activos = 0;
             var pastdue = 0;
             var gratis = 0;
+            var fundadores = 0;
             salones.forEach(function (s) {
+                // I103 · un Fundador usa Pro pero NO paga: no suma MRR.
+                if (s.es_fundador) fundadores++;
                 if (s.estado === 'trial') trial++;
                 else if (s.estado === 'past_due') pastdue++;
                 else if (s.estado === 'active') {
                     activos++;
-                    mrr += precioPlan(s.plan_id);
+                    if (!s.es_fundador) mrr += precioPlan(s.plan_id);
                 }
                 if (s.plan_id === 'gratis') gratis++;
             });
@@ -4698,6 +4754,8 @@
             $('kpi-activos').textContent = String(activos);
             $('kpi-pastdue').textContent = String(pastdue);
             $('kpi-gratis').textContent = String(gratis);
+            var kpiFund = $('kpi-fundadores');
+            if (kpiFund) kpiFund.textContent = String(fundadores);
         }
 
         // â”€â”€ salones â”€â”€
@@ -4705,6 +4763,7 @@
         var filtroEstado = 'todos';
         var filtroPublicacion = 'todos';
         var filtroRubro = '';
+        var filtroFundador = 'todos';   // I103: todos | si | no
 
         function perfilCompleto(s) {
             return !!(s && s.slug && s.rubro);
@@ -4733,6 +4792,9 @@
                 if (filtroPublicacion === 'pendientes' && s.publicado === true) return false;
                 if (filtroRubro === 'sin-rubro' && s.rubro) return false;
                 if (filtroRubro && filtroRubro !== 'sin-rubro' && s.rubro !== filtroRubro) return false;
+                // I103 · filtro por Fundador
+                if (filtroFundador === 'si' && !esFundador(s)) return false;
+                if (filtroFundador === 'no' && esFundador(s)) return false;
                 if (!busqueda) return true;
                 return normalizar(s.nombre).indexOf(busqueda) >= 0 ||
                        normalizar(s.dueno).indexOf(busqueda) >= 0 ||
@@ -4810,7 +4872,9 @@
 
                 fila.appendChild(tdNombre);
                 fila.appendChild(celda('Dueña', s.dueno));
-                fila.appendChild(celda('Plan', planPill(s.plan_id)));
+                var tdPlanFila = celda('Plan', planPill(s.plan_id));
+                if (esFundador(s)) tdPlanFila.appendChild(chipFundador(s));
+                fila.appendChild(tdPlanFila);
                 fila.appendChild(celda('Suscripción', estadoPill(s.estado)));
                 fila.appendChild(celda('Miembros', s.miembros));
                 fila.appendChild(celda('Turnos', s.turnos));
@@ -4893,7 +4957,9 @@
 
                 fila.appendChild(tdNombre);
                 fila.appendChild(celda('Dueña', s.dueno));
-                fila.appendChild(celda('Plan', planPill(s.plan_id)));
+                var tdPlanFila = celda('Plan', planPill(s.plan_id));
+                if (esFundador(s)) tdPlanFila.appendChild(chipFundador(s));
+                fila.appendChild(tdPlanFila);
                 fila.appendChild(celda('Suscripción', estadoPill(s.estado)));
                 fila.appendChild(celda('Miembros', s.miembros));
                 fila.appendChild(celda('Turnos', s.turnos));
@@ -5229,6 +5295,205 @@
             }
         }
 
+        // ── I103 · PLAN PRO "FUNDADOR" ─────────────────────────────────────
+        // Pro sin vencimiento, revocable y auditado. Una sola RPC escribe
+        // salones + suscripciones de forma atómica.
+
+        function chipFundador(s) {
+            var fabrica = crear('span', 'pill pill-gold', '★ Fundador');
+            var detalle = [];
+            if (s.fundador_desde) detalle.push('desde ' + fechaCorta(s.fundador_desde));
+            if (s.fundador_nota) detalle.push(s.fundador_nota);
+            fabrica.title = detalle.length ? detalle.join(' · ') : 'Pro sin vencimiento';
+            return fabrica;
+        }
+
+        function esFundador(s) { return !!(s && s.es_fundador); }
+
+        function sincronizarFundadorLocal(s, datos) {
+            var fila = datos || {};
+            s.es_fundador = fila.es_fundador === true;
+            s.fundador_desde = s.es_fundador ? new Date().toISOString() : null;
+            if (fila.plan_id) s.plan_id = fila.plan_id;
+            if (fila.estado_suscripcion) s.estado = fila.estado_suscripcion;
+
+            var enLista = salonPorId(s.id);
+            if (enLista && enLista !== s) {
+                enLista.es_fundador = s.es_fundador;
+                enLista.fundador_desde = s.fundador_desde;
+                enLista.plan_id = s.plan_id;
+                enLista.estado = s.estado;
+            }
+            if (detalleActual && detalleActual.id === s.id) {
+                detalleActual.es_fundador = s.es_fundador;
+                detalleActual.fundador_desde = s.fundador_desde;
+                detalleActual.plan_id = s.plan_id;
+                detalleActual.estado = s.estado;
+            }
+            pintarSalones();
+            pintarSuscripciones();
+            calcularSaas();
+            if (detalleActual) pintarDetalle(detalleActual);
+        }
+
+        async function alternarFundador(s, boton) {
+            if (!fundadorDisponible) {
+                toast('Falta aplicar el SQL I103 en Supabase.', 'error');
+                return;
+            }
+
+            var alta = !esFundador(s);
+            var ok = await confirmar(
+                alta ? 'Otorgar Pro Fundador' : 'Quitar Pro Fundador',
+                alta
+                    ? 'Se le da a ' + (s.nombre || 'el salón') + ' el plan Pro SIN vencimiento. ' +
+                      'Se puede revocar cuando quieras y queda registrado en auditoría.'
+                    : 'El salón ' + (s.nombre || '') + ' vuelve al plan Gratis ahora mismo. ' +
+                      'Los turnos y clientes no se tocan. Esta acción queda auditada.',
+                alta ? '★ Otorgar Fundador' : 'Quitar Fundador',
+                !alta
+            );
+            if (!ok) return;
+
+            if (boton) ocupado(boton, '…');
+            try {
+                var res = await supabase.rpc('admin_set_fundador', {
+                    p_salon: s.id,
+                    p_activo: alta,
+                    p_nota: alta ? 'Fundador' : null,
+                    p_plan_revocar: 'gratis'
+                });
+                if (res.error) throw res.error;
+                var fila = (res.data || [])[0] || {};
+                sincronizarFundadorLocal(s, fila);
+                toast(alta ? '★ ' + (s.nombre || 'Salón') + ' ahora es Fundador (Pro sin vencimiento).'
+                           : 'Se quitó el Fundador. El salón pasó a Gratis.', 'ok');
+            } catch (error) {
+                console.error('alternarFundador:', error);
+                toast('No se pudo cambiar el Fundador: ' + (error.message || 'error de conexión'), 'error');
+            } finally {
+                if (boton) ocupado(boton, '');
+            }
+        }
+
+        async function aplicarFundadorMasivo(activo, boton) {
+            if (!fundadorDisponible) {
+                toast('Falta aplicar el SQL I103 en Supabase.', 'error');
+                return;
+            }
+
+            var objetivo = salones.filter(function (s) {
+                return s.activo !== false && esFundador(s) !== activo;
+            });
+
+            if (!objetivo.length) {
+                toast(activo
+                    ? 'Todos los salones activos ya son Fundadores.'
+                    : 'No hay salones activos marcados como Fundador.', 'ok');
+                return;
+            }
+
+            // Muestra el número exacto antes de aplicar (no hay confirmación ciega).
+            var nombres = objetivo.slice(0, 5).map(function (s) { return s.nombre; }).join(', ');
+            var extra = objetivo.length > 5 ? ' y ' + (objetivo.length - 5) + ' más' : '';
+            var ok = await confirmar(
+                activo ? 'Aplicar Fundador a ' + objetivo.length + ' salones' : 'Quitar Fundador a ' + objetivo.length + ' salones',
+                (activo
+                    ? 'Se les da Pro SIN vencimiento a los salones activos que todavía no son Fundadores.'
+                    : 'Los salones activos volverán a Gratis de inmediato.') +
+                '\n\nAfecta a: ' + nombres + extra + '.',
+                activo ? '★ Aplicar a ' + objetivo.length : 'Quitar a ' + objetivo.length,
+                !activo
+            );
+            if (!ok) return;
+
+            if (boton) ocupado(boton, '…');
+            try {
+                var res = await supabase.rpc('admin_fundadores_masivo', {
+                    p_activo: activo,
+                    p_solo_activos: true,
+                    p_nota: activo ? 'Fundador (masivo)' : null
+                });
+                if (res.error) throw res.error;
+                var total = Number(res.data) || 0;
+                await cargarSalones();
+                pintarSalones();
+                pintarSuscripciones();
+                calcularSaas();
+                if (detalleActual) pintarDetalle(detalleActual);
+                toast(total
+                    ? (activo ? '★ ' : '') + total + (total === 1 ? ' salón actualizado.' : ' salones actualizados.')
+                    : 'No hubo cambios.', 'ok');
+            } catch (error) {
+                console.error('aplicarFundadorMasivo:', error);
+                toast('No se pudo aplicar el Fundador masivo: ' + (error.message || 'error de conexión'), 'error');
+            } finally {
+                if (boton) ocupado(boton, '');
+            }
+        }
+
+        // I103 · Fundador SOLO a los salones tildados en la tabla
+        async function aplicarFundadorSeleccionados(boton) {
+            if (!fundadorDisponible) {
+                toast('Falta aplicar el SQL I103 en Supabase.', 'error');
+                return;
+            }
+
+            var ids = Array.prototype.slice.call(document.querySelectorAll('.checkbox-salon:checked'))
+                .map(function (cb) { return String(cb.value); });
+
+            if (!ids.length) {
+                toast('Seleccioná al menos un salón.', 'error');
+                return;
+            }
+
+            var objetivo = salones.filter(function (s) {
+                return ids.indexOf(String(s.id)) >= 0 && !esFundador(s);
+            });
+
+            if (!objetivo.length) {
+                toast('Los salones seleccionados ya son Fundadores.', 'ok');
+                return;
+            }
+
+            var ok = await confirmar(
+                'Otorgar Pro Fundador a ' + objetivo.length + (objetivo.length === 1 ? ' salón' : ' salones'),
+                'Se les da Pro SIN vencimiento a los salones tildados que todavía no son Fundadores.\n\n' +
+                objetivo.map(function (s) { return '· ' + s.nombre; }).join('\n'),
+                '★ Otorgar a ' + objetivo.length
+            );
+            if (!ok) return;
+
+            if (boton) ocupado(boton, '…');
+            var hechos = 0;
+            var fallidos = 0;
+            try {
+                for (var i = 0; i < objetivo.length; i++) {
+                    var res = await supabase.rpc('admin_set_fundador', {
+                        p_salon: objetivo[i].id,
+                        p_activo: true,
+                        p_nota: 'Fundador (selección)',
+                        p_plan_revocar: 'gratis'
+                    });
+                    if (res.error) { fallidos++; console.error('fundador', objetivo[i].id, res.error); }
+                    else hechos++;
+                }
+                await cargarSalones();
+                pintarSalones();
+                pintarSuscripciones();
+                calcularSaas();
+                if (detalleActual) pintarDetalle(detalleActual);
+                toast('★ ' + hechos + (hechos === 1 ? ' salón actualizado' : ' salones actualizados') +
+                      (fallidos ? ' · ' + fallidos + ' con error' : '') + '.',
+                      fallidos ? 'error' : 'ok');
+            } catch (error) {
+                console.error('aplicarFundadorSeleccionados:', error);
+                toast('No se pudo aplicar el Fundador: ' + (error.message || 'error de conexión'), 'error');
+            } finally {
+                if (boton) ocupado(boton, '');
+            }
+        }
+
         async function cambiarEstadoSuscripcion(s, estado, select) {
             if (s.estado === estado) return;
             try {
@@ -5318,6 +5583,11 @@
                 var tdPlan = document.createElement('td');
                 tdPlan.setAttribute('data-label', 'Plan');
                 tdPlan.appendChild(planBotones(s, function (planId) { cambiarPlan(s, planId); }));
+                if (esFundador(s)) {
+                    var cajaChip = crear('div', 'acciones-fila');
+                    cajaChip.appendChild(chipFundador(s));
+                    tdPlan.appendChild(cajaChip);
+                }
                 fila.appendChild(tdPlan);
 
                 var tdEstado = document.createElement('td');
@@ -5355,6 +5625,20 @@
                     boton.addEventListener('click', function () { extenderTrial(s, diasExtra, boton); });
                     caja.appendChild(boton);
                 });
+
+                // I103 · Fundador (solo si el SQL está aplicado)
+                if (fundadorDisponible) {
+                    var btnFund = crear('button',
+                        'btn btn-sm' + (esFundador(s) ? '' : ' btn-ok'),
+                        esFundador(s) ? 'Quitar ★' : '★ Fundador');
+                    btnFund.type = 'button';
+                    btnFund.title = esFundador(s)
+                        ? 'Revocar el Pro Fundador (vuelve a Gratis)'
+                        : 'Otorgar Pro sin vencimiento (Fundador)';
+                    btnFund.addEventListener('click', function () { alternarFundador(s, btnFund); });
+                    caja.appendChild(btnFund);
+                }
+
                 tdAcciones.appendChild(caja);
                 fila.appendChild(tdAcciones);
 
@@ -5473,6 +5757,26 @@
             caja.appendChild(filaDetalle('Último turno', ultimo ? fechaCorta(ultimo) : 'Sin turnos'));
             caja.appendChild(filaDetalle('Estado', s.activo ? 'Activo' : 'Suspendido'));
             caja.appendChild(filaDetalle('Perfil público', s.publicado === true ? 'Publicado' : 'Pendiente'));
+
+            // I103 · Fundador
+            if (esFundador(s)) {
+                caja.appendChild(filaDetalle('Fundador',
+                    '★ Pro sin vencimiento' + (s.fundador_desde ? ' · desde ' + fechaCorta(s.fundador_desde) : '')));
+                if (s.fundador_nota) caja.appendChild(filaDetalle('Nota', s.fundador_nota));
+            }
+            if (fundadorDisponible) {
+                var cajaFund = crear('div', 'acciones-fila');
+                cajaFund.style.marginTop = '8px';
+                var btnFundDrawer = crear('button',
+                    'btn btn-sm' + (esFundador(s) ? '' : ' btn-ok'),
+                    esFundador(s) ? 'Quitar ★ Fundador' : '★ Otorgar Pro Fundador');
+                btnFundDrawer.type = 'button';
+                btnFundDrawer.addEventListener('click', function () {
+                    alternarFundador(s, btnFundDrawer);
+                });
+                cajaFund.appendChild(btnFundDrawer);
+                caja.appendChild(cajaFund);
+            }
 
             // I72 · rubro y slug editables en el drawer: antes eran solo lectura y
             // bloqueaban la aprobación cuando el salón llegaba incompleto.
@@ -6648,7 +6952,31 @@
                 pintarSalones();
             });
         }
+        // I103 · filtro por Fundador
+        if ($('filtro-fundador')) {
+            $('filtro-fundador').addEventListener('change', function () {
+                filtroFundador = $('filtro-fundador').value;
+                pintarSalones();
+            });
+        }
         $('csv-salones').addEventListener('click', function () { descargarCsv(); });
+
+        // I103 · acciones masivas de Fundador (sección Suscripciones)
+        if ($('fundador-masivo-aplicar')) {
+            $('fundador-masivo-aplicar').addEventListener('click', function () {
+                aplicarFundadorMasivo(true, this);
+            });
+        }
+        if ($('fundador-masivo-quitar')) {
+            $('fundador-masivo-quitar').addEventListener('click', function () {
+                aplicarFundadorMasivo(false, this);
+            });
+        }
+        if ($('fundador-seleccionados')) {
+            $('fundador-seleccionados').addEventListener('click', function () {
+                aplicarFundadorSeleccionados(this);
+            });
+        }
         $('buscar-auditoria').addEventListener('input', pintarAuditoria);
         $('filtro-accion').addEventListener('change', pintarAuditoria);
         $('anuncio-mensaje').addEventListener('input', actualizarContadorAnuncio);
