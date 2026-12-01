@@ -389,6 +389,19 @@
         .notif-vacio-admin { margin: 0; padding: 16px 12px; font-size: 12px; color: var(--ink-subtle); text-align: center; }
         .notif-vacio-admin.oculto { display: none; }
 
+        /* I106 · Capa flotante de los popovers del topbar.
+           .topbar tiene overflow:hidden + backdrop-filter, así que CUALQUIER
+           hijo posicionado queda recortado y encerrado en su stacking context.
+           Al abrirlos se mueven a <body> y se posicionan en fixed con un
+           z-index por encima de topbar (30), overlays (80/90) y toasts (120). */
+        .notif-panel-admin.flotante,
+        .paleta-pop.flotante {
+            position: fixed !important;
+            z-index: 9998 !important;
+            max-height: min(70vh, 420px);
+            overflow-y: auto;
+        }
+
         .paleta-caja { position: relative; }
         .paleta-pop {
             position: absolute;
@@ -410,11 +423,14 @@
             color: var(--ink-subtle);
             font-weight: 700;
         }
-        .paleta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        /* I106 · una columna: con 2 columnas de 109px los nombres quedaban en
+           "Blush…" / "Salvi…". En vertical entran completos. */
+        .paleta-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
         .paleta-opcion {
             display: flex;
             align-items: center;
             gap: 8px;
+            min-width: 0;                 /* I106: permite que el texto se recorte */
             padding: 8px;
             border-radius: 9px;
             border: 1px solid var(--hairline);
@@ -2902,7 +2918,15 @@
             var pop = $('paleta-pop');
             var boton = $('paleta-btn');
             if (!pop) return;
-            pop.classList.remove('oculto');
+            // I106 · cerrar la campana si estaba abierta (una capa por vez)
+            var panel = $('notif-panel');
+            if (panel && !panel.classList.contains('oculto')) {
+                cerrarFlotante(panel);
+                var btnNotif = $('notif-btn');
+                if (btnNotif) btnNotif.setAttribute('aria-expanded', 'false');
+            }
+            pintarOpcionesPaleta();
+            abrirFlotante(pop, boton);
             if (boton) boton.setAttribute('aria-expanded', 'true');
         }
 
@@ -2910,7 +2934,7 @@
             var pop = $('paleta-pop');
             var boton = $('paleta-btn');
             if (!pop) return;
-            pop.classList.add('oculto');
+            cerrarFlotante(pop);
             if (boton) boton.setAttribute('aria-expanded', 'false');
         }
 
@@ -2921,13 +2945,89 @@
             else cerrarPaletas();
         }
 
+        // ── I106 · popovers flotantes fuera del topbar ──────────────────────
+        // .topbar tiene overflow:hidden + backdrop-filter: un hijo posicionado
+        // queda recortado y atrapado en su stacking context. Al abrir se mueve
+        // el nodo a <body>, se muestra en fixed y se ancla al botón.
+        function posicionarFlotante(el, ancla) {
+            if (!el || !ancla) return;
+            var r = ancla.getBoundingClientRect();
+            var margen = 8;
+            var ancho = el.offsetWidth || 260;
+            var alto = el.offsetHeight || 0;
+
+            var izquierda = r.right - ancho;
+            izquierda = Math.max(margen, Math.min(izquierda, window.innerWidth - ancho - margen));
+
+            // Si el ancla vive en la barra superior, el panel arranca debajo de
+            // ella (no superpuesto a la topbar).
+            var piso = margen;
+            var barra = document.querySelector('.topbar');
+            if (barra) {
+                var rb = barra.getBoundingClientRect();
+                if (r.top < rb.bottom) piso = rb.bottom + 4;
+            }
+
+            var arriba = Math.max(r.bottom + 8, piso);
+            if (alto && (arriba + alto) > (window.innerHeight - margen)) {
+                var arribaAlt = r.top - alto - 8;
+                if (arribaAlt >= margen) arriba = arribaAlt;
+            }
+
+            el.style.left = Math.round(izquierda) + 'px';
+            el.style.top = Math.round(arriba) + 'px';
+            el.style.right = 'auto';
+        }
+
+        function abrirFlotante(el, ancla) {
+            if (!el) return;
+            if (!el.__origen) {
+                el.__origen = { padre: el.parentNode, siguiente: el.nextSibling };
+            }
+            if (el.parentNode !== document.body) document.body.appendChild(el);
+            el.classList.add('flotante');
+            el.classList.remove('oculto');
+            el.__ancla = ancla || null;
+            posicionarFlotante(el, ancla);
+        }
+
+        function cerrarFlotante(el) {
+            if (!el) return;
+            el.classList.add('oculto');
+            el.classList.remove('flotante');
+            el.style.left = '';
+            el.style.top = '';
+            el.style.right = '';
+            el.__ancla = null;
+            var origen = el.__origen;
+            if (origen && origen.padre && el.parentNode === document.body) {
+                var ref = (origen.siguiente && origen.siguiente.parentNode === origen.padre)
+                    ? origen.siguiente
+                    : null;
+                origen.padre.insertBefore(el, ref);
+            }
+        }
+
+        function reposicionarFlotantes() {
+            ['notif-panel', 'paleta-pop'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el && el.__ancla && !el.classList.contains('oculto')) {
+                    posicionarFlotante(el, el.__ancla);
+                }
+            });
+        }
+        window.addEventListener('resize', reposicionarFlotantes);
+        window.addEventListener('scroll', reposicionarFlotantes, true);
+
         aplicarPaleta(paletaActual(), false);
         (function () {
             var boton = $('paleta-btn');
             if (!boton) return;
             boton.addEventListener('click', alternarPaletas);
             document.addEventListener('click', function (evento) {
-                if (!evento.target.closest('.paleta-caja')) cerrarPaletas();
+                if (evento.target.closest('.paleta-caja')) return;
+                if (evento.target.closest('#paleta-pop')) return;   // I106: ahora vive en <body>
+                cerrarPaletas();
             });
             document.addEventListener('keydown', function (evento) {
                 if (evento.key !== 'Escape') return;
@@ -5888,7 +5988,7 @@
             var caja = $('drawer-acciones');
             caja.textContent = '';
             caja.appendChild(botonAccion('Entrar como este salón', 'btn btn-primario', function () { pedirImpersonacion(s); }));
-            caja.appendChild(botonAccion('Gestionar Paletas', 'btn', function () { abrirPaletas(s); }));
+            caja.appendChild(botonAccion('Gestionar Paletas', 'btn', function () { abrirPaletasSalon(s); }));
             var enlace = mailtoReenganche(s);
             if (enlace) {
                 var contacto = crear('a', 'btn', '✉ Contactar');
@@ -5927,7 +6027,12 @@
         ];
         var focoPaletas = null;
 
-        function abrirPaletas(s) {
+        // I106 · OJO: estas funciones se llamaban igual que las del popover de
+        // temas (abrirPaletas/cerrarPaletas). Al estar en el mismo scope, estas
+        // declaraciones pisaban a las del popover y el botón de paleta del
+        // topbar terminaba llamando a este modal con s=undefined → return
+        // silencioso y el selector de temas nunca se abría.
+        function abrirPaletasSalon(s) {
             if (!s || !s.id) return;
             focoPaletas = document.activeElement;
             $('paletas-titulo').textContent = 'Paletas de ' + s.nombre;
@@ -5939,7 +6044,7 @@
             cargarPaletasAdmin(s.id);
         }
 
-        function cerrarPaletas() {
+        function cerrarPaletasSalon() {
             $('paletas-overlay').classList.add('oculto');
             if (focoPaletas && focoPaletas.focus) focoPaletas.focus();
             focoPaletas = null;
@@ -6891,14 +6996,14 @@
         $('drawer-overlay').addEventListener('click', function (evento) {
             if (evento.target === $('drawer-overlay')) cerrarDetalle();
         });
-        $('paletas-cerrar').addEventListener('click', cerrarPaletas);
+        $('paletas-cerrar').addEventListener('click', cerrarPaletasSalon);
         $('paletas-overlay').addEventListener('click', function (evento) {
-            if (evento.target === $('paletas-overlay')) cerrarPaletas();
+            if (evento.target === $('paletas-overlay')) cerrarPaletasSalon();
         });
 
         document.addEventListener('keydown', function (evento) {
             if (evento.key === 'Escape') {
-                if (!$('paletas-overlay').classList.contains('oculto')) { cerrarPaletas(); return; }
+                if (!$('paletas-overlay').classList.contains('oculto')) { cerrarPaletasSalon(); return; }
                 if (!$('confirm-overlay').classList.contains('oculto')) { cerrarConfirmar(false); return; }
                 if (!$('drawer-overlay').classList.contains('oculto')) { cerrarDetalle(); return; }
                 if (document.body.classList.contains('menu-abierto')) { cerrarMenu(); return; }
@@ -8799,7 +8904,20 @@
             var btn = document.getElementById('notif-btn');
             if (!panel) return;
             var mostrar = typeof abrir === 'boolean' ? abrir : panel.classList.contains('oculto');
-            panel.classList.toggle('oculto', !mostrar);
+
+            if (mostrar) {
+                // I106 · una capa por vez: cerramos el selector de temas
+                var pop = document.getElementById('paleta-pop');
+                if (pop && !pop.classList.contains('oculto')) {
+                    cerrarFlotante(pop);
+                    var btnPaleta = document.getElementById('paleta-btn');
+                    if (btnPaleta) btnPaleta.setAttribute('aria-expanded', 'false');
+                }
+                abrirFlotante(panel, btn);
+            } else {
+                cerrarFlotante(panel);
+            }
+
             if (btn) btn.setAttribute('aria-expanded', mostrar ? 'true' : 'false');
             if (mostrar) cargarNotificaciones(true);
         }
