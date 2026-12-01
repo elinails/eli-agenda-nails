@@ -22,7 +22,14 @@
     <script>
         // A1b/I10: fijar modo y paleta antes del primer render (evita el flash)
         (function () {
-            var PALETAS = ['blush', 'salvia', 'mauve', 'rose-gold', 'golden-glam', 'nude-gold', 'mono-light', 'mono-dark'];
+            // I104 · fuente única de ids de paleta. Las nuevas (art-deco, japandi,
+            // neon, vapor) se suman acá para que la elección sobreviva al reload.
+            var PALETAS = [
+                'blush', 'salvia', 'mauve', 'rose-gold', 'golden-glam', 'nude-gold',
+                'mono-light', 'mono-dark',
+                'art-deco', 'japandi', 'neon', 'vapor'
+            ];
+            try { window.ELI_PALETAS = PALETAS.slice(); } catch (e) { /* noop */ }
             try {
                 var guardado = localStorage.getItem('eli_theme');
                 var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -501,6 +508,294 @@
             --cancelled-tint-ink: #9A9A9A;
         }
 
+        /* ══════════════════════════════════════════════════════════════════
+           I104 · PALETAS NUEVAS (con trial)
+           Cada una define el set COMPLETO en light y dark: base + estados
+           (pending/confirmed/done/cancelled con sus tints) + ok/danger.
+           Sin los tints propios, una paleta oscura dejaría el calendario y
+           los badges con texto ilegible.
+           ══════════════════════════════════════════════════════════════════ */
+
+        /* Art Déco · verde profundo + oro viejo */
+        :root[data-tema="art-deco"] {
+            --paper: #F3EEE2;
+            --surface: #FFFCF4;
+            --surface-2: #E9E1CF;
+            --blush: #D9C79A;
+            --blush-2: #EFE6D2;
+            --ink: #1B2A22;
+            --ink-soft: #4F5A4C;
+            --line: #DCD1B9;
+            --gold: #A07F35;
+            --gold-ink: #6F5620;
+            --btn-primary-hover: #CBB88A;
+            --btn-secondary-hover: #E2D8C2;
+            --export-hover: #E2D8C2;
+            --pending: #8A6A2E;
+            --pending-tint: #F6EEDC;
+            --pending-tint-ink: #4A3612;
+            --confirmed: #3F6B4F;
+            --confirmed-tint: #E4EFE4;
+            --confirmed-tint-ink: #23402C;
+            --done: #6A4B85;
+            --done-tint: #EEE7F4;
+            --done-tint-ink: #3C2850;
+            --cancelled: #9A3F35;
+            --cancelled-tint: #F7E7E3;
+            --cancelled-tint-ink: #5C231C;
+            --ok-bg: #E4EFE4;
+            --ok-ink: #23402C;
+            --danger-bg: #F7E7E3;
+            --danger-ink: #5C231C;
+            --btn-danger-bg: #F7E7E3;
+            --btn-danger-ink: #5C231C;
+            --btn-danger-hover: #F0D8D2;
+        }
+        :root[data-tema="art-deco"][data-theme="dark"] {
+            --paper: #0D1A14;
+            --surface: #13241B;
+            --surface-2: #1B3025;
+            --blush: #2E4A39;
+            --blush-2: #1D3328;
+            --ink: #F2EDDF;
+            --ink-soft: #B9C0B2;
+            --line: #2A4135;
+            --gold: #D8BE76;
+            --gold-ink: #E8D3A0;
+            --btn-primary-hover: #3A5B46;
+            --btn-secondary-hover: #27402F;
+            --export-hover: #27402F;
+            --pending: #D8BE76;
+            --pending-tint: #2A2413;
+            --pending-tint-ink: #F3E3BB;
+            --confirmed: #8CC49B;
+            --confirmed-tint: #16291E;
+            --confirmed-tint-ink: #CDEBD5;
+            --done: #BFA3DC;
+            --done-tint: #241B33;
+            --done-tint-ink: #E6D8F6;
+            --cancelled: #D7907F;
+            --cancelled-tint: #2E1C18;
+            --cancelled-tint-ink: #F4D6CE;
+            --ok-bg: #16291E;
+            --ok-ink: #CDEBD5;
+            --danger-bg: #2E1C18;
+            --danger-ink: #F4D6CE;
+            --btn-danger-bg: #2E1C18;
+            --btn-danger-ink: #F4D6CE;
+            --btn-danger-hover: #3B241F;
+        }
+
+        /* Japandi · papel washi + tinta + ocre */
+        :root[data-tema="japandi"] {
+            --paper: #F5F1E8;
+            --surface: #FFFDF8;
+            --surface-2: #EDE7DA;
+            --blush: #DCD2C0;
+            --blush-2: #F0EADD;
+            --ink: #2A2622;
+            --ink-soft: #5F574E;
+            --line: #E0D8C9;
+            --gold: #9C7A3C;
+            --gold-ink: #6E5423;
+            --btn-primary-hover: #CFC4B0;
+            --btn-secondary-hover: #E6DED0;
+            --export-hover: #E6DED0;
+            --pending: #8A6A2E;
+            --pending-tint: #F3EADB;
+            --pending-tint-ink: #4A3612;
+            --confirmed: #4B6B4E;
+            --confirmed-tint: #E6EDE4;
+            --confirmed-tint-ink: #2A4230;
+            --done: #6D5B7C;
+            --done-tint: #EDE8F0;
+            --done-tint-ink: #41324C;
+            --cancelled: #9A4B3C;
+            --cancelled-tint: #F6E9E4;
+            --cancelled-tint-ink: #5A2A20;
+            --ok-bg: #E6EDE4;
+            --ok-ink: #2A4230;
+            --danger-bg: #F6E9E4;
+            --danger-ink: #5A2A20;
+            --btn-danger-bg: #F6E9E4;
+            --btn-danger-ink: #5A2A20;
+            --btn-danger-hover: #EFDCD5;
+        }
+        :root[data-tema="japandi"][data-theme="dark"] {
+            --paper: #1F1D1A;
+            --surface: #292621;
+            --surface-2: #34302A;
+            --blush: #4A4238;
+            --blush-2: #332E27;
+            --ink: #F4EFE5;
+            --ink-soft: #BDB4A6;
+            --line: #3B362E;
+            --gold: #C9A868;
+            --gold-ink: #DCC18C;
+            --btn-primary-hover: #574E42;
+            --btn-secondary-hover: #3E3830;
+            --export-hover: #3E3830;
+            --pending: #D9B26A;
+            --pending-tint: #2C2416;
+            --pending-tint-ink: #F2E0B8;
+            --confirmed: #9AC49B;
+            --confirmed-tint: #1C2A1D;
+            --confirmed-tint-ink: #D4EBD4;
+            --done: #BCA6D0;
+            --done-tint: #271F30;
+            --done-tint-ink: #E7DBF2;
+            --cancelled: #D69A88;
+            --cancelled-tint: #2E1F1B;
+            --cancelled-tint-ink: #F3D7CE;
+            --ok-bg: #1C2A1D;
+            --ok-ink: #D4EBD4;
+            --danger-bg: #2E1F1B;
+            --danger-ink: #F3D7CE;
+            --btn-danger-bg: #2E1F1B;
+            --btn-danger-ink: #F3D7CE;
+            --btn-danger-hover: #3B2721;
+        }
+
+        /* Neón Nocturno · grafito + cian/magenta */
+        :root[data-tema="neon"] {
+            --paper: #F2F5F8;
+            --surface: #FFFFFF;
+            --surface-2: #E6EBF0;
+            --blush: #C9DCE8;
+            --blush-2: #DDE8F0;
+            --ink: #10202B;
+            --ink-soft: #4C5F6B;
+            --line: #D3DEE6;
+            --gold: #0E7C86;
+            --gold-ink: #0A5F67;
+            --btn-primary-hover: #B6D0DE;
+            --btn-secondary-hover: #D5E2EA;
+            --export-hover: #D5E2EA;
+            --pending: #8A6410;
+            --pending-tint: #FBF0D5;
+            --pending-tint-ink: #553D05;
+            --confirmed: #1F6B4A;
+            --confirmed-tint: #DFF2E8;
+            --confirmed-tint-ink: #14452F;
+            --done: #6B3FA0;
+            --done-tint: #EFE4FA;
+            --done-tint-ink: #46266C;
+            --cancelled: #A23A55;
+            --cancelled-tint: #FCE6EC;
+            --cancelled-tint-ink: #651F35;
+            --ok-bg: #DFF2E8;
+            --ok-ink: #14452F;
+            --danger-bg: #FCE6EC;
+            --danger-ink: #651F35;
+            --btn-danger-bg: #FCE6EC;
+            --btn-danger-ink: #651F35;
+            --btn-danger-hover: #F7D3DC;
+        }
+        :root[data-tema="neon"][data-theme="dark"] {
+            --paper: #0B0F14;
+            --surface: #111821;
+            --surface-2: #17222E;
+            --blush: #1E3A4A;
+            --blush-2: #12222C;
+            --ink: #E9F6FB;
+            --ink-soft: #9FB3BF;
+            --line: #1F2E3A;
+            --gold: #59E1E8;
+            --gold-ink: #8DF0F4;
+            --btn-primary-hover: #2A4E60;
+            --btn-secondary-hover: #1B2A36;
+            --export-hover: #1B2A36;
+            --pending: #F2C14E;
+            --pending-tint: #2A2410;
+            --pending-tint-ink: #F7DFA4;
+            --confirmed: #7EE7A6;
+            --confirmed-tint: #10291C;
+            --confirmed-tint-ink: #C6F5D7;
+            --done: #C58BF0;
+            --done-tint: #241533;
+            --done-tint-ink: #E8D6FA;
+            --cancelled: #FF8A9B;
+            --cancelled-tint: #2E1418;
+            --cancelled-tint-ink: #FFD3D8;
+            --ok-bg: #10291C;
+            --ok-ink: #C6F5D7;
+            --danger-bg: #2E1418;
+            --danger-ink: #FFD3D8;
+            --btn-danger-bg: #2E1418;
+            --btn-danger-ink: #FFD3D8;
+            --btn-danger-hover: #3E1B20;
+        }
+
+        /* Vaporwave · lavanda + menta */
+        :root[data-tema="vapor"] {
+            --paper: #F7F1FA;
+            --surface: #FFFCFE;
+            --surface-2: #EFE4F4;
+            --blush: #E3D0EC;
+            --blush-2: #F2E7F7;
+            --ink: #2C2140;
+            --ink-soft: #5E5273;
+            --line: #E4D9EC;
+            --gold: #A34F9E;
+            --gold-ink: #7B3577;
+            --btn-primary-hover: #D6BFE3;
+            --btn-secondary-hover: #E9DCF0;
+            --export-hover: #E9DCF0;
+            --pending: #8B4FA3;
+            --pending-tint: #F3E7F8;
+            --pending-tint-ink: #4C2358;
+            --confirmed: #3F7F72;
+            --confirmed-tint: #E3F1EE;
+            --confirmed-tint-ink: #1F4A41;
+            --done: #6A5ACD;
+            --done-tint: #E9E6FA;
+            --done-tint-ink: #3A2E7A;
+            --cancelled: #A34F6B;
+            --cancelled-tint: #F8E7EC;
+            --cancelled-tint-ink: #63223A;
+            --ok-bg: #E3F1EE;
+            --ok-ink: #1F4A41;
+            --danger-bg: #F8E7EC;
+            --danger-ink: #63223A;
+            --btn-danger-bg: #F8E7EC;
+            --btn-danger-ink: #63223A;
+            --btn-danger-hover: #F2D5DE;
+        }
+        :root[data-tema="vapor"][data-theme="dark"] {
+            --paper: #16101F;
+            --surface: #1E1729;
+            --surface-2: #261E33;
+            --blush: #3B2E52;
+            --blush-2: #281F36;
+            --ink: #F4ECFA;
+            --ink-soft: #BBAECB;
+            --line: #322842;
+            --gold: #E39AE0;
+            --gold-ink: #F2BCEF;
+            --btn-primary-hover: #4A3A63;
+            --btn-secondary-hover: #2F2540;
+            --export-hover: #2F2540;
+            --pending: #E7A8E4;
+            --pending-tint: #2C1B31;
+            --pending-tint-ink: #F7D8F5;
+            --confirmed: #8FD8C6;
+            --confirmed-tint: #142A25;
+            --confirmed-tint-ink: #CDF0E7;
+            --done: #B9A9F5;
+            --done-tint: #211C3A;
+            --done-tint-ink: #DFD8FB;
+            --cancelled: #F09BB4;
+            --cancelled-tint: #2E1620;
+            --cancelled-tint-ink: #FBD5DE;
+            --ok-bg: #142A25;
+            --ok-ink: #CDF0E7;
+            --danger-bg: #2E1620;
+            --danger-ink: #FBD5DE;
+            --btn-danger-bg: #2E1620;
+            --btn-danger-ink: #FBD5DE;
+            --btn-danger-hover: #3D1D2B;
+        }
+
         /* ── selector de paletas ── */
         .paletas {
             display: grid;
@@ -555,6 +850,25 @@
             white-space: nowrap;
             pointer-events: none;
         }
+        /* I104 · chip de prueba gratuita / vencida */
+        .precio-candado.trial {
+            border-color: var(--ok);
+            color: var(--ok);
+        }
+        .precio-candado.vencida {
+            border-color: var(--cancelled);
+            color: var(--cancelled);
+        }
+        /* Las paletas nuevas se muestran CON color (es la "muestra" del trial):
+           sólo se marca el borde punteado y el chip para indicar el candado. */
+        .paleta-bloqueada[data-premium] {
+            opacity: .92;
+            border-style: dashed;
+        }
+        .paleta-bloqueada[data-premium] .paleta-muestras,
+        .paleta-bloqueada[data-premium] .paleta-nombre { filter: none; }
+        .paleta-bloqueada[data-premium]:hover { border-color: var(--gold); transform: translateY(-1px); }
+        .paleta.paleta-trial-activa { border-color: var(--ok); border-style: solid; }
 
         /* Toast flotante. Tailwind no está cargado, así que sus clases de
            posición no hacían nada y el toast quedaba invisible: acá se
@@ -611,6 +925,19 @@
         .paleta[data-paleta="mono-dark"] .paleta-muestras i:nth-child(1) { background: #0F0F0F; }
         .paleta[data-paleta="mono-dark"] .paleta-muestras i:nth-child(2) { background: #3A3A3A; }
         .paleta[data-paleta="mono-dark"] .paleta-muestras i:nth-child(3) { background: #C9C9C9; }
+        /* I104 · muestras de las paletas nuevas */
+        .paleta[data-paleta="art-deco"] .paleta-muestras i:nth-child(1) { background: #0D1A14; }
+        .paleta[data-paleta="art-deco"] .paleta-muestras i:nth-child(2) { background: #2E4A39; }
+        .paleta[data-paleta="art-deco"] .paleta-muestras i:nth-child(3) { background: #D8BE76; }
+        .paleta[data-paleta="japandi"] .paleta-muestras i:nth-child(1) { background: #F5F1E8; }
+        .paleta[data-paleta="japandi"] .paleta-muestras i:nth-child(2) { background: #DCD2C0; }
+        .paleta[data-paleta="japandi"] .paleta-muestras i:nth-child(3) { background: #9C7A3C; }
+        .paleta[data-paleta="neon"] .paleta-muestras i:nth-child(1) { background: #0B0F14; }
+        .paleta[data-paleta="neon"] .paleta-muestras i:nth-child(2) { background: #1E3A4A; }
+        .paleta[data-paleta="neon"] .paleta-muestras i:nth-child(3) { background: #59E1E8; }
+        .paleta[data-paleta="vapor"] .paleta-muestras i:nth-child(1) { background: #F7F1FA; }
+        .paleta[data-paleta="vapor"] .paleta-muestras i:nth-child(2) { background: #E3D0EC; }
+        .paleta[data-paleta="vapor"] .paleta-muestras i:nth-child(3) { background: #A34F9E; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -998,6 +1325,16 @@
         :root[data-theme="dark"] .theme-toggle .icon-sun { display: inline-block; }
         :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
+        /* I104 · botón rápido Día/Noche en la cabecera */
+        .theme-quick i { font-size: 17px; line-height: 1; }
+        .theme-quick .icon-sun { display: none; }
+        :root[data-theme="dark"] .theme-quick .icon-sun { display: inline-block; }
+        :root[data-theme="dark"] .theme-quick .icon-moon { display: none; }
+        .theme-quick.is-disabled { opacity: .45; cursor: default; }
+        @media (max-width: 360px) {
+            .theme-quick { display: none; }
+        }
+
         /* ── banners y avisos ── */
         .banner-error { background: var(--danger-bg); color: var(--danger-ink); }
         .banner-ok { background: var(--ok-bg); color: var(--ok-ink); }
@@ -1023,7 +1360,7 @@
         .text-ok { color: var(--ok-ink); }
 
         /* ── transición de tema ── */
-        body, .appt-row, .fc, .fc .fc-button, .modal-content, .form-actions, .badge, .theme-toggle {
+        body, .appt-row, .fc, .fc .fc-button, .modal-content, .form-actions, .badge, .theme-toggle, .theme-quick {
             transition: background-color .2s ease, color .2s ease, border-color .2s ease;
         }        /* ── shell: sidebar + bottom nav ── */
         .app-shell { min-height: 100vh; }
@@ -3225,6 +3562,12 @@
             </div>
             <!-- Campana + hamburguesa: mismo flex, sin superponerse -->
             <div class="header-acciones">
+                <!-- I104 · atajo Día/Noche -->
+                <button type="button" id="quick-theme" class="notif-btn theme-quick"
+                        aria-label="Cambiar tema día/noche" aria-pressed="false" title="Cambiar tema">
+                    <i class="fas fa-moon icon-moon" aria-hidden="true"></i>
+                    <i class="fas fa-sun icon-sun" aria-hidden="true"></i>
+                </button>
                 <button type="button" id="notif-btn" class="notif-btn"
                         aria-label="Notificaciones" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -3739,44 +4082,65 @@
 
                     <div class="mt-5">
                         <p class="setting-label">Paleta de colores</p>
+                        <p class="setting-note">Todas las paletas clásicas están incluidas. Las nuevas se pueden probar 5 días.</p>
                         <div class="paletas" role="radiogroup" aria-label="Paleta de colores">
                             <button type="button" class="paleta" data-paleta="blush" role="radio" aria-checked="false">
                                 <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
                                 <span class="paleta-nombre">Blush Atelier</span>
                             </button>
-                            <button type="button" class="paleta paleta-bloqueada" data-paleta="salvia" role="radio" aria-checked="false" aria-disabled="true">
+                            <button type="button" class="paleta" data-paleta="salvia" role="radio" aria-checked="false">
                                 <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
                                 <span class="paleta-nombre">Salvia Studio</span>
-                                <span class="precio-candado">🔒 1.000 Pts</span>
                             </button>
-                            <button type="button" class="paleta paleta-bloqueada" data-paleta="mauve" role="radio" aria-checked="false" aria-disabled="true">
+                            <button type="button" class="paleta" data-paleta="mauve" role="radio" aria-checked="false">
                                 <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
                                 <span class="paleta-nombre">Mauve Luxe</span>
-                                <span class="precio-candado">🔒 1.000 Pts</span>
                             </button>
-                            <button type="button" class="paleta paleta-bloqueada" data-paleta="rose-gold" role="radio" aria-checked="false" aria-disabled="true">
+                            <button type="button" class="paleta" data-paleta="rose-gold" role="radio" aria-checked="false">
                                 <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
                                 <span class="paleta-nombre">Rosé Gold</span>
-                                <span class="precio-candado">🔒 1.000 Pts</span>
                             </button>
-                            <button type="button" class="paleta paleta-bloqueada" data-paleta="golden-glam" role="radio" aria-checked="false" aria-disabled="true">
+                            <button type="button" class="paleta" data-paleta="golden-glam" role="radio" aria-checked="false">
                                 <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
                                 <span class="paleta-nombre">Golden Glam</span>
-                                <span class="precio-candado">🔒 1.000 Pts</span>
                             </button>
-                            <button type="button" class="paleta paleta-bloqueada" data-paleta="nude-gold" role="radio" aria-checked="false" aria-disabled="true">
+                            <button type="button" class="paleta" data-paleta="nude-gold" role="radio" aria-checked="false">
                                 <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
                                 <span class="paleta-nombre">Nude Elegance</span>
-                                <span class="precio-candado">🔒 1.000 Pts</span>
                             </button>
                             <button type="button" class="paleta" data-paleta="mono-light" role="radio" aria-checked="false">
                                 <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
                                 <span class="paleta-nombre">Blanco y Negro</span>
                             </button>
-                            <button type="button" class="paleta paleta-bloqueada" data-paleta="mono-dark" role="radio" aria-checked="false" aria-disabled="true">
+                            <button type="button" class="paleta" data-paleta="mono-dark" role="radio" aria-checked="false">
                                 <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
                                 <span class="paleta-nombre">Negro y Blanco</span>
-                                <span class="precio-candado">🔒 1.000 Pts</span>
+                            </button>
+
+                            <!-- I104 · paletas nuevas: candado + prueba de 5 días -->
+                            <button type="button" class="paleta paleta-bloqueada" data-paleta="art-deco"
+                                    data-premium="1" role="radio" aria-checked="false" aria-disabled="true">
+                                <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <span class="paleta-nombre">Art Déco</span>
+                                <span class="precio-candado" data-chip>🔒 5 días</span>
+                            </button>
+                            <button type="button" class="paleta paleta-bloqueada" data-paleta="japandi"
+                                    data-premium="1" role="radio" aria-checked="false" aria-disabled="true">
+                                <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <span class="paleta-nombre">Japandi</span>
+                                <span class="precio-candado" data-chip>🔒 5 días</span>
+                            </button>
+                            <button type="button" class="paleta paleta-bloqueada" data-paleta="neon"
+                                    data-premium="1" role="radio" aria-checked="false" aria-disabled="true">
+                                <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <span class="paleta-nombre">Neón Nocturno</span>
+                                <span class="precio-candado" data-chip>🔒 5 días</span>
+                            </button>
+                            <button type="button" class="paleta paleta-bloqueada" data-paleta="vapor"
+                                    data-premium="1" role="radio" aria-checked="false" aria-disabled="true">
+                                <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <span class="paleta-nombre">Vaporwave</span>
+                                <span class="precio-candado" data-chip>🔒 5 días</span>
                             </button>
                         </div>
                     </div>                <div id="panel-datos">
@@ -11448,6 +11812,7 @@
             // ─────────────────────────────────────────────────────────────
             const TEMA_KEY = 'eli_theme';
             const themeToggle = document.getElementById('theme-toggle');
+            const quickThemeBtn = document.getElementById('quick-theme');
             const mqTema = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
             function temaActual() {
@@ -11456,7 +11821,11 @@
 
             function aplicarTema(tema) {
                 document.documentElement.dataset.theme = tema;
-                if (themeToggle) themeToggle.setAttribute('aria-pressed', tema === 'dark' ? 'true' : 'false');
+                const presionado = tema === 'dark' ? 'true' : 'false';
+                // I104 · ambos botones (Ajustes y cabecera) comparten estado
+                [themeToggle, quickThemeBtn].forEach(function (boton) {
+                    if (boton) boton.setAttribute('aria-pressed', presionado);
+                });
                 const meta = document.querySelector('meta[name="theme-color"]');
                 if (meta) {
                     const papel = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
@@ -11464,18 +11833,22 @@
                 }
             }
 
-            if (themeToggle) {
-                themeToggle.addEventListener('click', function () {
-                    if (paletaActual().indexOf('mono-') === 0) {
-                        mostrarBanner('Los temas Blanco y Negro fijan su modo. Elegí otra paleta para cambiar día/noche.', 'ok');
-                        return;
-                    }
-                    const nuevo = temaActual() === 'dark' ? 'light' : 'dark';
-                    try { localStorage.setItem(TEMA_KEY, nuevo); } catch (error) { /* modo privado */ }
-                    aplicarTema(nuevo);
-                });
-                aplicarTema(temaActual());
+            // I104 · una sola lógica para el toggle de Ajustes y el atajo de la cabecera
+            function alternarTema() {
+                if (paletaActual().indexOf('mono-') === 0) {
+                    mostrarBanner('Los temas Blanco y Negro fijan su modo. Elegí otra paleta para cambiar día/noche.', 'ok');
+                    return;
+                }
+                const nuevo = temaActual() === 'dark' ? 'light' : 'dark';
+                try { localStorage.setItem(TEMA_KEY, nuevo); } catch (error) { /* modo privado */ }
+                aplicarTema(nuevo);
             }
+
+            [themeToggle, quickThemeBtn].forEach(function (boton) {
+                if (!boton) return;
+                boton.addEventListener('click', alternarTema);
+            });
+            aplicarTema(temaActual());
 
             if (mqTema && mqTema.addEventListener) {
                 mqTema.addEventListener('change', function (evento) {
@@ -11486,26 +11859,130 @@
             }
 
             // ─────────────────────────────────────────────────────────────
-            // I10 · Paletas de color (Blush / Salvia / Mauve)
+            // I10 · Paletas de color
             // ─────────────────────────────────────────────────────────────
-            const PALETAS_DISENO = ['blush', 'salvia', 'mauve', 'rose-gold', 'golden-glam', 'nude-gold', 'mono-light', 'mono-dark'];
+            // I104 · una sola fuente de ids (la define el script pre-render)
+            const PALETAS_DISENO = (Array.isArray(window.ELI_PALETAS) && window.ELI_PALETAS.length)
+                ? window.ELI_PALETAS.slice()
+                : ['blush', 'salvia', 'mauve', 'rose-gold', 'golden-glam', 'nude-gold',
+                   'mono-light', 'mono-dark', 'art-deco', 'japandi', 'neon', 'vapor'];
             const CLAVE_PALETA = 'eli_design_theme';
 
-            // I90 · el SuperAdmin puede regalar paletas Premium a un salón.
-            // Las que llegan desde obtener_mis_paletas() se destraban en la UI.
-            function aplicarPaletasDesbloqueadas(ids) {
-                const desbloqueadas = new Set(
-                    (Array.isArray(ids) ? ids : []).map(function (p) {
-                        return typeof p === 'string' ? p : (p && p.paleta_id);
-                    }).filter(Boolean)
-                );
+            // ── I104 · paletas nuevas: candado + prueba de 5 días ──────────
+            const PALETAS_PREMIUM = ['art-deco', 'japandi', 'neon', 'vapor'];
+            const TRIAL_DIAS = 5;
+            const CLAVE_TRIAL = 'eli_paleta_trial';          // se sufija con el salón
+            const CLAVE_TRIAL_AVISO = 'eli_paleta_trial_aviso';
+            const NOMBRES_PALETA = {
+                'blush': 'Blush Atelier',
+                'salvia': 'Salvia Studio',
+                'mauve': 'Mauve Luxe',
+                'rose-gold': 'Rosé Gold',
+                'golden-glam': 'Golden Glam',
+                'nude-gold': 'Nude Elegance',
+                'mono-light': 'Blanco y Negro',
+                'mono-dark': 'Negro y Blanco',
+                'art-deco': 'Art Déco',
+                'japandi': 'Japandi',
+                'neon': 'Neón Nocturno',
+                'vapor': 'Vaporwave'
+            };
+
+            // Concedidas por el SuperAdmin (I90). Vive en memoria.
+            const paletasConcedidas = new Set();
+
+            function esPaletaPremium(id) { return PALETAS_PREMIUM.indexOf(id) >= 0; }
+
+            function nombrePaleta(id) { return NOMBRES_PALETA[id] || id; }
+
+            // El trial se guarda por salón para no filtrar estado entre salones
+            // cuando la misma cuenta/pestaña cambia de salón.
+            function alcanceSalon() {
+                return String((contexto && contexto.salonId) || 'local');
+            }
+
+            function leerTrial() {
+                try {
+                    const crudo = localStorage.getItem(CLAVE_TRIAL + ':' + alcanceSalon());
+                    if (!crudo) return null;
+                    const datos = JSON.parse(crudo);
+                    const inicio = new Date(datos && datos.inicio).getTime();
+                    if (!isFinite(inicio)) return null;
+                    const vence = inicio + (TRIAL_DIAS * 86400000);
+                    const restante = vence - Date.now();
+                    return {
+                        inicio: inicio,
+                        vence: vence,
+                        vigente: restante > 0,
+                        dias: Math.max(0, Math.ceil(restante / 86400000))
+                    };
+                } catch (error) {
+                    return null;
+                }
+            }
+
+            function iniciarTrial() {
+                try {
+                    localStorage.setItem(
+                        CLAVE_TRIAL + ':' + alcanceSalon(),
+                        JSON.stringify({ inicio: new Date().toISOString() })
+                    );
+                } catch (error) { /* modo privado */ }
+                return leerTrial();
+            }
+
+            function paletaHabilitada(id) {
+                if (!esPaletaPremium(id)) return true;
+                if (paletasConcedidas.has(id)) return true;
+                const trial = leerTrial();
+                return !!(trial && trial.vigente);
+            }
+
+            // Pinta el estado de cada botón premium: libre / en prueba / vencida.
+            function refrescarCandados() {
+                const trial = leerTrial();
                 document.querySelectorAll('.paleta[data-paleta]').forEach(function (boton) {
-                    if (!desbloqueadas.has(boton.dataset.paleta)) return;
-                    boton.classList.remove('paleta-bloqueada');
-                    boton.removeAttribute('aria-disabled');
-                    const candado = boton.querySelector('.precio-candado');
-                    if (candado) candado.classList.add('oculto');
+                    const id = boton.dataset.paleta;
+                    if (!esPaletaPremium(id)) return;
+
+                    const chip = boton.querySelector('[data-chip]');
+                    const concedida = paletasConcedidas.has(id);
+                    const habilitada = concedida || (trial && trial.vigente);
+
+                    boton.classList.toggle('paleta-bloqueada', !habilitada);
+                    boton.classList.toggle('paleta-trial-activa', !!(trial && trial.vigente && !concedida));
+                    if (habilitada) boton.removeAttribute('aria-disabled');
+                    else boton.setAttribute('aria-disabled', 'true');
+
+                    if (!chip) return;
+                    if (concedida) {
+                        chip.classList.add('oculto');
+                        chip.textContent = '';
+                        return;
+                    }
+                    chip.classList.remove('oculto', 'trial', 'vencida');
+                    if (trial && trial.vigente) {
+                        chip.classList.add('trial');
+                        chip.textContent = '⏳ ' + trial.dias + ' d';
+                        chip.title = 'Prueba gratuita: quedan ' + trial.dias + ' días';
+                    } else if (trial) {
+                        chip.classList.add('vencida');
+                        chip.textContent = '🔒';
+                        chip.title = 'La prueba de 5 días terminó';
+                    } else {
+                        chip.textContent = '🔒 5 días';
+                        chip.title = 'Probar gratis 5 días';
+                    }
                 });
+            }
+
+            // I90 · el SuperAdmin puede regalar paletas a un salón.
+            function aplicarPaletasDesbloqueadas(ids) {
+                (Array.isArray(ids) ? ids : []).forEach(function (p) {
+                    const id = typeof p === 'string' ? p : (p && p.paleta_id);
+                    if (id) paletasConcedidas.add(id);
+                });
+                refrescarCandados();
             }
 
             async function cargarPaletasDesbloqueadas() {
@@ -11514,6 +11991,16 @@
                     const res = await supabase.rpc('obtener_mis_paletas');
                     if (res.error) throw res.error;
                     aplicarPaletasDesbloqueadas(res.data);
+
+                    // Ya sabemos qué concedió el SuperAdmin: si la paleta activa
+                    // es premium y no está habilitada, se revierte (cierra el
+                    // atajo de escribir el id a mano en localStorage).
+                    const actual = paletaActual();
+                    refrescarCandados();
+                    if (esPaletaPremium(actual) && !paletaHabilitada(actual)) {
+                        try { localStorage.setItem(CLAVE_PALETA, 'blush'); } catch (error) { /* noop */ }
+                        aplicarPaleta('blush');
+                    }
                 } catch (error) {
                     // Si i90 todavía no está aplicado, la app sigue con los candados.
                     console.warn('I90 · no se pudieron leer las paletas desbloqueadas:', error);
@@ -11538,29 +12025,88 @@
                     const papel = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
                     if (papel) meta.setAttribute('content', papel);
                 }
-                const toggle = document.getElementById('theme-toggle');
-                if (toggle) {
-                    const esMono = destino.indexOf('mono-') === 0;
-                    toggle.classList.toggle('is-disabled', esMono);
-                    toggle.setAttribute('aria-disabled', esMono ? 'true' : 'false');
-                    toggle.title = esMono ? 'Este tema fija su propio modo' : 'Cambiar tema';
+                const esMono = destino.indexOf('mono-') === 0;
+                [themeToggle, quickThemeBtn].forEach(function (boton) {
+                    if (!boton) return;
+                    boton.classList.toggle('is-disabled', esMono);
+                    boton.setAttribute('aria-disabled', esMono ? 'true' : 'false');
+                    boton.title = esMono ? 'Este tema fija su propio modo' : 'Cambiar tema';
+                });
+            }
+
+            function guardarYAnadirPaleta(nombre) {
+                try { localStorage.setItem(CLAVE_PALETA, nombre); } catch (error) { /* modo privado */ }
+                aplicarPaleta(nombre);
+                refrescarCandados();
+            }
+
+            // Activa una paleta premium: si nunca se probó, ofrece los 5 días.
+            function pedirTrialPaleta(nombre) {
+                const trial = leerTrial();
+                if (trial && trial.vigente) {
+                    guardarYAnadirPaleta(nombre);
+                    mostrarBanner('Prueba activa: te quedan ' + trial.dias + ' días con ' +
+                        nombrePaleta(nombre) + '.', 'ok');
+                    return;
                 }
+                if (trial) {
+                    mostrarToast('Ya usaste los ' + TRIAL_DIAS + ' días de prueba. Esta paleta queda bloqueada.', 'error');
+                    return;
+                }
+                pedirConfirmacion(
+                    'Probar ' + nombrePaleta(nombre),
+                    'Tenés ' + TRIAL_DIAS + ' días para usar las paletas nuevas. Después volvés automáticamente a Blush Atelier.',
+                    'Probar ' + TRIAL_DIAS + ' días',
+                    function () {
+                        const nuevo = iniciarTrial();
+                        guardarYAnadirPaleta(nombre);
+                        mostrarBanner(
+                            '¡Listo! Prueba de ' + TRIAL_DIAS + ' días activada' +
+                            (nuevo ? ' (hasta el ' + new Date(nuevo.vence).toLocaleDateString('es-AR') + ')' : '') + '.',
+                            'ok'
+                        );
+                        refrescarCandados();
+                    }
+                );
             }
 
             document.querySelectorAll('.paleta[data-paleta]').forEach(function(boton) {
                 boton.addEventListener('click', function(evento) {
-                    // Paletas Premium: no se aplican hasta comprarlas en la Tienda HUB.
-                    if (boton.classList.contains('paleta-bloqueada')) {
+                    const nombre = boton.dataset.paleta;
+
+                    if (esPaletaPremium(nombre) && !paletaHabilitada(nombre)) {
                         evento.preventDefault();
                         evento.stopPropagation();
-                        mostrarToast('¡Esta paleta es Premium! Podés desbloquearla en la Tienda HUB usando tus Elima Points.', 'error');
+                        pedirTrialPaleta(nombre);
                         return;
                     }
-                    const nombre = boton.dataset.paleta;
-                    try { localStorage.setItem(CLAVE_PALETA, nombre); } catch (error) { /* modo privado */ }
-                    aplicarPaleta(nombre);
+
+                    guardarYAnadirPaleta(nombre);
                 });
             });
+
+            // Al arrancar: si la paleta guardada es premium y ya no está
+            // habilitada (trial vencido o revocado), volver a blush y avisar una vez.
+            (function resolverPaletaAlInicio() {
+                const actual = paletaActual();
+                refrescarCandados();
+                if (!esPaletaPremium(actual)) return;
+                // Las concedidas por el SuperAdmin se resuelven después del login;
+                // hasta entonces sólo se revierte si hubo trial y venció.
+                const trial = leerTrial();
+                if (trial && trial.vigente) return;
+                if (!trial) return;                       // nunca probó: no tocar
+                try { localStorage.setItem(CLAVE_PALETA, 'blush'); } catch (error) { /* noop */ }
+                aplicarPaleta('blush');
+                let avisado = null;
+                try { avisado = localStorage.getItem(CLAVE_TRIAL_AVISO); } catch (error) { /* noop */ }
+                if (!avisado) {
+                    try { localStorage.setItem(CLAVE_TRIAL_AVISO, String(Date.now())); } catch (error) { /* noop */ }
+                    setTimeout(function () {
+                        mostrarBanner('Tu prueba de paletas terminó. Volvimos a Blush Atelier.', 'ok', { duracion: 9000 });
+                    }, 900);
+                }
+            })();
 
             aplicarPaleta(paletaActual());            // Initialize FullCalendar
             let calendar;
