@@ -4950,7 +4950,18 @@
         .link-reserva-acciones .btn-primary,
         .link-reserva-acciones .btn-secondary { min-height: 40px; white-space: nowrap; }
         .gadu-control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .gadu-control-estado {
+            margin: 8px 0 0;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: var(--blush-2);
+            color: var(--ink-soft);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .gadu-control-estado.es-bloqueado { color: var(--gold-ink); }
         .gadu-control-card {
+            position: relative;
             display: block;
             padding: 14px;
             border: 1px solid var(--line);
@@ -4961,8 +4972,29 @@
             transition: border-color .16s ease, transform .16s ease;
         }
         .gadu-control-card:hover { border-color: var(--gold); transform: translateY(-1px); }
-        .gadu-control-card strong { display: block; font-size: 14px; margin-bottom: 4px; }
-        .gadu-control-card span { display: block; font-size: 12px; color: var(--ink-soft); line-height: 1.4; }
+        .gadu-control-card strong { display: block; padding-right: 42px; font-size: 14px; margin-bottom: 4px; }
+        .gadu-control-card > span:not(.gadu-control-pill) { display: block; font-size: 12px; color: var(--ink-soft); line-height: 1.4; }
+        .gadu-control-pill {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 2px 7px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--paper);
+            color: var(--ink-soft);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .02em;
+            line-height: 1.4;
+            pointer-events: none;
+        }
+        .gadu-control-card.is-locked {
+            border-style: dashed;
+            opacity: .82;
+        }
+        .gadu-control-card.is-locked:hover { border-color: var(--line); transform: none; }
+        .gadu-control-card.is-locked .gadu-control-pill { color: var(--gold-ink); border-color: var(--gold); }
         @media (max-width: 560px) {
             .gadu-control-grid { grid-template-columns: 1fr; }
         }
@@ -6045,12 +6077,15 @@
                     <div class="gadu-control-bloque" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
                         <h3 class="mi-salon-subtitulo" style="font-size:16px;margin:0 0 4px">GADU Control</h3>
                         <p class="setting-note">Tu página web y tu catálogo, conectados con la agenda. Se administran desde GADU Control.</p>
+                        <p id="gadu-control-estado" class="gadu-control-estado" role="status" aria-live="polite"></p>
                         <div class="gadu-control-grid">
                             <a id="gadu-control-landing" class="gadu-control-card" href="https://gaducontrol.vercel.app/login?origen=turnos" target="_blank" rel="noopener noreferrer">
+                                <span class="gadu-control-pill" data-gadu-pill>Pro</span>
                                 <strong>Crear mi Página Web / Landing</strong>
                                 <span>Tu marca online con tus servicios y tu link de reservas.</span>
                             </a>
                             <a id="gadu-control-catalogo" class="gadu-control-card" href="https://gaducontrol.vercel.app/login?origen=turnos" target="_blank" rel="noopener noreferrer">
+                                <span class="gadu-control-pill" data-gadu-pill>Pro</span>
                                 <strong>Vender Productos / Catálogo</strong>
                                 <span>Publicá productos e insumos y vendé desde tu página.</span>
                             </a>
@@ -14278,8 +14313,6 @@
                 gratis:  { nombre: 'Gratis',  precio: 0,     limite: 1,
                            caracteristicas: { reservas_link: true, automatizaciones: false, reportes_avanzados: false, sin_publicidad: false } },
                 pro:     { nombre: 'Pro',     precio: 9900,  limite: 3,
-                           caracteristicas: { reservas_link: true, automatizaciones: true, reportes_avanzados: true, sin_publicidad: true } },
-                premium: { nombre: 'Premium', precio: 19900, limite: null,
                            caracteristicas: { reservas_link: true, automatizaciones: true, reportes_avanzados: true, sin_publicidad: true } }
             };
 
@@ -14297,15 +14330,17 @@
                         .select('id, nombre, precio, limite_empleadas, activo, caracteristicas')
                         .eq('activo', true);
                     if (!error && data && data.length) {
-                        planesCache = data.map(function (p) {
-                            return {
-                                id: p.id,
-                                nombre: p.nombre || p.id,
-                                precio: Number(p.precio) || 0,
-                                limite_empleadas: p.limite_empleadas === undefined ? null : p.limite_empleadas,
-                                caracteristicas: (p.caracteristicas && typeof p.caracteristicas === 'object') ? p.caracteristicas : {}
-                            };
-                        });
+                        planesCache = data
+                            .filter(function (p) { return p.id !== 'premium'; })
+                            .map(function (p) {
+                                return {
+                                    id: p.id,
+                                    nombre: p.nombre || p.id,
+                                    precio: Number(p.precio) || 0,
+                                    limite_empleadas: p.limite_empleadas === undefined ? null : p.limite_empleadas,
+                                    caracteristicas: (p.caracteristicas && typeof p.caracteristicas === 'object') ? p.caracteristicas : {}
+                                };
+                            });
                         return planesCache;
                     }
                 } catch (error) { /* se usa el fallback */ }
@@ -14314,7 +14349,8 @@
             }
 
             function datosPlan(id) {
-                const buscado = String(id || 'gratis');
+                const normalizado = String(id === 'premium' ? 'pro' : (id || 'gratis'));
+                const buscado = normalizado;
                 const encontrado = (planesCache || []).filter(function (p) { return p.id === buscado; })[0];
                 if (encontrado) return encontrado;
                 const def = PLANES_POR_DEFECTO[buscado];
@@ -14444,14 +14480,18 @@
             // de pagos dentro de GADU Turnos.
             function gaduControlUrl(opciones) {
                 const url = new URL('https://gaducontrol.vercel.app/login');
+                const opcionesActuales = opciones || {};
                 url.searchParams.set('origen', 'turnos');
-                if (opciones && opciones.upgrade) {
+                if (opcionesActuales.upgrade) {
                     url.searchParams.set('upgrade', 'pro');
                 } else {
                     const nombre = String(contexto.nombreSalon || '').trim();
                     const tel = String(contexto.telefono || '').trim();
                     if (nombre) url.searchParams.set('negocio', nombre);
                     if (tel) url.searchParams.set('tel', tel);
+                    if (opcionesActuales.modulo) {
+                        url.searchParams.set('modulo', opcionesActuales.modulo);
+                    }
                 }
                 return url.toString();
             }
@@ -14475,9 +14515,51 @@
             function pintarGaduControl() {
                 const landing = document.getElementById('gadu-control-landing');
                 const catalogo = document.getElementById('gadu-control-catalogo');
-                const url = gaduControlUrl();
-                if (landing) landing.href = url;
-                if (catalogo) catalogo.href = url;
+                const estado = document.getElementById('gadu-control-estado');
+                if (!landing || !catalogo) return;
+
+                const esPro = !esPlanGratis();
+                const upgrade = gaduControlUrl({ upgrade: true });
+                const tarjetas = [landing, catalogo];
+
+                tarjetas.forEach(function (tarjeta) {
+                    tarjeta.classList.toggle('is-locked', !esPro);
+                    const pill = tarjeta.querySelector('[data-gadu-pill]');
+                    if (pill) pill.textContent = esPro ? 'Abrir' : 'Pro';
+                    if (esPro) {
+                        tarjeta.removeAttribute('aria-disabled');
+                        tarjeta.removeAttribute('data-bloqueado');
+                        tarjeta.title = '';
+                    } else {
+                        tarjeta.removeAttribute('aria-disabled');
+                        tarjeta.setAttribute('data-bloqueado', '1');
+                        tarjeta.title = 'Disponible con el Plan Pro';
+                    }
+                });
+
+                const tituloLanding = landing.querySelector('strong');
+                const tituloCatalogo = catalogo.querySelector('strong');
+                if (tituloLanding) {
+                    tituloLanding.textContent = esPro ? 'Abrir mi Página Web / Landing' : 'Landing con Plan Pro';
+                }
+                if (tituloCatalogo) {
+                    tituloCatalogo.textContent = esPro ? 'Abrir mi Catálogo' : 'Catálogo con Plan Pro';
+                }
+
+                if (esPro) {
+                    landing.href = gaduControlUrl({ modulo: 'landing' });
+                    catalogo.href = gaduControlUrl({ modulo: 'catalogo' });
+                } else {
+                    landing.href = upgrade;
+                    catalogo.href = upgrade;
+                }
+
+                if (estado) {
+                    estado.textContent = esPro
+                        ? 'Plan Pro activo: abrí tu Landing o tu Catálogo publicado en GADU Control.'
+                        : 'Landing y Catálogo están incluidos en el Plan Pro. Activá Pro desde GADU Control.';
+                    estado.classList.toggle('es-bloqueado', !esPro);
+                }
             }
 
             function mostrarUpsellMultiStaff() {
@@ -14508,7 +14590,7 @@
                 await cargarPlanes();
                 // I56: primero el plan efectivo, después se pinta todo.
                 await cargarPlanEfectivo();
-                const actualId = contexto.planId || 'gratis';
+                const actualId = contexto.planId === 'premium' ? 'pro' : (contexto.planId || 'gratis');
                 const actual = datosPlan(actualId);
                 const gratis = datosPlan('gratis');
                 const pro = datosPlan('pro');
@@ -14555,7 +14637,8 @@
                                                carP.sin_publicidad ? 'Sin publicidad' : 'Sí, sutil'],
                     ['Link de reservas', carG.reservas_link ? 'Sí' : 'pro', siNo(carP.reservas_link)],
                     ['Automatizaciones WhatsApp', carG.automatizaciones ? 'Sí' : 'pro', siNo(carP.automatizaciones)],
-                    ['Reportes avanzados', carG.reportes_avanzados ? 'Sí' : 'pro', siNo(carP.reportes_avanzados)]
+                    ['Reportes avanzados', carG.reportes_avanzados ? 'Sí' : 'pro', siNo(carP.reportes_avanzados)],
+                    ['Landing y Catálogo GADU Control', 'pro', 'Sí']
                 ];
                 const cuerpo = document.getElementById('mi-plan-filas');
                 if (cuerpo) {
@@ -15426,11 +15509,10 @@
             }
 
             async function limiteDelPlan() {
-                const planId = contexto.planId || 'gratis';
+                const planId = contexto.planId === 'premium' ? 'pro' : (contexto.planId || 'gratis');
                 const base = {
                     gratis: { nombre: 'Gratis', limite: 1 },
-                    pro: { nombre: 'Pro', limite: 3 },
-                    premium: { nombre: 'Premium', limite: null }
+                    pro: { nombre: 'Pro', limite: 3 }
                 };
                 try {
                     const { data, error } = await supabase

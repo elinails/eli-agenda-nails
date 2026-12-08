@@ -20,7 +20,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 /* ─────────────────────────── Configuración ───────────────────────────── */
 
-const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") || "").replace(/\\/+$/, "");
+const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
 const PUBLISHABLE_KEY =
@@ -50,7 +50,7 @@ const ORIGENES_PERMITIDOS = (
   ].join(",")
 )
   .split(",")
-  .map((origen) => origen.trim().replace(/\\/+$/, ""))
+  .map((origen) => origen.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -2498,8 +2498,7 @@
 
         const PLANES = {
             gratis: { nombre: 'Gratis', precio: 0 },
-            pro: { nombre: 'Pro', precio: 9900 },
-            premium: { nombre: 'Premium', precio: 19900 }
+            pro: { nombre: 'Pro', precio: 9900 }
         };
         const ESTADOS = {
             trial: { nombre: 'Trial', clase: 'pill-trial' },
@@ -2689,14 +2688,16 @@
             return Math.ceil(ms / 86400000);
         }
         function datosPlan(planId) {
-            var encontrado = planesCache.filter(function (p) { return p.id === planId; })[0];
-            return encontrado || PLANES[planId] || PLANES.gratis;
+            var normalizado = planId === 'premium' ? 'pro' : planId;
+            var encontrado = planesCache.filter(function (p) { return p.id === normalizado; })[0];
+            return encontrado || PLANES[normalizado] || PLANES.gratis;
         }
         function nombrePlan(planId) { return datosPlan(planId).nombre || planId; }
         function precioPlan(planId) { return Number(datosPlan(planId).precio) || 0; }
         function planPill(planId) {
-            var clase = planId === 'premium' ? 'pill-gold' : (planId === 'pro' ? 'pill-info' : 'pill-neutral');
-            return pill(nombrePlan(planId), clase);
+            var normalizado = planId === 'premium' ? 'pro' : planId;
+            var clase = normalizado === 'pro' ? 'pill-info' : 'pill-neutral';
+            return pill(nombrePlan(normalizado), clase);
         }
         function estadoPill(estado) {
             var info = ESTADOS[estado] || ESTADOS.trial;
@@ -3325,7 +3326,7 @@
             try {
                 var res = await supabase.rpc('admin_planes');
                 if (res.error) throw res.error;
-                planesCache = res.data || [];
+                planesCache = (res.data || []).filter(function (p) { return p.id !== 'premium'; });
                 pintarPlanes();
                 calcularSaas();
             } catch (error) {
@@ -5208,7 +5209,7 @@
         function planBotones(s, alCambiar) {
             var caja = crear('div', 'plan-botones');
             var ids = planesCache.filter(function (p) { return p.activo !== false; }).map(function (p) { return p.id; });
-            if (!ids.length) ids = ['gratis', 'pro', 'premium'];
+            if (!ids.length) ids = ['gratis', 'pro'];
             ids.forEach(function (planId) {
                 var boton = crear('button', s.plan_id === planId ? 'activo' : '', nombrePlan(planId));
                 boton.type = 'button';
@@ -5680,14 +5681,15 @@
         }
 
         function planDe(planId) {
-            var encontrado = (planesCache || []).filter(function (p) { return p.id === planId; })[0];
+            var normalizado = planId === 'premium' ? 'pro' : planId;
+            var encontrado = (planesCache || []).filter(function (p) { return p.id === normalizado; })[0];
             if (encontrado) return encontrado;
-            var base = PLANES[planId] || {};
+            var base = PLANES[normalizado] || {};
             return {
-                id: planId,
-                nombre: base.nombre || planId || '—',
+                id: normalizado,
+                nombre: base.nombre || normalizado || '—',
                 precio: base.precio || 0,
-                limite_empleadas: planId === 'gratis' ? 1 : (planId === 'pro' ? 3 : null)
+                limite_empleadas: normalizado === 'gratis' ? 1 : (normalizado === 'pro' ? 3 : null)
             };
         }
 
@@ -6490,7 +6492,7 @@
 
             var meta = crear('div', 'cobro-meta');
             meta.appendChild(pill(nombrePlan(fila.plan_efectivo || fila.plan_guardado || 'gratis'),
-                (fila.plan_efectivo === 'pro' ? 'pill-info' : (fila.plan_efectivo === 'premium' ? 'pill-gold' : 'pill-neutral'))));
+                (fila.plan_efectivo === 'pro' ? 'pill-info' : 'pill-neutral')));
             if (fila.dias_restantes !== null && fila.dias_restantes !== undefined) {
                 meta.appendChild(crear('span', '', fila.dias_restantes <= 0 ? 'vence hoy' : 'en ' + fila.dias_restantes + (fila.dias_restantes === 1 ? ' día' : ' días')));
             }
