@@ -1,0 +1,23 @@
+# GADU Turnos · archivos internos que no deben publicarse
+_audit/
+_brand/
+.github/
+_qa_shots/
+_qa_*
+supabase/
+
+# Documentación interna
+DIAGNOSTICO.md
+AUDITORIA_PORTAL.md
+
+# Herramientas de desarrollo y build
+generate-icons.js
+generate_icons.py
+validate-manifest.js
+package.json
+package-lock.json
+tailwind.config.js
+tailwind.src.css
+__qa_estilos.html
+favicon web.png
+node_modules/

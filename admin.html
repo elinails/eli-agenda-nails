@@ -26,13 +26,13 @@
     <!-- PWA Meta Tags -->
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <!-- Favicon & Manifest -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=6">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=6">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=6">
-    <link rel="manifest" href="/manifest.json?v=6">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=7">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=7">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=7">
+    <link rel="manifest" href="/manifest.json?v=7">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <title>God Mode · ELIMA HUB</title>
+    <title>GADU Turnos · SuperAdmin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -492,6 +492,13 @@
             padding: 32px;
             box-shadow: var(--sombra);
         }
+        /* GADU Turnos · logo de marca según día/noche */
+        .gadu-logo { display: block; max-width: 100%; height: auto; }
+        .gadu-logo-dark { display: none; }
+        [data-theme="dark"] .gadu-logo-light { display: none; }
+        [data-theme="dark"] .gadu-logo-dark { display: block; }
+        .admin-gadu-logo { width: 178px; margin: 0 0 10px; }
+        .sidebar-marca .admin-gadu-logo { width: 158px; margin-bottom: 8px; }
         .marca { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: .01em; }
         .marca-sub { display: block; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-subtle); margin-top: 2px; }
         .tarjeta-acceso h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 22px 0 4px; }
@@ -1432,8 +1439,10 @@
     <section id="vista-login" class="acceso">
         <div class="tarjeta-acceso">
             <div>
-                <span class="marca">ELIMA HUB</span>
-                <span class="marca-sub">God Mode</span>
+                <img class="gadu-logo gadu-logo-light admin-gadu-logo" src="logo azul gadu para fondo blanco.png" alt="GADU Turnos" width="178" height="89" decoding="async">
+                <img class="gadu-logo gadu-logo-dark admin-gadu-logo" src="logo blanco gadu para fondo oscuro.png" alt="GADU Turnos" width="178" height="89" decoding="async">
+                <span class="marca">GADU Turnos</span>
+                <span class="marca-sub">SuperAdmin</span>
             </div>
             <h1>Ingresar</h1>
             <p class="sub">Acceso exclusivo del equipo de administración.</p>
@@ -1456,8 +1465,10 @@
     <section id="vista-2fa" class="acceso oculto">
         <div class="tarjeta-acceso">
             <div>
-                <span class="marca">ELIMA HUB</span>
-                <span class="marca-sub">God Mode</span>
+                <img class="gadu-logo gadu-logo-light admin-gadu-logo" src="logo azul gadu para fondo blanco.png" alt="GADU Turnos" width="178" height="89" decoding="async">
+                <img class="gadu-logo gadu-logo-dark admin-gadu-logo" src="logo blanco gadu para fondo oscuro.png" alt="GADU Turnos" width="178" height="89" decoding="async">
+                <span class="marca">GADU Turnos</span>
+                <span class="marca-sub">SuperAdmin</span>
             </div>
             <h1 id="dosfa-titulo">Verificación en dos pasos</h1>
             <p class="sub" id="dosfa-sub"></p>
@@ -1491,8 +1502,10 @@
         <div id="sidebar-fondo" class="sidebar-fondo"></div>
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-marca">
-                <span class="marca">ELIMA HUB</span>
-                <span class="marca-sub">God Mode</span>
+                <img class="gadu-logo gadu-logo-light admin-gadu-logo" src="logo azul gadu para fondo blanco.png" alt="GADU Turnos" width="178" height="89" decoding="async">
+                <img class="gadu-logo gadu-logo-dark admin-gadu-logo" src="logo blanco gadu para fondo oscuro.png" alt="GADU Turnos" width="178" height="89" decoding="async">
+                <span class="marca">GADU Turnos</span>
+                <span class="marca-sub">SuperAdmin</span>
             </div>
             <div class="sidebar-toggle">
                 <button type="button" id="menu-toggle-btn" aria-label="Menú lateral">
@@ -1511,10 +1524,6 @@
                 <button type="button" class="nav-item" data-vista="cobros">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z"/><path d="M3 9.5h18M7 14.5h4"/></svg>
                     Cobros
-                </button>
-                <button type="button" class="nav-item" data-vista="reserva-federal">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
-                    Reserva Federal
                 </button>
                 <button type="button" class="nav-item" data-vista="planes">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg>
@@ -1545,19 +1554,6 @@
                 <button type="button" class="nav-item" data-vista="ajustes">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg>
                     Ajustes
-                </button>
-                <button type="button" class="nav-item" data-vista="libro-contable">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H6zm0 2h12v14H6V4z"/><path d="M10 12H6v2h4v4h2v-4h4v-2H12V6h2v4h4v2H12v4H10v-4H6v-2h4v4h4v2H10v4H6v-2h4z"/></svg>
-                    Libro Contable
-                </button>
-                <button type="button" class="nav-item" data-vista="recargas">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18"/><path d="M5 10V6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v4"/><path d="M4 10h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8Z"/><path d="M9 15h6"/></svg>
-                    Recargas de Puntos
-                    <span class="nav-contador oculto" id="recargas-contador">0</span>
-                </button>
-                <button type="button" class="nav-item" data-vista="marcas">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 8.4 12 3 3.4 8.4"/><path d="M4 9.5h16v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-9Z"/><path d="M9 20v-6h6v6"/></svg>
-                    Marcas Aliadas
                 </button>
             </nav>
             <div class="sidebar-pie">
@@ -1673,11 +1669,6 @@
                             <span class="kpi-pie" id="kpi-salones-pie">cargando…</span>
                         </div>
                         <div class="kpi">
-                            <span class="kpi-label">Billeteras con saldo</span>
-                            <strong class="kpi-valor" id="kpi-billeteras-saldo">—</strong>
-                            <span class="kpi-pie">que tienen puntos</span>
-                        </div>
-                        <div class="kpi">
                             <span class="kpi-label">Turnos</span>
                             <strong class="kpi-valor" id="kpi-turnos">—</strong>
                             <span class="kpi-pie">en toda la plataforma</span>
@@ -1778,25 +1769,6 @@
                             <option value="suspendidos">Suspendidos</option>
                             <option value="inactivos">Inactivos (15 días)</option>
                         </select>
-                        <select id="filtro-publicacion" aria-label="Filtrar por estado de publicación">
-                            <option value="todos">Todos los perfiles</option>
-                            <option value="publicados">Publicados</option>
-                            <option value="pendientes">Pendientes</option>
-                        </select>
-                        <select id="filtro-rubro" aria-label="Filtrar por rubro">
-                            <option value="">Todos los rubros</option>
-                            <option value="nails">Nails</option>
-                            <option value="peluqueria">Peluquería</option>
-                            <option value="maquillaje">Maquillaje</option>
-                            <option value="barberia">Barbería</option>
-                            <option value="lashes">Cejas y Pestañas</option>
-                            <option value="skincare">Estética Facial</option>
-                            <option value="depilacion">Depilación</option>
-                            <option value="spa">Spa y Masajes</option>
-                            <option value="corporal">Estética Corporal</option>
-                            <option value="tatuajes">Tatuajes</option>
-                            <option value="sin-rubro">Sin rubro</option>
-                        </select>
                         <select id="filtro-fundador" aria-label="Filtrar por Fundador">
                             <option value="todos">Todos los planes</option>
                             <option value="si">★ Solo Fundadores</option>
@@ -1804,20 +1776,6 @@
                         </select>
                         <button type="button" id="csv-salones" class="btn">↗ CSV</button>
                         <span class="contador" id="salones-contador"></span>
-                    </div>
-
-                    <!-- Bulk Actions: Aprobar seleccionados -->
-                    <div class="filtro-masivo oculto" id="bulk-actions-caja">
-                        <label class="checkbox-todo">
-                            <input type="checkbox" id="checkbox-todo">
-                            <span>Seleccionar todo</span>
-                        </label>
-                        <button type="button" id="aprobar-seleccionados" class="btn btn-sm btn-ok">
-                            Aprobar seleccionados
-                        </button>
-                        <button type="button" id="fundador-seleccionados" class="btn btn-sm">
-                            ★ Fundador a seleccionados
-                        </button>
                     </div>
 
                     <div class="panel tabla-panel">
@@ -1833,8 +1791,6 @@
                                     <th>Creado</th>
                                     <th>Último turno</th>
                                     <th>Estado</th>
-                                    <th>Perfil</th>
-                                    <th><input type="checkbox" id="checkbox-todo-header"></th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -1917,14 +1873,14 @@
 
                     <div class="cabecera-seccion">
                         <h2>Reserva Federal <span class="rf-badge-superadmin">SuperAdmin</span></h2>
-                        <p class="sub">Panel financiero de Elima Points • Gestión de billeteras y emision</p>
+                        <p class="sub">Panel financiero de puntos • Gestión de billeteras y emision</p>
                     </div>
 
                     <div class="kpis" id="rf-kpis">
                         <div class="kpi">
                             <span class="kpi-label">Saldo total en circulaci&#243;n</span>
                             <strong class="kpi-valor" id="rf-saldo-total">&#8212;</strong>
-                            <span class="kpi-pie">Elima Points en circulaci&#243;n</span>
+                            <span class="kpi-pie">puntos en circulaci&#243;n</span>
                         </div>
                         <div class="kpi">
                             <span class="kpi-label">Billeteras totales</span>
@@ -2015,7 +1971,7 @@
                 <section id="seccion-libro-contable" class="seccion oculto">
                     <div class="cabecera-seccion">
                         <h2>Libro Contable Global <span class="rf-badge-superadmin">God Mode</span></h2>
-                        <p class="sub">Registro inmutable de todas las transacciones de Elima Points</p>
+                        <p class="sub">Registro inmutable de todas las transacciones de puntos</p>
                     </div>
 
                     <div class="barra-filtros" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end">
@@ -2099,7 +2055,7 @@
                 <section id="seccion-marcas" class="seccion oculto">
                     <div class="cabecera-seccion">
                         <h2>Marcas Aliadas <span class="rf-badge-superadmin">God Mode</span></h2>
-                        <p class="sub">Pauta paga de productos e insumos. Aparecen en el Marketplace mientras estén activas y vigentes.</p>
+                        <p class="sub">Pauta paga de productos e insumos. Aparecen en el directorio mientras estén activas y vigentes.</p>
                     </div>
 
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
@@ -2519,29 +2475,6 @@
     </div>
 
     <!-- I72 · COMPLETAR PERFIL PÚBLICO (rubro + slug) ANTES DE APROBAR -->
-    <div id="perfil-overlay" class="overlay oculto">
-        <div class="confirmar" role="dialog" aria-modal="true" aria-labelledby="perfil-titulo">
-            <h2 id="perfil-titulo">Completar perfil público</h2>
-            <p id="perfil-texto" class="nota">Para aparecer en ELIMA HUB el salón necesita rubro y slug.</p>
-            <div class="campo">
-                <label for="perfil-rubro">Rubro</label>
-                <select id="perfil-rubro">
-                    <option value="">Elegí un rubro…</option>
-                </select>
-            </div>
-            <div class="campo">
-                <label for="perfil-slug">Slug del perfil</label>
-                <input type="text" id="perfil-slug" maxlength="60" autocomplete="off" spellcheck="false" placeholder="ej: eli-m-nails">
-                <small class="nota">Link público: marketplace.html?slug=<span id="perfil-slug-preview">—</span></small>
-            </div>
-            <p id="perfil-error" class="alerta error oculto" role="alert"></p>
-            <div class="confirmar-acciones">
-                <button type="button" id="perfil-cancelar" class="btn">Cancelar</button>
-                <button type="button" id="perfil-guardar" class="btn btn-primario">Guardar y aprobar</button>
-            </div>
-        </div>
-    </div>
-
     <!-- I90 · PALETAS PREMIUM DEL SALÓN -->
     <div id="paletas-overlay" class="overlay overlay-confirmar oculto">
         <div class="confirmar" role="dialog" aria-modal="true" aria-labelledby="paletas-titulo">
@@ -2589,7 +2522,7 @@
             salones: { t: 'Inicio', s: 'Estado general de la plataforma.' },
             suscripciones: { t: 'Suscripciones', s: 'Planes, pruebas y MRR estimado.' },
             cobros: { t: 'Cobros', s: 'Vencimientos, gracias y pagos de las suscripciones.' },
-            'reserva-federal': { t: 'Reserva Federal', s: 'Saldos globales y ajustes manuales de Elima Points.' },
+            'reserva-federal': { t: 'Reserva Federal', s: 'Saldos globales y ajustes manuales de puntos.' },
             planes: { t: 'Planes', s: 'Precios y límites de cada plan.' },
             usuarios: { t: 'Usuarios', s: 'Todas las cuentas registradas.' },
             anuncios: { t: 'Anuncios', s: 'El megáfono global de la plataforma.' },
@@ -2598,8 +2531,8 @@
             soporte: { t: 'Soporte', s: 'Tickets y pedidos de las clientas.' },
             ajustes: { t: 'Ajustes', s: 'Flags de la plataforma.' },
             recargas: { t: 'Recargas de Puntos', s: 'Transferencias pendientes de aprobación.' },
-            marcas: { t: 'Marcas Aliadas', s: 'Publicidad de productos e insumos en el Marketplace.' },
-            'libro-contable': { t: 'Libro Contable', s: 'Registro de todas las transacciones de Elima Points.' }
+            marcas: { t: 'Marcas Aliadas', s: 'Publicidad de productos e insumos en el directorio.' },
+            'libro-contable': { t: 'Libro Contable', s: 'Registro de todas las transacciones de puntos.' }
         };
 
         // I44 · A: blindaje de los formularios ANTES de cualquier dependencia.
@@ -3836,7 +3769,7 @@
                 case 'salon_activado':
                     return admin + ' reactivó ' + (salon || 'un salón');
                 case 'salon_publicado':
-                    return admin + ' publicó el perfil de ' + (salon || 'un salón') + ' en ELIMA HUB';
+                    return admin + ' publicó el perfil de ' + (salon || 'un salón') + ' en GADU Turnos';
                 case 'salon_despublicado':
                     return admin + ' despublicó el perfil de ' + (salon || 'un salón');
                 case 'salon_cancelado':
@@ -4109,10 +4042,7 @@
             ['agenda',      'Agenda'],
             ['finanzas',    'Finanzas'],
             ['resenas',     'Reseñas'],
-            ['marketplace', 'Marketplace'],
-            ['perfil',      'Perfil público'],
-            ['equipo',      'Equipo (2+)'],
-            ['puntos',      'Puntos']
+            ['equipo',      'Equipo (2+)']
         ];
 
         function puntoSalud(clase) {
@@ -4557,7 +4487,15 @@
         })();
 
         // •• navegación ••
+        // GADU Turnos · secciones retiradas de directorio y Puntos.
+        // Se conservan en el DOM por compatibilidad, pero no son accesibles
+        // ni por menú ni por hash directo.
+        var SECCIONES_GADU_OCULTAS = ['reserva-federal', 'libro-contable', 'recargas', 'marcas'];
         function mostrarSeccion(nombre) {
+            if (SECCIONES_GADU_OCULTAS.indexOf(nombre) !== -1) {
+                nombre = 'salones';
+                try { history.replaceState(null, '', '#salones'); } catch (error) {}
+            }
             // 1. Ocultar TODAS las secciones buscando por clase
             document.querySelectorAll('.seccion').forEach(function(sec) {
                 sec.style.display = 'none';
@@ -4715,10 +4653,6 @@
             await cargarPatrocinadores();
             await refrescarCobros();
             await cargarAuditoria();
-            // I88 · deja el contador de recargas pendientes al día al entrar.
-            await cargarRecargasPendientes();
-            // I94 · marcas aliadas del Marketplace.
-            await cargarMarcasAdmin();
             pintarSalones();
             pintarSuscripciones();
             pintarAnuncios();
@@ -4923,7 +4857,7 @@
             if (!destino || destino === '—') return null;
             var asunto = '¿Volvemos a agendar en ' + (s.nombre || 'tu salón') + '?';
             var cuerpo = 'Hola! Hace un tiempo no vemos turnos en ' + (s.nombre || 'tu salón') + '.\n\n' +
-                'Si querés, te cuento las novedades y te ayudo a poner la agenda al día.\n\nEquipo ELIMA HUB';
+                'Si querés, te cuento las novedades y te ayudo a poner la agenda al día.\n\nEquipo GADU Turnos';
             return 'mailto:' + encodeURIComponent(destino) + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
         }
 
@@ -4984,36 +4918,6 @@
                 fila.appendChild(celdaUltimo);
                 fila.appendChild(celda('Estado', pill(s.activo ? 'Activo' : 'Suspendido', s.activo ? 'pill-ok' : 'pill-danger')));
 
-                var publicado = s.publicado === true;
-                var cajaPerfil = crear('div', 'perfil-celda');
-
-                // Badge visual: "Listo para revisar" si tiene rubro y slug pero no publicado
-                var badgeEstado = crear('span', 'badge ' + (
-                    publicado
-                        ? 'badge-ok'
-                        : (s.readyForReview ? 'badge-amarillo' : 'badge-fondo')
-                ));
-                badgeEstado.textContent = publicado
-                    ? 'Publicado'
-                    : (s.readyForReview ? 'Listo para revisar' : 'Pendiente');
-                cajaPerfil.appendChild(badgeEstado);
-                cajaPerfil.appendChild(crear('span', 'perfil-rubro', RUBROS[s.rubro] || 'Sin rubro'));
-                if (!s.slug) cajaPerfil.appendChild(crear('span', 'perfil-falta', 'sin slug'));
-
-                var tdPerfil = document.createElement('td');
-                tdPerfil.setAttribute('data-label', 'Perfil');
-                tdPerfil.appendChild(cajaPerfil);
-
-                // Checkbox para bulk actions (columna extra)
-                var tdCheckbox = document.createElement('td');
-                var checkboxWrapper = crear('div', 'checkbox-salon-wrapper');
-                var cb = document.createElement('input');
-                cb.type = 'checkbox';
-                cb.className = 'checkbox-salon';
-                cb.value = s.id;
-                checkboxWrapper.appendChild(cb);
-                tdCheckbox.appendChild(checkboxWrapper);
-
                 var tdAccion = document.createElement('td');
                 tdAccion.className = 'celda-accion';
                 tdAccion.setAttribute('data-label', '');
@@ -5028,24 +4932,6 @@
                     cajaAcciones.appendChild(correo);
                 }
 
-                var botonPerfil = crear('button', 'btn btn-sm ' + (publicado ? '' : 'btn-ok'), publicado ? 'Despublicar' : 'Aprobar');
-                botonPerfil.type = 'button';
-                botonPerfil.setAttribute('aria-label', (publicado ? 'Despublicar perfil de ' : 'Aprobar perfil de ') + s.nombre);
-                if (!publicado && !perfilDisponible) {
-                    botonPerfil.disabled = true;
-                    botonPerfil.title = 'Faltan las columnas de perfil público en la base';
-                } else if (!publicado && !perfilCompleto(s)) {
-                    // I72 · ya no se bloquea: al tocarlo se abre el modal para completar rubro y slug.
-                    botonPerfil.title = 'Aprobar: te va a pedir completar rubro y slug';
-                } else {
-                    botonPerfil.title = publicado ? 'Quitar de ELIMA HUB' : 'Publicar en ELIMA HUB';
-                }
-                botonPerfil.addEventListener('click', function (evento) {
-                    evento.stopPropagation();
-                    pedirCambioPublicacion(s, botonPerfil);
-                });
-                cajaAcciones.appendChild(botonPerfil);
-
                 var boton = crear('button', 'btn btn-sm ' + (s.activo ? 'btn-peligro' : 'btn-ok'), s.activo ? 'Suspender' : 'Activar');
                 boton.type = 'button';
                 boton.addEventListener('click', function (evento) {
@@ -5055,21 +4941,6 @@
                 cajaAcciones.appendChild(boton);
                 tdAccion.appendChild(cajaAcciones);
 
-                fila.appendChild(tdNombre);
-                fila.appendChild(celda('Dueña', s.dueno));
-                var tdPlanFila = celda('Plan', planPill(s.plan_id));
-                if (esFundador(s)) tdPlanFila.appendChild(chipFundador(s));
-                fila.appendChild(tdPlanFila);
-                fila.appendChild(celda('Suscripción', estadoPill(s.estado)));
-                fila.appendChild(celda('Miembros', s.miembros));
-                fila.appendChild(celda('Turnos', s.turnos));
-                fila.appendChild(celda('Creado', fechaCorta(s.creado)));
-                var celdaUltimo = celda('Último turno', s.ultimoTurno ? fechaCorta(s.ultimoTurno) : 'Sin turnos');
-                if (salonInactivo(s)) celdaUltimo.appendChild(pill('Inactivo', 'pill-danger'));
-                fila.appendChild(celdaUltimo);
-                fila.appendChild(celda('Estado', pill(s.activo ? 'Activo' : 'Suspendido', s.activo ? 'pill-ok' : 'pill-danger')));
-                fila.appendChild(tdPerfil);
-                fila.appendChild(tdCheckbox);
                 fila.appendChild(tdAccion);
 
                 tbody.appendChild(fila);
@@ -5273,7 +5144,7 @@
                 pintarSalones();
                 calcularSaas();
                 if (detalleActual && String(detalleActual.id) === String(s.id)) pintarDetalle(detalleActual);
-                toast(publicar ? 'Perfil aprobado y publicado en ELIMA HUB.' : 'Perfil guardado.', 'ok');
+                toast(publicar ? 'Perfil aprobado y publicado en GADU Turnos.' : 'Perfil guardado.', 'ok');
                 return true;
             } catch (error) {
                 console.error(error);
@@ -5299,8 +5170,8 @@
             var ok = await confirmar(
                 publicar ? 'Aprobar perfil público' : 'Despublicar perfil público',
                 publicar
-                    ? 'El salón va a aparecer en ELIMA HUB. Verificá que rubro, bio, portada y slug estén completos.'
-                    : 'El salón va a dejar de aparecer en ELIMA HUB. Su perfil y sus datos se conservan.',
+                    ? 'El salón va a aparecer en GADU Turnos. Verificá que rubro, bio, portada y slug estén completos.'
+                    : 'El salón va a dejar de aparecer en GADU Turnos. Su perfil y sus datos se conservan.',
                 publicar ? 'Aprobar' : 'Despublicar',
                 !publicar
             );
@@ -5324,7 +5195,7 @@
                 if (detalleActual && detalleActual.id === s.id) detalleActual.publicado = valor;
                 pintarSalones();
                 if (detalleActual && detalleActual.id === s.id) pintarDetalle(detalleActual);
-                toast(valor ? 'Perfil publicado en ELIMA HUB.' : 'Perfil despublicado.', 'ok');
+                toast(valor ? 'Perfil publicado en GADU Turnos.' : 'Perfil despublicado.', 'ok');
             } catch (error) {
                 console.error(error);
                 toast('No se pudo cambiar la publicación: ' + (error.message || 'error de conexión'), 'error');
@@ -5913,7 +5784,7 @@
             inputSlug.maxLength = 60;
             inputSlug.autocomplete = 'off';
             inputSlug.spellcheck = false;
-            inputSlug.placeholder = 'ej: eli-m-nails';
+            inputSlug.placeholder = 'ej: mi-salon';
             inputSlug.value = s.slug || '';
             campoSlug.appendChild(inputSlug);
             var ayudaSlug = crear('small', 'nota', 'Link: marketplace.html?slug=' + (s.slug || '—'));
@@ -5998,18 +5869,6 @@
             }
             caja.appendChild(botonAccion('✉ Recuperación', 'btn', function () { enviarRecuperacion(s); }));
             caja.appendChild(botonAccion('↗ CSV', 'btn', function () { descargarCsv([s]); }));
-
-            var publicado = s.publicado === true;
-            var botonPerfil = botonAccion(
-                publicado ? 'Despublicar perfil' : 'Aprobar perfil',
-                'btn ' + (publicado ? '' : 'btn-ok'),
-                function () { pedirCambioPublicacion(s, botonPerfil); }
-            );
-            if (!publicado && !perfilDisponible) {
-                botonPerfil.disabled = true;
-                botonPerfil.title = 'Faltan las columnas de perfil público en la base';
-            }
-            caja.appendChild(botonPerfil);
 
             caja.appendChild(botonAccion(s.activo ? 'Suspender' : 'Activar', 'btn ' + (s.activo ? 'btn-peligro' : 'btn-ok'), function () {
                 pedirCambioEstado(s, null);
@@ -8098,7 +7957,7 @@
         })();
 
         // ═══════════════════════════════════════════════════════════════
-        // I94 · Marcas aliadas (publicidad paga en el Marketplace)
+        // I94 · Marcas aliadas (publicidad paga en el directorio)
         // ═══════════════════════════════════════════════════════════════
 
         var MARCAS_ERRORES = {
@@ -8176,7 +8035,7 @@
                     var activas = filas.filter(function (f) { return f.activo && !f.vencida; }).length;
                     var vencidas = filas.filter(function (f) { return f.vencida; }).length;
                     var partes = [filas.length + (filas.length === 1 ? ' marca' : ' marcas')];
-                    partes.push(activas + ' visible' + (activas === 1 ? '' : 's') + ' en el Marketplace');
+                    partes.push(activas + ' visible' + (activas === 1 ? '' : 's') + ' en el directorio');
                     if (vencidas) partes.push(vencidas + ' vencida' + (vencidas === 1 ? '' : 's'));
                     resumen.textContent = partes.join(' · ');
                 }
@@ -8396,8 +8255,8 @@
             var ok = await confirmar(
                 nuevoEstado ? 'Activar marca' : 'Desactivar marca',
                 nuevoEstado
-                    ? 'La marca vuelve a mostrarse en el Marketplace (si no está vencida).'
-                    : 'La marca deja de mostrarse en el Marketplace hasta que la reactives.',
+                    ? 'La marca vuelve a mostrarse en el directorio (si no está vencida).'
+                    : 'La marca deja de mostrarse en el directorio hasta que la reactives.',
                 nuevoEstado ? 'Activar' : 'Desactivar',
                 !nuevoEstado
             );

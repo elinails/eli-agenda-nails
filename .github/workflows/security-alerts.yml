@@ -78,7 +78,7 @@ jobs:
           fi
 
           FROM="${ALERT_FROM:-onboarding@resend.dev}"
-          BODY="$(printf '{"from":"%s","to":["%s"],"subject":"Alerta de seguridad · Eli Nails","html":"<p><strong>%s</strong> intento(s) fallido(s) de impersonación y <strong>%s</strong> login(s) fallido(s) en los últimos 15 minutos.</p><p>Revisá el panel de Auditoría.</p>"}' \
+          BODY="$(printf '{"from":"%s","to":["%s"],"subject":"Alerta de seguridad · GADU Turnos","html":"<p><strong>%s</strong> intento(s) fallido(s) de impersonación y <strong>%s</strong> login(s) fallido(s) en los últimos 15 minutos.</p><p>Revisá el panel de Auditoría.</p>"}' \
             "$FROM" "$ADMIN_ALERT_EMAIL" "$FALLOS" "$LOGINS")"
 
           curl -sS --fail -X POST https://api.resend.com/emails \

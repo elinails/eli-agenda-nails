@@ -7,18 +7,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#FAF6F3">
+    <meta name="theme-color" content="#F7F4EE">
     <!-- PWA Meta Tags -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="ELIMA HUB">
-    <meta name="application-name" content="ELIMA HUB">
+    <meta name="apple-mobile-web-app-title" content="GADU Turnos">
+    <meta name="application-name" content="GADU Turnos">
+    <meta name="description" content="GADU Turnos: agenda y gestión para salones de belleza. Turnos, clientas, servicios, caja y comprobantes en un solo lugar.">
     <!-- Favicon & Manifest -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=6">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=6">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=6">
-    <link rel="manifest" href="/manifest.json?v=6">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=7">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=7">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=7">
+    <link rel="manifest" href="/manifest.json?v=7">
     <script>
         // A1b/I10: fijar modo y paleta antes del primer render (evita el flash)
         (function () {
@@ -52,10 +53,6 @@
            aplicaba sobre el propio sidebar, así que la regla nunca coincidía
            y el botón no hacía nada. */
         document.addEventListener('DOMContentLoaded', function () {
-            if (typeof cargarSaldoBilletera === 'function') {
-                try { cargarSaldoBilletera(); } catch (error) { /* noop */ }
-            }
-
             var btnMenu = document.getElementById('btn-menu-movil');
             var sidebar = document.getElementById('sidebar');
             var overlay = document.getElementById('menu-overlay');
@@ -132,7 +129,7 @@
             reflejar();
         });
     </script>
-    <title>ELIMA HUB - Agenda de Turnos</title>
+    <title>GADU Turnos — Agenda de turnos</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
@@ -2613,9 +2610,37 @@
             width: 34px; height: 34px; min-width: 34px;
             margin-bottom: 6px;
         }
+        /* Cuando el salón no tiene logo propio, el slot cuadrado muestra el
+           wordmark GADU completo (2:1), sin recortarlo en círculo. */
+        .brand-logo.logo-marca {
+            width: 88px;
+            height: 44px;
+            min-width: 88px;
+            aspect-ratio: auto;
+            object-fit: contain;
+            border-radius: 0;
+            background: transparent;
+            padding: 0;
+            box-shadow: none;
+        }
+        .brand-logo-sm.logo-marca {
+            width: 64px;
+            height: 32px;
+            min-width: 64px;
+            margin-bottom: 4px;
+        }
         .brand-logo-login {
             width: 124px; height: 124px; min-width: 124px;
             margin: 0 auto 4px;
+        }
+        /* GADU Turnos · logo de marca según día/noche */
+        .gadu-logo { display: block; max-width: 100%; height: auto; }
+        .gadu-logo-dark { display: none; }
+        [data-theme="dark"] .gadu-logo-light { display: none; }
+        [data-theme="dark"] .gadu-logo-dark { display: block; }
+        .gadu-login-logo {
+            width: 210px; max-width: 78%;
+            margin: 0 auto 10px;
         }
         .sidebar-brand { gap: 0; padding-bottom: 14px; }
         .brand-sub { color: var(--ink-soft); font-size: 13px; margin: 6px 0 0; }
@@ -3191,6 +3216,22 @@
             font-size: 12px;
             letter-spacing: .04em;
             color: rgba(251, 247, 243, .62);
+        }
+        .gadu-splash-logo {
+            width: min(230px, 62vw);
+            max-height: 92px;
+            object-fit: contain;
+        }
+        [data-theme="light"] #pantalla-carga {
+            background: #F7F4EE;
+            color: #121E3C;
+        }
+        [data-theme="light"] #pantalla-carga .carga-sub {
+            color: rgba(18, 30, 60, .62);
+        }
+        [data-theme="light"] #pantalla-carga .carga-spinner {
+            border-color: rgba(18, 30, 60, .18);
+            border-top-color: #121E3C;
         }
         @media (prefers-reduced-motion: reduce) {
             .carga-spinner { animation: none; }
@@ -4743,7 +4784,7 @@
         }
         .solicitud-wa-enviar:hover { background: #1FA855; }
 
-        /* I62 · perfil público (ELIMA HUB) */
+        /* I62 · perfil público (GADU Turnos) */
         .mi-salon-perfil {
             margin-top: 24px;
             padding-top: 18px;
@@ -5101,9 +5142,11 @@
 </head>
 <body class="min-h-screen">
     <!-- I97 · telón opaco: el primer paint nunca muestra login ni app -->
-    <div id="pantalla-carga" role="status" aria-live="polite" aria-label="Cargando ELIMA HUB">
+    <div id="pantalla-carga" role="status" aria-live="polite" aria-label="Cargando GADU Turnos">
+        <img class="gadu-logo gadu-logo-light gadu-splash-logo" src="logo azul gadu para fondo blanco.png" alt="GADU Turnos" width="230" height="115" decoding="async">
+        <img class="gadu-logo gadu-logo-dark gadu-splash-logo" src="logo blanco gadu para fondo oscuro.png" alt="GADU Turnos" width="230" height="115" decoding="async">
         <div class="carga-spinner" aria-hidden="true"></div>
-        <p class="carga-marca">ELIMA HUB</p>
+        <p class="carga-marca">GADU Turnos</p>
         <p class="carga-sub">Cargando tu agenda…</p>
     </div>
     <div id="soporte-banner" class="soporte-banner hidden" role="status"></div>
@@ -5116,7 +5159,7 @@
         <!-- Sidebar (desktop) -->
         <aside id="sidebar" class="sidebar">
             <div class="sidebar-brand">
-                <img data-logo alt="ELIMA HUB" class="brand-logo" width="56" height="56">
+                <img data-logo alt="Logo del salón" class="brand-logo" width="56" height="56">
             </div>
             <nav class="sidebar-nav" aria-label="Secciones">
                 <button type="button" class="nav-item" data-section="inicio">
@@ -5134,25 +5177,10 @@
                 <button type="button" class="nav-item" data-section="ajustes">
                     <i class="fas fa-sliders-h" aria-hidden="true"></i> Ajustes
                 </button>
-                <button type="button" class="nav-item" data-section="billetera">
-                    <i class="fas fa-wallet" aria-hidden="true"></i> Mi Billetera
-                </button>
-                <button type="button" class="nav-item" data-section="tienda">
-                    <i class="fas fa-shopping-bag" aria-hidden="true"></i> Tienda HUB
-                </button>
             </nav>
             <div class="sidebar-foot">
                 <hr style="border: none; border-top: 1px solid var(--line); margin: 0 12px 8px; opacity: 0.6;">
-                <div class="sidebar-section-title" style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); margin: 0 12px 8px;">Red ELIMA HUB</div>
-                <button type="button" class="nav-item red-item" id="nav-perfil-publico">
-                    <i class="fas fa-user" aria-hidden="true"></i> Ver mi Perfil Público
-                </button>
-                <button type="button" class="nav-item red-item" id="nav-marketplace">
-                    <i class="fas fa-store" aria-hidden="true"></i> Explorar Directorio
-                </button>
-                <button type="button" class="nav-item red-item" id="nav-portal">
-                    <i class="fas fa-id-card" aria-hidden="true"></i> Mi Portal de Clientas
-                </button>
+                <div class="sidebar-section-title" style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); margin: 0 12px 8px;">Comunidad GADU</div>
                 <button type="button" class="nav-item red-item" id="nav-invitar">
                     <i class="fas fa-share-alt" aria-hidden="true"></i> Invitar a un Colega
                 </button>
@@ -5173,7 +5201,7 @@
         <!-- Header -->
         <header class="mb-6 flex items-start justify-between gap-4">
             <div class="min-w-0">
-                <div class="brand-mini"><img data-logo alt="ELIMA HUB" class="brand-logo brand-logo-sm" width="34" height="34"></div>
+                <div class="brand-mini"><img data-logo alt="Logo del salón" class="brand-logo brand-logo-sm" width="34" height="34"></div>
                 <h1 class="section-title" id="section-title">Agenda</h1>
                 <p class="brand-sub" id="section-sub">Calendario y turnos</p>
             </div>
@@ -5212,16 +5240,6 @@
             </div>
         </header>
 
-        <!-- I99 · perfil público incompleto: banda roja con acceso a Mi Salón -->
-        <div id="banner-perfil" class="perfil-banner hidden" role="status">
-            <a href="#panel-mi-salon" id="banner-perfil-link" class="perfil-banner-link">
-                <span class="perfil-banner-texto">⚠️ Completá tu perfil público en Ajustes para que tus clientas vean tu marca y no la de ELIMA HUB</span>
-                <span class="perfil-banner-flecha" aria-hidden="true">→</span>
-            </a>
-            <button type="button" id="banner-perfil-cerrar" class="perfil-banner-cerrar"
-                    aria-label="Ocultar aviso de perfil incompleto">×</button>
-        </div>
-
         <!-- I93 · anuncio del SuperAdmin: banda bajo la barra superior -->
         <div id="anuncio-banner" class="ads-banner hidden" role="status" aria-live="polite">
             <svg class="ads-icono" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -5247,20 +5265,6 @@
                 </div>
                 <button type="button" id="nuevo-turno-btn" class="btn-primary agenda-cta">
                     <i class="fas fa-plus" aria-hidden="true"></i> Nuevo turno
-                </button>
-            </div>
-
-            <!-- I69 · solicitudes de reserva del marketplace -->
-            <div id="solicitudes-panel" class="solicitudes-panel hidden" aria-live="polite">
-                <div class="solicitudes-panel-info">
-                    <i class="fas fa-inbox" aria-hidden="true"></i>
-                    <div>
-                        <strong>Solicitudes pendientes</strong>
-                        <p id="solicitudes-panel-texto">Hay clientas esperando respuesta.</p>
-                    </div>
-                </div>
-                <button type="button" id="solicitudes-ver" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm">
-                    Ver solicitudes (<span id="solicitudes-count">0</span>)
                 </button>
             </div>
 
@@ -5442,15 +5446,6 @@
                             <p id="sena-ayuda" class="hidden text-xs text-ink-soft mt-1"></p>
                         </div>
 
-                        <div class="mt-4 hidden" id="puntos-bloque">
-                            <div class="flex items-center justify-between gap-3">
-                                <label for="puntos-canjear" class="block text-sm font-medium text-ink-soft">Usar Elima Points</label>
-                                <span id="puntos-saldo" class="text-xs text-gold-ink font-medium"></span>
-                            </div>
-                            <input type="number" id="puntos-canjear" min="0" step="1" inputmode="numeric" placeholder="0"
-                                   class="input-field w-full px-4 py-2 rounded-lg border border-line focus:outline-none mt-1">
-                            <p id="puntos-ayuda" class="text-xs text-ink-soft mt-1 leading-snug"></p>
-                        </div>
                     </div>
                 </section>
 
@@ -5971,11 +5966,9 @@
                         <span class="mi-salon-cab-icono" aria-hidden="true"><i class="fas fa-store"></i></span>
                         <div class="mi-salon-cab-texto">
                             <h2 class="panel-title">Mi Salón</h2>
-                            <p class="setting-note">Tu identidad pública: es la tarjeta que ven en el Marketplace.</p>
+                            <p class="setting-note">Estos datos aparecen en la app y en las tarjetas de WhatsApp.</p>
                         </div>
                     </div>
-                    <p class="mi-salon-obligatorios">Todos los datos son obligatorios <span class="mi-salon-asterisco">(*)</span>: si falta uno, tu perfil se ve incompleto en el Marketplace.</p>
-                    <p class="setting-note">Este logo aparece en la app y en las tarjetas de WhatsApp.</p>
                     <div class="mi-salon-fila">
                         <img id="salon-logo-preview" class="salon-logo-preview" data-logo alt="Logo del salón" width="72" height="72">
                         <div class="mi-salon-acciones">
@@ -6007,81 +6000,10 @@
                         </label>
                     </div>
 
-                    <div class="mi-salon-perfil">
-                        <h3 class="mi-salon-subtitulo">Mi Perfil Público</h3>
-                        <p class="setting-note">Así te van a ver en ELIMA HUB. La publicación la aprueba el equipo.</p>
-                        <span id="salon-publicado-estado" class="salon-publicado-badge">Pendiente de aprobación</span>
-                        <p class="mi-salon-ayuda salon-instagram-linea">
-                            <a id="salon-instagram-link" class="salon-instagram-link hidden" href="#" target="_blank" rel="noopener noreferrer">@usuario</a>
-                            <span id="salon-instagram-vacio">Todavía no cargaste tu Instagram.</span>
-                        </p>
-
-                        <div class="mi-salon-campos">
-                            <label class="mi-salon-campo">
-                                <span>Rubro</span>
-                                <select id="salon-rubro" aria-label="Rubro">
-                                    <option value="">Elegí un rubro…</option>
-                                    <option value="nails">Nails</option>
-                                    <option value="peluqueria">Peluquería</option>
-                                    <option value="maquillaje">Maquillaje</option>
-                                    <option value="barberia">Barbería</option>
-                                    <option value="lashes">Cejas y Pestañas</option>
-                                    <option value="skincare">Estética Facial</option>
-                                    <option value="depilacion">Depilación</option>
-                                    <option value="spa">Spa y Masajes</option>
-                                    <option value="corporal">Estética Corporal</option>
-                                    <option value="tatuajes">Tatuajes</option>
-                                </select>
-                            </label>
-                            <label class="mi-salon-campo">
-                                <span>Bio pública</span>
-                                <textarea id="salon-bio" maxlength="500" rows="3" aria-label="Bio pública" placeholder="Contá qué hacés, tu estilo y tus especialidades…"></textarea>
-                                <small class="mi-salon-contador"><span id="salon-bio-contador">0</span>/500</small>
-                            </label>
-                            <label class="mi-salon-campo">
-                                <span>Foto de portada</span>
-                                <!-- I65: se mantiene el mismo id (oculto) para no tocar guardarBranding -->
-                                <input type="hidden" id="salon-foto-portada">
-                                <div class="salon-portada-acciones">
-                                    <button type="button" id="portada-btn" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm">
-                                        <i class="fas fa-arrow-up-from-bracket mr-2" aria-hidden="true"></i> Subir foto
-                                    </button>
-                                    <button type="button" id="portada-quitar-btn" class="logo-quitar hidden">Quitar foto</button>
-                                </div>
-                                <input type="file" id="portada-input" accept="image/*" class="hidden">
-                                <small class="mi-salon-ayuda">Opcional. Si no subís una foto, se usará un diseño por defecto.<br>JPG o PNG, horizontal (16:9) se ve mejor.</small>
-                                <img id="salon-portada-preview" class="salon-portada-preview hidden" alt="Vista previa de la portada">
-                            </label>
-                            <label class="mi-salon-campo">
-                                <span>Slug del perfil</span>
-                                <input type="text" id="salon-slug" maxlength="60" aria-label="Slug del perfil" placeholder="ej: eli-nails" autocomplete="off" spellcheck="false">
-                                <small class="mi-salon-ayuda">Solo minúsculas, números y guiones. Se usa en tu link público.</small>
-                                <small id="salon-slug-preview" class="salon-slug-preview"></small>
-                            </label>
-                            <label class="mi-salon-campo">
-                                <span>Dirección</span>
-                                <input type="text" id="salon-direccion" maxlength="200" aria-label="Dirección" placeholder="Ej: Av. Santa Fe 1234, Palermo">
-                                <small class="mi-salon-ayuda">Se muestra en tu perfil público para que sepan cómo llegar.</small>
-                            </label>
-                        </div>
-                    </div>
-
                     <div class="mi-salon-barra">
                         <button type="button" id="salon-guardar" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm">
                             <i class="fas fa-check mr-2" aria-hidden="true"></i> Guardar datos
                         </button>
-                        <button type="button" id="salon-preview-btn" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm inline-flex items-center">
-                            <i class="fas fa-eye mr-2" aria-hidden="true"></i> Ver cómo queda mi perfil
-                        </button>
-                        <!-- I71 · navegación real desde Ajustes → Mi Salón (antes era texto "próximamente") -->
-                        <a id="btn-ir-portal" href="portal.html"
-                           class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm inline-flex items-center">
-                            <i class="fas fa-star mr-2" aria-hidden="true"></i> Ir a mi Portal de Puntos
-                        </a>
-                        <a id="btn-ver-marketplace" href="marketplace.html" target="_blank" rel="noopener noreferrer"
-                           class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm inline-flex items-center">
-                            <i class="fas fa-store mr-2" aria-hidden="true"></i> Ver mi perfil en el Marketplace
-                        </a>
                         <span id="salon-estado" class="setting-note" role="status" aria-live="polite"></span>
                     </div>
 
@@ -6126,77 +6048,6 @@
                 </div>
             </div>
         </section>
-        <!-- Mi Billetera -->
-        <section id="vista-billetera" class="section oculto">
-            <div class="container mx-auto px-4 py-6 max-w-2xl">
-                <div class="card billetera-card">
-                    <h2 class="card-title">Tus Elima Points</h2>
-                    <p class="card-subtitle">Saldo actual</p>
-                    <div class="card-saldo">
-                        <span class="card-saldo-simbolo">Pts</span>
-                        <span class="card-saldo-numero">0</span>
-                    </div>
-                    <button type="button" class="btn-comprar-puntos btn-primary w-full">
-                        Comprar Puntos
-                    </button>
-                </div>
-
-                <!-- I89 · historial de recargas -->
-                <div class="card historial-card">
-                    <div class="historial-cabecera">
-                        <h3 class="card-title historial-titulo">Historial de Recargas</h3>
-                        <button type="button" id="historial-actualizar" class="historial-refrescar">Actualizar</button>
-                    </div>
-                    <div id="historial-recargas" class="historial-lista"></div>
-                    <p id="historial-recargas-vacio" class="historial-vacio hidden">Todavía no pediste recargas.</p>
-                    <p id="historial-recargas-error" class="hidden rounded-lg px-3 py-2 text-sm banner-error" role="alert"></p>
-                </div>
-            </div>
-        </section>
-        <!-- Tienda HUB -->
-        <section id="vista-tienda" class="section oculto">
-            <div class="container mx-auto px-4 py-6 max-w-4xl">
-                <h2 class="section-title text-center mb-6">Marketplace ELIMA HUB</h2>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 product-grid">
-                    <!-- Product card 1 -->
-                    <div class="product-card card">
-                        <div class="product-icon">
-                            <i class="fas fa-gem" aria-hidden="true"></i>
-                        </div>
-                        <h3 class="product-title">Diseño de Tarjeta Gold</h3>
-                        <p class="product-price">2.500 Pts</p>
-                        <button type="button" class="btn-comprar product-btn btn-primary w-full">Comprar</button>
-                    </div>
-                    <!-- Product card 2 -->
-                    <div class="product-card card">
-                        <div class="product-icon">
-                            <i class="fas fa-star" aria-hidden="true"></i>
-                        </div>
-                        <h3 class="product-title">Destacar Salón (7 días)</h3>
-                        <p class="product-price">5.000 Pts</p>
-                        <button type="button" class="btn-comprar product-btn btn-primary w-full">Comprar</button>
-                    </div>
-                    <!-- Product card 3 -->
-                    <div class="product-card card">
-                        <div class="product-icon">
-                            <i class="fas fa-book" aria-hidden="true"></i>
-                        </div>
-                        <h3 class="product-title">Curso: Fotos para Instagram</h3>
-                        <p class="product-price">10.000 Pts</p>
-                        <button type="button" class="btn-comprar product-btn btn-primary w-full">Comprar</button>
-                    </div>
-                    <!-- Product card 4 -->
-                    <div class="product-card card">
-                        <div class="product-icon">
-                            <i class="fas fa-box" aria-hidden="true"></i>
-                        </div>
-                        <h3 class="product-title">Kit de Esmaltes (Aliado)</h3>
-                        <p class="product-price">15.000 Pts</p>
-                        <button type="button" class="btn-comprar product-btn btn-primary w-full">Comprar</button>
-                    </div>
-                </div>
-            </div>
-        </section>
         <!-- Footer -->
         <footer class="mt-12 text-center text-sm text-ink-soft">
             <p>Creado con <i class="fas fa-heart text-red-400"></i> por <a class="footer-link" href="https://www.instagram.com/jacinto.cards" target="_blank" rel="noopener noreferrer">@Jacinto.Cards</a></p>
@@ -6228,79 +6079,12 @@
         </button>
     </div>
     
-    <!-- I87 · Recarga de puntos por transferencia bancaria -->
-    <div id="recarga-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center modal-overlay">
-        <div class="modal-content bg-surface rounded-xl shadow-xl w-full max-w-md mx-4 max-h-[90dvh] overflow-y-auto">
-            <div class="p-6">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-xl font-bold">Comprar Puntos</h3>
-                    <button type="button" id="recarga-cerrar" class="text-ink-soft hover:text-ink min-w-0" aria-label="Cerrar">
-                        <i class="fas fa-times" aria-hidden="true"></i>
-                    </button>
-                </div>
-
-                <p class="setting-note mb-4">
-                    1 peso = 1 Elima Point. Transferí el monto y pegá el número de operación:
-                    los puntos se acreditan cuando validamos el pago.
-                </p>
-
-                <div class="recarga-datos">
-                    <p class="recarga-datos-titulo">Datos para la Transferencia</p>
-                    <div class="recarga-dato">
-                        <span class="recarga-dato-label">Alias</span>
-                        <span class="recarga-dato-valor" id="recarga-alias">riza.bilmar.dolarapp</span>
-                        <button type="button" class="recarga-copiar" data-copiar="riza.bilmar.dolarapp">Copiar</button>
-                    </div>
-                    <p class="recarga-dato-nota"><strong>Titular:</strong> Franco S Maldonado</p>
-                    <p class="recarga-dato-nota">Verificá el alias y el monto antes de confirmar la transferencia.</p>
-                </div>
-
-                <form id="recarga-form" class="space-y-4 mt-5" novalidate>
-                    <div>
-                        <label class="text-sm text-ink-soft block mb-1" for="recarga-monto">Monto a transferir (ARS)</label>
-                        <input id="recarga-monto" type="number" min="1" step="1" inputmode="decimal" required
-                               class="w-full px-4 py-2 rounded-lg border border-line" placeholder="10000">
-                        <p class="setting-note mt-1" id="recarga-puntos-preview">Equivale a 0 puntos</p>
-                    </div>
-                    <div>
-                        <label class="text-sm text-ink-soft block mb-1" for="recarga-comprobante">Comprobante / N° de operación</label>
-                        <input id="recarga-comprobante" type="text" maxlength="120" required autocomplete="off"
-                               class="w-full px-4 py-2 rounded-lg border border-line" placeholder="Ej: 1234567890">
-                    </div>
-                    <p id="recarga-error" class="hidden rounded-lg px-3 py-2 text-sm banner-error" role="alert"></p>
-                    <button type="submit" id="recarga-enviar" class="btn-primary w-full py-2.5 rounded-lg font-medium">
-                        Notificar Transferencia
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- I95 · vista previa de Mi Salón en el Marketplace -->
-    <div id="perfil-preview-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center modal-overlay">
-        <div class="modal-content bg-surface rounded-xl shadow-xl w-full max-w-sm mx-4 max-h-[90dvh] overflow-y-auto">
-            <div class="p-6">
-                <div class="flex justify-between items-center mb-1">
-                    <h3 class="text-xl font-bold">Así te ven en el Marketplace</h3>
-                    <button type="button" id="perfil-preview-cerrar" class="text-ink-soft hover:text-ink" aria-label="Cerrar vista previa">
-                        <i class="fas fa-times" aria-hidden="true"></i>
-                    </button>
-                </div>
-                <p class="setting-note mb-3">Se actualiza en vivo con lo que estás escribiendo.</p>
-                <p id="perfil-preview-faltantes" class="hidden rounded-lg px-3 py-2 text-sm banner-error mb-3" role="status" aria-live="polite"></p>
-                <div class="vp-lienzo">
-                    <article class="vp-tarjeta" id="perfil-preview-tarjeta"></article>
-                </div>
-                <button type="button" id="perfil-preview-volver" class="btn-primary w-full py-2.5 rounded-lg font-medium mt-4">Volver a editar</button>
-            </div>
-        </div>
-    </div>
-
     <!-- P2: pantalla de login -->
     <div id="auth-screen" class="fixed inset-0 z-[60] hidden flex items-center justify-center modal-overlay">
         <div class="bg-surface rounded-2xl shadow-xl w-full max-w-sm mx-4 p-8">
             <div class="text-center mb-6">
-                <img data-logo alt="ELIMA HUB" class="brand-logo brand-logo-login" width="124" height="124">
+                <img class="gadu-logo gadu-logo-light gadu-login-logo" src="logo azul gadu para fondo blanco.png" alt="GADU Turnos" width="210" height="105" decoding="async">
+                <img class="gadu-logo gadu-logo-dark gadu-login-logo" src="logo blanco gadu para fondo oscuro.png" alt="GADU Turnos" width="210" height="105" decoding="async">
                 <p class="text-xs text-ink-soft mt-2">Agenda de turnos</p>
             </div>
             <form id="email-auth-form" class="space-y-3">
@@ -6399,15 +6183,6 @@
                         <p class="font-medium" id="modal-metodo">Efectivo</p>
                     </div>
 
-                    <div id="modal-puntos" class="hidden">
-                        <p class="text-sm text-ink-soft">Elima Points</p>
-                        <p class="font-medium" id="modal-puntos-texto"></p>
-                    </div>
-
-                    <div id="modal-puntos-usados" class="hidden">
-                        <p class="text-sm text-ink-soft">Descuento con puntos</p>
-                        <p class="font-medium" id="modal-puntos-usados-texto"></p>
-                    </div>
                 </div>
                 
                 <div class="modal-actions">
@@ -6416,9 +6191,6 @@
                     </button>
                     <button type="button" id="modal-cancel-btn" class="btn-danger text-sm hidden">
                         <i class="fas fa-ban mr-2" aria-hidden="true"></i> Cancelar turno
-                    </button>
-                    <button type="button" id="modal-liberar-btn" class="text-sm hidden">
-                        <i class="fas fa-bolt" aria-hidden="true"></i> Liberar Turno
                     </button>
                     <button type="button" id="modal-edit-btn" class="btn-primary px-4 py-2 rounded-lg font-medium text-sm">
                         <i class="fas fa-edit mr-2"></i> Editar
@@ -6430,56 +6202,6 @@
                         Cerrar
                     </button>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- I100 · Liberar turno como oferta de último minuto -->
-    <div id="liberar-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center modal-overlay">
-        <div class="modal-content bg-surface rounded-xl shadow-xl w-full max-w-sm mx-4 max-h-[90dvh] overflow-y-auto">
-            <div class="p-6">
-                <div class="flex justify-between items-center mb-4">
-                    <div>
-                        <p class="liberar-kicker">Oferta de último minuto</p>
-                        <h3 class="text-xl font-bold text-eli-dark mt-1" id="liberar-titulo">Liberar Turno</h3>
-                    </div>
-                    <button type="button" id="liberar-cerrar" class="text-ink-soft hover:text-ink" aria-label="Cerrar">
-                        <i class="fas fa-times" aria-hidden="true"></i>
-                    </button>
-                </div>
-
-                <div class="liberar-resumen">
-                    <span class="liberar-kicker">Turno original</span>
-                    <strong id="liberar-servicio">Servicio</strong>
-                    <span class="liberar-cuando" id="liberar-cuando"></span>
-                    <span class="liberar-cliente" id="liberar-cliente"></span>
-                </div>
-
-                <form id="liberar-form" novalidate>
-                    <p class="setting-note mb-3">El turno se va a cancelar y va a aparecer destacado en el Marketplace, sólo para hoy o mañana.</p>
-                    <div class="liberar-campo">
-                        <label for="liberar-precio">Precio de oferta</label>
-                        <div class="liberar-precio-wrap">
-                            <span>$</span>
-                            <input id="liberar-precio" type="number" min="1" step="1" inputmode="numeric" required>
-                        </div>
-                    </div>
-                    <div class="liberar-porcentajes" role="group" aria-label="Descuentos rápidos">
-                        <button type="button" class="liberar-pct" data-pct="10">−10%</button>
-                        <button type="button" class="liberar-pct" data-pct="20">−20%</button>
-                        <button type="button" class="liberar-pct activo" data-pct="30">−30%</button>
-                    </div>
-                    <div class="liberar-preview" aria-live="polite">
-                        <div><span>Antes</span><strong id="liberar-original">$ --</strong></div>
-                        <div><span>Oferta</span><strong id="liberar-final">$ --</strong></div>
-                        <div><span>Descuento</span><strong id="liberar-descuento">--%</strong></div>
-                    </div>
-                    <p class="liberar-error hidden" id="liberar-error" role="alert"></p>
-                    <div class="liberar-acciones">
-                        <button type="button" id="liberar-cancelar" class="btn-secondary font-medium">Volver</button>
-                        <button type="submit" id="liberar-confirmar" class="btn-liberar">Publicar oferta</button>
-                    </div>
-                </form>
             </div>
         </div>
     </div>
@@ -6698,22 +6420,6 @@
                     <button type="button" class="btn-secondary w-full py-3 rounded-lg font-medium" data-metodo="tarjeta">Tarjeta</button>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- I69 · Solicitudes de reserva -->
-    <div id="solicitudes-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-overlay">
-        <div class="bg-surface rounded-2xl shadow-xl w-full mx-4 max-h-[90dvh] overflow-y-auto p-6"
-             style="max-width:640px;max-height:90dvh"
-             role="dialog" aria-modal="true" aria-labelledby="solicitudes-modal-titulo">
-            <div class="flex items-start justify-between gap-4 mb-2">
-                <div>
-                    <h3 id="solicitudes-modal-titulo" class="text-xl font-bold text-eli-dark">Solicitudes pendientes</h3>
-                    <p class="setting-note mt-1">Aprobá para crear el turno, rechazá la solicitud o respondé por WhatsApp.</p>
-                </div>
-                <button type="button" id="solicitudes-cerrar" class="btn" style="width:38px;height:38px;padding:0" aria-label="Cerrar solicitudes">×</button>
-            </div>
-            <div id="solicitudes-lista" class="space-y-3 mt-4"></div>
         </div>
     </div>
 
@@ -7089,22 +6795,43 @@
             // I39 · contexto multi-tenant. Vive SOLO en memoria (nunca en localStorage).
             const contexto = { salonId: null, rol: null, userId: null, email: null, nombreSalon: '', logoUrl: '', telefono: '', instagram: '', descripcion: '', rubro: '', bio: '', fotoPortadaUrl: '', slug: '', publicado: false, direccion: '' };
 
-            // I41: aplica el logo del salon (o el de por defecto) en toda la UI
+            // GADU Turnos · funciones retiradas de la experiencia.
+            // El código de datos históricos se conserva; estas banderas solo
+            // apagan la UI y las llamadas automáticas.
+            const PUNTOS_ON = false;
+            const MERCADO_ON = false;
+
+            // GADU Turnos · logo de plataforma según el tema activo.
+            // No se usa para el canvas: ahí manda el logo del salón.
+            function logoMarcaPlataforma() {
+                return document.documentElement.dataset.theme === 'dark'
+                    ? 'logo blanco gadu para fondo oscuro.png'
+                    : 'logo azul gadu para fondo blanco.png';
+            }
+
+            // I41: aplica el logo del salon (o el fallback de plataforma) en la UI.
             function aplicarLogo() {
-                const url = urlLogoValida(contexto.logoUrl) || logoNeutro();
+                const propio = urlLogoValida(contexto.logoUrl);
+                const marca = logoMarcaPlataforma();
                 document.querySelectorAll('img[data-logo]').forEach(function (img) {
+                    // La vista previa de Ajustes sigue mostrando el monograma
+                    // del salón cuando todavía no subió logo.
+                    const esPreviewSalon = img.id === 'salon-logo-preview';
+                    const url = propio || (esPreviewSalon ? logoNeutro() : marca);
+                    if (!esPreviewSalon) img.classList.toggle('logo-marca', !propio);
                     if (img.getAttribute('src') !== url) img.setAttribute('src', url);
+                    const alt = propio
+                        ? (String(contexto.nombreSalon || '').trim() || 'Logo del salón')
+                        : (esPreviewSalon ? 'Logo del salón' : 'GADU Turnos');
+                    if (img.getAttribute('alt') !== alt) img.setAttribute('alt', alt);
                 });
                 const quitar = document.getElementById('logo-quitar-btn');
                 if (quitar) quitar.classList.toggle('hidden', !contexto.logoUrl);
 
-                // I54: el nombre del salon reemplaza a la marca fija
+                // I54: el nombre del salon reemplaza a la marca fija en el título.
                 const nombre = String(contexto.nombreSalon || '').trim();
-                if (nombre) {
-                    document.querySelectorAll('img[data-logo]').forEach(function (img) {
-                        if (img.getAttribute('alt') !== nombre) img.setAttribute('alt', nombre);
-                    });
-                    if (document.title.indexOf(nombre) !== 0) document.title = nombre + ' - Agenda de Turnos';
+                if (nombre && document.title.indexOf(nombre) !== 0) {
+                    document.title = nombre + ' · GADU Turnos';
                 }
             }
 
@@ -7427,6 +7154,7 @@
             }
 
             function pintarPanelSolicitudes() {
+                if (!MERCADO_ON) return;
                 const panel = document.getElementById('solicitudes-panel');
                 const contador = document.getElementById('solicitudes-count');
                 const texto = document.getElementById('solicitudes-panel-texto');
@@ -7441,6 +7169,7 @@
             }
 
             async function cargarSolicitudes() {
+                if (!MERCADO_ON) return;
                 if (!supabase || !contexto.salonId || cargandoSolicitudes) return;
                 cargandoSolicitudes = true;
                 try {
@@ -7628,6 +7357,7 @@
             }
 
             async function abrirSolicitudesModal() {
+                if (!MERCADO_ON) return;
                 await cargarSolicitudes();
                 renderSolicitudesModal();
                 const modal = document.getElementById('solicitudes-modal');
@@ -7780,7 +7510,7 @@
                     if (activo) item.setAttribute('aria-current', 'page');
                     else item.removeAttribute('aria-current');
                 });
-                if (sectionTitle) sectionTitle.textContent = SECCIONES[destino] ? SECCIONES[destino].titulo : 'ELIMA HUB';
+                if (sectionTitle) sectionTitle.textContent = SECCIONES[destino] ? SECCIONES[destino].titulo : 'GADU Turnos';
                 if (sectionSub) sectionSub.textContent = SECCIONES[destino] ? SECCIONES[destino].sub : 'Panel de control';
                 if (nuevoTurnoBtn) nuevoTurnoBtn.classList.toggle('hidden', destino !== 'agenda');
                 if (fabNuevo) fabNuevo.classList.toggle('hidden', destino !== 'agenda');
@@ -7828,7 +7558,7 @@
                 });
             }
 
-            // Red ELIMA HUB navigation buttons (IXX)
+            // Red GADU Turnos navigation buttons (IXX)
             const navPerfilPublico = document.getElementById('nav-perfil-publico');
             const navMarketplace = document.getElementById('nav-marketplace');
             const navPortal = document.getElementById('nav-portal');
@@ -7858,9 +7588,9 @@
             if (navInvitar) {
                 navInvitar.addEventListener('click', function() {
                     const texto = encodeURIComponent(
-                        '¡Hola! Te invito a conocer ELIMA HUB, ' +
+                        '¡Hola! Te invito a conocer GADU Turnos, ' +
                         'la plataforma que uso para gestionar mi salón y fidelizar clientas. ' +
-                        'Podés verla acá: https://eli-agenda-nails.vercel.app/landing.html'
+                        'Podés verla acá: https://eli-agenda-nails.vercel.app/index.html'
                     );
                     const url = 'https://wa.me/5493547469000?text=' + texto;
                     window.open(url, '_blank', 'noopener,noreferrer');
@@ -7897,7 +7627,7 @@
                 return Math.max(0, (Number(precio) || 0) - (Number(sena) || 0));
             }
 
-            // ── I68 · canje de Elima Points en el turno ──────────────────
+            // ── I68 · canje de puntos en el turno (retirado de la UI) ────
             // El saldo de la clienta se pide con saldo_puntos_cliente():
             // obtener_mis_puntos() devuelve los puntos de quien llama, no los de ella.
             const TOPE_PUNTOS = 0.30;
@@ -8090,6 +7820,7 @@
             }
 
             function actualizarBloquePuntos() {
+                if (!PUNTOS_ON) return;
                 const { bloque, input, ayuda } = vinculoPuntos();
                 if (!bloque) return;
 
@@ -8105,7 +7836,7 @@
                     if (ayuda) {
                         ayuda.textContent = ya > 0
                             ? '⭐ ' + ya.toLocaleString('es-AR') +
-                              ' Elima Points ya aplicados. No se vuelven a canjear al guardar.'
+                              ' puntos ya aplicados. No se vuelven a canjear al guardar.'
                             : '';
                     }
                     return;
@@ -8128,6 +7859,7 @@
 
             // I85 · Función para cargar el saldo real de la billetera del salon
             async function cargarSaldoBilletera() {
+                if (!PUNTOS_ON) return;
                 const saldoElem = document.querySelector('.card-saldo-numero');
                 if (!saldoElem) return;
 
@@ -8578,6 +8310,7 @@
             });
 
             async function consultarSaldoPuntos() {
+                if (!PUNTOS_ON) return;
                 const clienteId = tomarId('appointment-cliente-id');
                 saldoPuntosClienta = 0;
                 const { input } = vinculoPuntos();
@@ -8613,6 +8346,9 @@
             }
 
             function aplicarDescuentoPuntosEnvio(precio) {
+                if (!PUNTOS_ON) {
+                    return { usados: 0, neto: Math.max(0, Number(precio) || 0) };
+                }
                 const usados = puntosElegidos();
                 return {
                     usados: usados,
@@ -9284,7 +9020,7 @@
                         const ws = xlsx.utils.json_to_sheet(datos);
                         xlsx.utils.book_append_sheet(wb, ws, hoja[0]);
                     });
-                    xlsx.writeFile(wb, 'Eli_Nails_Completo_' + todayISO() + '.xlsx');
+                    xlsx.writeFile(wb, 'GADU_Turnos_Completo_' + todayISO() + '.xlsx');
                     mostrarBanner('Excel descargado con 6 hojas.', 'ok');
                 } catch (error) {
                     console.error('Error exportando:', error);
@@ -9388,7 +9124,7 @@
             async function respaldar(sufijo) {
                 if (!esOwner()) throw new Error('Solo la dueña puede descargar respaldos.');
                 const payload = construirRespaldo();
-                descargarJson(payload, 'Eli_Backup_' + todayISO() + (sufijo || '') + '.json');
+                descargarJson(payload, 'GADU_Backup_' + todayISO() + (sufijo || '') + '.json');
                 return { total: totalDeRespaldo(payload), counts: payload.counts };
             }
 
@@ -9433,7 +9169,7 @@
 
             // I43: solo URLs seguras para el logo
             // I54 · logo neutro. Si un salon NO subio logo, no se puede usar el
-            // logo de Eli: seria una fuga de marca entre salones. Se dibuja un
+            // logo de otro salón: sería una fuga de marca entre salones. Se dibuja un
             // monograma con la inicial del salon, generado como SVG en memoria.
             var logoNeutroCache = null;
             function logoNeutro() {
@@ -9754,7 +9490,7 @@
 
                     // Red de seguridad 2: archivo descargado
                     try {
-                        descargarJson(previo, 'Eli_Backup_' + todayISO() + '_antes_de_restaurar.json');
+                        descargarJson(previo, 'GADU_Backup_' + todayISO() + '_antes_de_restaurar.json');
                     } catch (error) { console.error(error); }
 
                     await new Promise(function (r) { setTimeout(r, 600); });
@@ -9768,7 +9504,7 @@
                         pintarSecciones();
                         refrescarPaneles();
                         setDataStatus('ok', 'Restaurados ' + resultado.total + ' registros en 6 tablas. ' +
-                            'Respaldo previo: Eli_Backup_' + todayISO() + '_antes_de_restaurar.json');
+                            'Respaldo previo: GADU_Backup_' + todayISO() + '_antes_de_restaurar.json');
                     } catch (error) {
                         console.error(error);
                         setDataStatus('error', 'No se pudo restaurar el respaldo: ' + (error.message || 'error de conexión') +
@@ -11408,7 +11144,7 @@
                 const telefono = telefonoWhatsApp(cliente && cliente.telefono);
                 if (!telefono) return;
                 const nombre = String((cliente && cliente.nombre) || '').trim().split(' ').filter(Boolean)[0] || '';
-                const mensaje = '¡Hola ' + nombre + '! Hace un tiempo no te vemos por ELIMA HUB. ' +
+                const mensaje = '¡Hola ' + nombre + '! Hace un tiempo no te vemos por GADU Turnos. ' +
                     '¿Te gustaría agendar un turno para esta semana? 💅';
                 const url = 'https://wa.me/' + telefono + '?text=' + encodeURIComponent(mensaje);
                 window.open(url, '_blank', 'noopener');
@@ -12797,7 +12533,7 @@
 
             const CATEGORIAS = ['General', 'Insumos', 'Alquiler', 'Servicios', 'Marketing'];
 
-            // I37: traduce errores tecnicos a algo que Eli pueda entender.
+            // I37: traduce errores técnicos a algo que la dueña pueda entender.
             function mensajeError(error) {
                 const texto = String((error && (error.message || error.error_description)) || '').trim();
                 const codigo = String((error && (error.code || error.error_code)) || '');
@@ -13572,6 +13308,9 @@
 
             function aplicarTema(tema) {
                 document.documentElement.dataset.theme = tema;
+                // Si el salón no tiene logo propio, la UI usa el logo GADU
+                // del modo correspondiente.
+                try { aplicarLogo(); } catch (error) { /* aún sin contexto */ }
                 const presionado = tema === 'dark' ? 'true' : 'false';
                 // I104 · ambos botones (Ajustes y cabecera) comparten estado
                 [themeToggle, quickThemeBtn].forEach(function (boton) {
@@ -14751,7 +14490,7 @@
                 tarjeta.classList.remove('hidden');
             }
 
-            // I54/I62 · perfil del salón + perfil público de ELIMA HUB.
+            // I54/I62 · perfil del salón + perfil público de GADU Turnos.
             let guardandoBranding = false;
 
             function normalizarSlug(valor) {
@@ -14864,7 +14603,7 @@
                     boton.classList.remove('opacity-50', 'pointer-events-none');
                     boton.removeAttribute('aria-disabled');
                     boton.removeAttribute('tabindex');
-                    boton.title = 'Ver tu perfil público en ELIMA HUB';
+                    boton.title = 'Ver tu perfil público en GADU Turnos';
                 } else {
                     boton.removeAttribute('href');
                     boton.classList.add('opacity-50', 'pointer-events-none');
@@ -14893,7 +14632,7 @@
                 const estado = document.getElementById('salon-publicado-estado');
                 if (!estado) return;
                 const publicado = contexto.publicado === true;
-                estado.textContent = publicado ? 'Publicado en ELIMA HUB' : 'Pendiente de aprobación';
+                estado.textContent = publicado ? 'Publicado en GADU Turnos' : 'Pendiente de aprobación';
                 estado.classList.toggle('es-publicado', publicado);
             }
 
@@ -15003,25 +14742,10 @@
             }
 
             function avisarPerfilIncompleto(error) {
-                const faltantes = faltantesDelPerfil(perfilDesdeFormulario());
-                marcarFaltantesPerfil(faltantes);
-                const lista = faltantes.map(function (f) { return f.texto; }).join(', ');
-                if (contexto.publicado === true) {
-                    // El salón ya está en el Marketplace: el UPDATE lo frena el
-                    // trigger I95 hasta completar el perfil.
-                    mostrarBanner(
-                        'Tu perfil está publicado, pero faltan datos. Completalos para que los cambios se vean en el Marketplace.' +
-                        (lista ? ' Faltan: ' + lista + '.' : ''),
-                        'error'
-                    );
-                } else {
-                    mostrarBanner(
-                        'No se pudo publicar: faltan datos obligatorios.' +
-                        (lista ? ' ' + lista + '.' : ''),
-                        'error'
-                    );
-                }
-                mostrarToast('No se pudo publicar: faltan datos obligatorios.' + (lista ? ' ' + lista : ''), 'error');
+                // El perfil público está retirado de la UI. Si la base todavía
+                // lo valida, no mostramos campos que ya no se editan.
+                mostrarBanner('No se pudieron guardar los datos del salón. Contactá al soporte de GADU Turnos.', 'error');
+                mostrarToast('No se pudieron guardar los datos del salón.', 'error');
             }
 
             // ══════════════════════════════════════════════════════════════
@@ -15151,7 +14875,7 @@
                             if (!media.querySelector('.portada-default-marca')) {
                                 const mono = document.createElement('span');
                                 mono.className = 'portada-default-marca';
-                                mono.textContent = 'ELIMA HUB';
+                                mono.textContent = 'GADU Turnos';
                                 media.appendChild(mono);
                             }
                         });
@@ -15159,7 +14883,7 @@
                     } else {
                         const mono = document.createElement('span');
                         mono.className = 'portada-default-marca';
-                        mono.textContent = 'ELIMA HUB';
+                        mono.textContent = 'GADU Turnos';
                         media.appendChild(mono);
                     }
                 }
@@ -15284,62 +15008,19 @@
                 const instagramCrudo = valorCampo('salon-instagram').slice(0, 120);
                 const instagram = normalizarInstagram(instagramCrudo);
                 const descripcion = valorCampo('salon-descripcion').slice(0, 60);
-                const rubro = valorCampo('salon-rubro');
-                const bio = valorCampo('salon-bio').slice(0, 500);
-                const foto = normalizarUrlPortada(valorCampo('salon-foto-portada'));
-                const slug = normalizarSlug(valorCampo('salon-slug'));
-                const direccion = valorCampo('salon-direccion').slice(0, 200);
                 const estado = document.getElementById('salon-estado');
 
-                // I99 · guardado parcial: se marcan los faltantes, pero no se
-                // aborta. Se persisten los campos completos (borrador).
-                const faltantesPerfil = faltantesDelPerfil(perfilDesdeFormulario());
-                if (faltantesPerfil.length) marcarFaltantesPerfil(faltantesPerfil);
-                else limpiarFaltantesPerfil();
-
                 if (instagramCrudo && !instagram) {
-                    mostrarBanner('El Instagram no es válido. Escribí solo el usuario, por ejemplo @elinails.', 'error');
+                    mostrarBanner('El Instagram no es válido. Escribí solo el usuario, por ejemplo @tusalon.', 'error');
                     const campoInstagram = document.getElementById('salon-instagram');
                     if (campoInstagram) campoInstagram.focus();
                     return;
                 }
-                if (foto === null) {
-                    mostrarBanner('La URL de la foto de portada no es válida. Tiene que empezar con http:// o https://.', 'error');
-                    const campo = document.getElementById('salon-foto-portada');
-                    if (campo) campo.focus();
-                    return;
-                }
-                if (foto && foto.length > 500) {
-                    mostrarBanner('La URL de la foto de portada es demasiado larga (máximo 500 caracteres).', 'error');
-                    const campo = document.getElementById('salon-foto-portada');
-                    if (campo) campo.focus();
-                    return;
-                }
-                if (slug && (slug.length < 3 || slug.length > 60)) {
-                    mostrarBanner('El slug debe tener entre 3 y 60 caracteres: minúsculas, números y guiones.', 'error');
-                    const campo = document.getElementById('salon-slug');
-                    if (campo) campo.focus();
-                    return;
-                }
-                if (rubro && ['nails', 'peluqueria', 'maquillaje', 'barberia', 'lashes', 'skincare', 'depilacion', 'spa', 'corporal', 'tatuajes'].indexOf(rubro) === -1) {
-                    mostrarBanner('Elegí un rubro válido para el perfil público.', 'error');
-                    return;
-                }
 
-                const datosI62 = {
-                    nombre: nombre,
-                    telefono_contacto: telefono || null,
-                    instagram: instagram || null,
-                    descripcion: descripcion || null,
-                    rubro: rubro || null,
-                    bio: bio || null,
-                    foto_portada_url: foto || null,
-                    slug: slug || null
-                };
-                const datosI69 = Object.assign({}, datosI62, {
-                    direccion: direccion || null
-                });
-                const datosI54 = {
+                // Datos visibles del salón. NO se envían rubro, bio, slug,
+                // direccion ni foto_portada_url: esos campos pertenecen al
+                // perfil público retirado y deben conservar su valor histórico.
+                const datos = {
                     nombre: nombre,
                     telefono_contacto: telefono || null,
                     instagram: instagram || null,
@@ -15353,107 +15034,35 @@
                 if (estado) estado.textContent = '';
 
                 try {
-                    let nivel = 'i69';
-                    let guardado = await supabase.from('salones').update(datosI69).eq('id', contexto.salonId);
-
-                    if (guardado.error && esSlugDuplicado(guardado.error)) {
-                        mostrarBanner('Ese slug ya está en uso. Probá con otro.', 'error');
-                        return;
-                    }
-                    if (guardado.error && esPerfilIncompleto(guardado.error)) {
-                        avisarPerfilIncompleto(guardado.error);
-                        return;
-                    }
-                    if (guardado.error && guardado.error.code === '23514') {
-                        mostrarBanner('Revisá el perfil: algún dato no cumple el formato (rubro, bio, slug, portada o dirección).', 'error');
-                        return;
-                    }
+                    let guardado = await supabase.from('salones').update(datos).eq('id', contexto.salonId);
+                    // Compatibilidad con esquemas viejos: si falta alguna de las
+                    // columnas nuevas, se guarda al menos el nombre.
                     if (guardado.error && esFaltaColumna(guardado.error)) {
-                        nivel = 'i62';
-                        guardado = await supabase.from('salones').update(datosI62).eq('id', contexto.salonId);
-                    }
-                    if (guardado.error && esSlugDuplicado(guardado.error)) {
-                        mostrarBanner('Ese slug ya está en uso. Probá con otro.', 'error');
-                        return;
-                    }
-                    if (guardado.error && esPerfilIncompleto(guardado.error)) {
-                        avisarPerfilIncompleto(guardado.error);
-                        return;
-                    }
-                    if (guardado.error && guardado.error.code === '23514') {
-                        mostrarBanner('Revisá el perfil: algún dato no cumple el formato (rubro, bio, slug o portada).', 'error');
-                        return;
-                    }
-                    if (guardado.error && esFaltaColumna(guardado.error)) {
-                        nivel = 'i54';
-                        guardado = await supabase.from('salones').update(datosI54).eq('id', contexto.salonId);
-                    }
-                    if (guardado.error && esPerfilIncompleto(guardado.error)) {
-                        avisarPerfilIncompleto(guardado.error);
-                        return;
+                        guardado = await supabase.from('salones').update({ nombre: nombre }).eq('id', contexto.salonId);
                     }
                     if (guardado.error && guardado.error.code === '23514') {
                         mostrarBanner('Revisá los datos del salón: teléfono, Instagram o frase corta no cumplen el formato.', 'error');
                         return;
                     }
-                    if (guardado.error && esFaltaColumna(guardado.error)) {
-                        nivel = 'base';
-                        guardado = await supabase.from('salones').update({ nombre: nombre }).eq('id', contexto.salonId);
-                    }
                     if (guardado.error) throw guardado.error;
 
                     contexto.nombreSalon = nombre;
-                    if (nivel === 'i69') {
-                        contexto.telefono = telefono;
-                        contexto.instagram = instagram;   // I65: ya viene normalizado a handle
-                        contexto.descripcion = descripcion;
-                        contexto.rubro = rubro;
-                        contexto.bio = bio;
-                        contexto.fotoPortadaUrl = foto;
-                        contexto.slug = slug;
-                        contexto.direccion = direccion;
-                    } else if (nivel === 'i62') {
-                        contexto.telefono = telefono;
-                        contexto.instagram = instagram;   // I65: ya viene normalizado a handle
-                        contexto.descripcion = descripcion;
-                        contexto.rubro = rubro;
-                        contexto.bio = bio;
-                        contexto.fotoPortadaUrl = foto;
-                        contexto.slug = slug;
-                    } else if (nivel === 'i54') {
-                        contexto.telefono = telefono;
-                        contexto.instagram = instagram;   // I65: ya viene normalizado a handle
-                        contexto.descripcion = descripcion;
-                    }
+                    contexto.telefono = telefono;
+                    contexto.instagram = instagram;   // I65: ya viene normalizado a handle
+                    contexto.descripcion = descripcion;
 
-                    if (nombre) {
-                        document.title = nombre + ' - Agenda de Turnos';
-                        document.querySelectorAll('img[data-logo]').forEach(function (img) {
-                            img.setAttribute('alt', nombre);
-                        });
-                    }
+                    aplicarLogo();
                     pintarBranding();
-                    // I99 · la completitud se mide con los 7 campos del perfil,
-                    // no con el nivel de esquema al que se pudo guardar.
-                    const faltantesDespues = faltantesDelPerfil(perfilDesdeFormulario());
-                    if (faltantesDespues.length) {
-                        marcarFaltantesPerfil(faltantesDespues);
-                        const lista = faltantesDespues.map(function (f) { return f.texto; }).join(', ');
-                        if (estado) estado.textContent = 'Guardado parcial';
-                        mostrarBanner(
-                            'Se guardaron tus cambios, pero aún faltan datos para publicar: ' + lista + '.',
-                            'error'
-                        );
-                        mostrarToast('Se guardaron tus cambios. Faltan datos para publicar: ' + lista + '.', 'error');
-                    } else {
-                        limpiarFaltantesPerfil();
-                        if (estado) estado.textContent = 'Guardado ✓';
-                        mostrarBanner('Perfil actualizado.', 'ok');
-                        mostrarToast('Perfil actualizado.', 'ok');
-                    }
+                    if (estado) estado.textContent = 'Guardado ✓';
+                    mostrarBanner('Datos del salón actualizados.', 'ok');
+                    mostrarToast('Datos del salón actualizados.', 'ok');
                 } catch (error) {
                     console.error('No se pudieron guardar los datos del salón:', error);
-                    mostrarBanner(mensajeError(error), 'error');
+                    if (esPerfilIncompleto(error)) {
+                        mostrarBanner('No se pudo guardar: el perfil público del salón está incompleto. Contactá al soporte de GADU Turnos.', 'error');
+                    } else {
+                        mostrarBanner(mensajeError(error), 'error');
+                    }
                 } finally {
                     guardandoBranding = false;
                     if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
@@ -15902,6 +15511,7 @@
             // I67 · puntos del turno: el otorgamiento lo hace el trigger de I66,
             // acá solo se lee el ledger para mostrarlo en el detalle.
             async function pintarPuntosTurno(turno) {
+                if (!PUNTOS_ON) return;
                 const bloque = document.getElementById('modal-puntos');
                 const texto = document.getElementById('modal-puntos-texto');
                 const bloqueUsados = document.getElementById('modal-puntos-usados');
@@ -15915,7 +15525,7 @@
                 if (bloqueUsados && textoUsados) {
                     bloqueUsados.classList.toggle('hidden', usados <= 0);
                     textoUsados.textContent = usados > 0
-                        ? '⭐ Se usaron ' + usados.toLocaleString('es-AR') + ' Elima Points'
+                        ? '⭐ Se usaron ' + usados.toLocaleString('es-AR') + ' puntos'
                         : '';
                 }
 
@@ -15934,7 +15544,7 @@
                     const fila = data && data[0];
                     if (fila && Number(fila.monto) > 0) {
                         texto.textContent = '⭐ Se otorgaron ' +
-                            Number(fila.monto).toLocaleString('es-AR') + ' Elima Points';
+                            Number(fila.monto).toLocaleString('es-AR') + ' puntos';
                     } else {
                         texto.textContent = 'Puntos no aplicados (plan Gratis).';
                     }

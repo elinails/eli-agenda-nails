@@ -1,16 +1,14 @@
-// Eli M. Nails — Service Worker
+// GADU Turnos — Service Worker
 // Red primero; cache como respaldo. Precarga el shell para que la app abra
 // sin conexión y para no devolver nunca "undefined" en respondWith (iOS muestra
 // "no se puede abrir la página" en ese caso).
-// I62: v9 · I71: v10 (agrega marketplace/portal al shell). El cambio de versión
-// es lo que dispara la purga de la cache vieja en 'activate'. Subir esta
-// constante siempre que cambie el shell. Ahora v16 con logo actualizado.
-const CACHE = 'elima-hub-v16';
+// GADU v17: se retiran marketplace/portal del shell y se purga la caché
+// anterior en 'activate'. Subir esta constante cada vez que cambie el shell.
+const CACHE = 'gadu-turnos-v17';
 const SHELL = [
     './',
     'index.html',
-    'marketplace.html',
-    'portal.html',
+    'styles.css',
     'icon-192.png',
     'icon-512.png',
     'apple-touch-icon.png',

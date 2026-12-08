@@ -309,7 +309,7 @@ jobs:
       - name: Subir artifact cifrado
         uses: actions/upload-artifact@v4
         with:
-          name: eli-backup-${{ env.FECHA }}
+          name: gadu-backup-${{ env.FECHA }}
           path: ${{ github.workspace }}/backup/*.gpg
           retention-days: 90
           if-no-files-found: error
@@ -362,7 +362,7 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: eli-storage-${{ github.run_id }}
+          name: gadu-storage-${{ github.run_id }}
           path: storage/*.tar.gz
           retention-days: 30
           if-no-files-found: warn
