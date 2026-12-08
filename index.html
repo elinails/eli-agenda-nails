@@ -44,14 +44,46 @@
             ];
             try { window.ELI_PALETAS = PALETAS.slice(); } catch (e) { /* noop */ }
 
+            // I112 · Unificación de temas: una sola elección (12 paletas GADU) y un
+            // solo modo (día/noche) para la app y para la página de reservas.
+            // Cada tema GADU se refleja en la paleta de la app más cercana.
+            var MAPA_APP = {
+                libreta: 'blush', noir: 'mono-dark', tinta: 'mono-light',
+                rose: 'rose-gold', bosque: 'salvia', pizarra: 'nordic-slate',
+                cobalto: 'midnight-indigo', lavanda: 'lavander-dream', violeta: 'mauve',
+                durazno: 'peach-glow', fucsia: 'neon-chic', turquesa: 'eucalyptus'
+            };
+            try { window.ELI_MAPA_APP = MAPA_APP; } catch (e) { /* noop */ }
+            var TEMAS_GADU_IDS = Object.keys(MAPA_APP);
+
+            function modoDesdeGadu(modo) { return modo === 'noche' ? 'dark' : 'light'; }
+
             try {
+                var temaGadu = '';
+                try { temaGadu = localStorage.getItem('eli_landing_tema') || ''; } catch (e) { temaGadu = ''; }
+                if (TEMAS_GADU_IDS.indexOf(temaGadu) < 0) temaGadu = '';
+                // Una paleta elegida en la grilla avanzada manda solo sobre la app.
+                try { if (localStorage.getItem('eli_paleta_manual') === '1') temaGadu = ''; } catch (e) { /* noop */ }
+                var modoGadu = 'dia';
+                try { modoGadu = localStorage.getItem('eli_landing_modo') === 'noche' ? 'noche' : 'dia'; } catch (e) { modoGadu = 'dia'; }
+
+                // Modo: si hay tema unificado guardado, manda el modo de la página.
                 var guardado = localStorage.getItem('eli_theme');
                 var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.documentElement.dataset.theme = guardado || (sistema ? 'dark' : 'light');
+                document.documentElement.dataset.theme = temaGadu
+                    ? modoDesdeGadu(modoGadu)
+                    : (guardado || (sistema ? 'dark' : 'light'));
 
                 var paleta = localStorage.getItem('eli_design_theme');
+                if (temaGadu) paleta = MAPA_APP[temaGadu];
                 if (!paleta || PALETAS.indexOf(paleta) < 0) paleta = 'blush';
                 document.documentElement.dataset.tema = paleta;
+
+                // Atributos que consume la página de reservas / el preview.
+                if (temaGadu) {
+                    document.documentElement.dataset.landingTema = temaGadu;
+                    document.documentElement.dataset.landingModo = modoGadu;
+                }
             } catch (e) {
                 document.documentElement.dataset.theme = 'light';
                 document.documentElement.dataset.tema = 'blush';
@@ -5031,6 +5063,31 @@
         }
         .tema-pagina-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
         .tema-pagina-barra .setting-note { margin: 0; }
+
+        /* I112 · paleta de la app como opción avanzada dentro de Apariencia */
+        .apariencia-avanzado {
+            margin-top: 18px;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+        .apariencia-avanzado > summary {
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            list-style: none;
+        }
+        .apariencia-avanzado > summary::-webkit-details-marker { display: none; }
+        .apariencia-avanzado > summary::before {
+            content: "▸";
+            display: inline-block;
+            margin-right: 6px;
+            transition: transform .15s ease;
+        }
+        .apariencia-avanzado[open] > summary::before { transform: rotate(90deg); }
+        .apariencia-avanzado .paletas { margin-top: 12px; }
         .sena-config-card {
             margin-top: 18px;
             padding: 14px;
@@ -5064,7 +5121,8 @@
             .horario-fila { grid-template-columns: 64px 1fr 1fr 22px; }
         }
         @media (max-width: 560px) {
-            .tema-pagina-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            /* I112 · 2 columnas: con 3 los nombres quedaban en "Bosque · P…" */
+            .tema-pagina-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 360px) {
             .tema-pagina-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -5943,26 +6001,37 @@
         <!-- Ajustes -->
         <section class="section hidden" data-section="ajustes">
             <div class="panel space-y-5">
-                <div>
-                    <h2 class="panel-title">Apariencia</h2>
-                    <div class="setting-row">
+                <div id="apariencia-card" class="tema-pagina-card">
+                    <div class="tema-pagina-cab">
                         <div>
-                            <p class="setting-label">Tema</p>
-                            <p class="setting-note">Claro u oscuro. Se guarda en este dispositivo.</p>
+                            <h2 class="panel-title">Apariencia</h2>
+                            <p class="setting-note">Elegí el tema y el modo. Se aplica a la app y a tu página de reservas.</p>
                         </div>
-                        <button type="button" id="theme-toggle" class="theme-toggle"
-                                aria-label="Cambiar tema" aria-pressed="false" title="Cambiar tema">
-                            <i class="fas fa-moon icon-moon" aria-hidden="true"></i>
-                            <i class="fas fa-sun icon-sun" aria-hidden="true"></i>
+                        <div class="tema-modo-seg" role="group" aria-label="Modo día o noche">
+                            <button type="button" data-modo-pagina="dia" class="activo" aria-pressed="true">Día</button>
+                            <button type="button" data-modo-pagina="noche" aria-pressed="false">Noche</button>
+                        </div>
+                    </div>
+                    <div id="tema-pagina-grid" class="tema-pagina-grid" role="radiogroup" aria-label="Tema de la app y de la página"></div>
+                    <div id="tema-pagina-preview" class="tema-pagina-preview" data-landing-tema="libreta" data-landing-modo="dia">
+                        <div class="preview-card">
+                            <strong class="preview-title">Tu salón</strong>
+                            <span class="preview-sub">Reservá tu turno online</span>
+                            <span class="preview-btn">Solicitar turno</span>
+                        </div>
+                    </div>
+                    <div class="tema-pagina-barra">
+                        <button type="button" id="tema-pagina-guardar" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm">
+                            <i class="fas fa-check mr-2" aria-hidden="true"></i> Guardar tema
                         </button>
+                        <span id="tema-pagina-estado" class="setting-note" role="status" aria-live="polite"></span>
                     </div>
                 </div>
 
-
-                    <div class="mt-5">
-                        <p class="setting-label">Paleta de colores</p>
-                        <p class="setting-note">Todas las paletas clásicas están incluidas. Las nuevas se pueden probar 5 días.</p>
-                        <div class="paletas" role="radiogroup" aria-label="Paleta de colores">
+                <details class="apariencia-avanzado">
+                    <summary>Paleta de la app (avanzado)</summary>
+                    <p class="setting-note">Opcional: una paleta distinta solo para la app. La página de reservas mantiene el tema de arriba.</p>
+                    <div class="paletas" role="radiogroup" aria-label="Paleta de colores de la app">
                             <button type="button" class="paleta" data-paleta="blush" role="radio" aria-checked="false">
                                 <span class="paleta-muestras" aria-hidden="true"><i></i><i></i><i></i></span>
                                 <span class="paleta-nombre">Blush Atelier</span>
@@ -6156,7 +6225,7 @@
                             </button>
                             <!-- I105 · BOTONES END -->
                     </div>
-                    </div>
+                </details>
 
                 <div id="panel-datos">
                     <h2 class="panel-title">Datos</h2>
@@ -6326,34 +6395,6 @@
                             <span id="sena-estado" class="setting-note" role="status" aria-live="polite"></span>
                         </div>
                     </div>
-
-                    <div class="tema-pagina-card" id="tema-pagina-card">
-                        <div class="tema-pagina-cab">
-                            <div>
-                                <p class="setting-label">Tema de la página</p>
-                                <p class="setting-note">Elegí cómo se ve tu página pública de reservas. El tema de la app no cambia.</p>
-                            </div>
-                            <div class="tema-modo-seg" role="group" aria-label="Modo de la página">
-                                <button type="button" data-modo-pagina="dia" class="activo" aria-pressed="true">Día</button>
-                                <button type="button" data-modo-pagina="noche" aria-pressed="false">Noche</button>
-                            </div>
-                        </div>
-                        <div id="tema-pagina-grid" class="tema-pagina-grid" role="radiogroup" aria-label="Tema de la página"></div>
-                        <div id="tema-pagina-preview" class="tema-pagina-preview" data-landing-tema="libreta" data-landing-modo="dia">
-                            <div class="preview-card">
-                                <strong class="preview-title">Tu salón</strong>
-                                <span class="preview-sub">Reservá tu turno online</span>
-                                <span class="preview-btn">Solicitar turno</span>
-                            </div>
-                        </div>
-                        <div class="tema-pagina-barra">
-                            <button type="button" id="tema-pagina-guardar" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm">
-                                <i class="fas fa-check mr-2" aria-hidden="true"></i> Guardar tema
-                            </button>
-                            <span id="tema-pagina-estado" class="setting-note" role="status" aria-live="polite"></span>
-                        </div>
-                    </div>
-                </div>
 
                 <div id="panel-servicios">
                     <h2 class="panel-title">Servicios</h2>
@@ -13827,6 +13868,9 @@
 
             function aplicarTema(tema) {
                 document.documentElement.dataset.theme = tema;
+                // I112 · el modo es único: la página de reservas sigue el mismo
+                // día/noche que la app (también si se cambia desde la cabecera).
+                document.documentElement.dataset.landingModo = (tema === 'dark' ? 'noche' : 'dia');
                 // Si el salón no tiene logo propio, la UI usa el logo GADU
                 // del modo correspondiente.
                 try { aplicarLogo(); } catch (error) { /* aún sin contexto */ }
@@ -13849,7 +13893,10 @@
                     return;
                 }
                 const nuevo = temaActual() === 'dark' ? 'light' : 'dark';
-                try { localStorage.setItem(TEMA_KEY, nuevo); } catch (error) { /* modo privado */ }
+                try {
+                    localStorage.setItem(TEMA_KEY, nuevo);
+                    localStorage.setItem('eli_landing_modo', nuevo === 'dark' ? 'noche' : 'dia');
+                } catch (error) { /* modo privado */ }
                 aplicarTema(nuevo);
             }
 
@@ -14050,6 +14097,9 @@
             function aplicarPaleta(nombre) {
                 const destino = PALETAS_DISENO.indexOf(nombre) >= 0 ? nombre : 'blush';
                 document.documentElement.dataset.tema = destino;
+                // I112 · elegir una paleta de la grilla avanzada es un override
+                // solo para la app: no se vuelve a pisar con el tema unificado.
+                try { localStorage.setItem('eli_paleta_manual', '1'); } catch (error) { /* noop */ }
                 document.querySelectorAll('.paleta[data-paleta]').forEach(function(boton) {
                     const activo = boton.dataset.paleta === destino;
                     boton.classList.toggle('active', activo);
@@ -14930,6 +14980,34 @@
                 return modo === 'noche' ? 'noche' : 'dia';
             }
 
+            // I112 · una sola elección mueve la app y la página pública.
+            // persistir=false se usa para la vista previa mientras se elige.
+            function aplicarTemaUnificado(tema, modo, persistir) {
+                const mapa = window.ELI_MAPA_APP || {};
+                const appPaleta = mapa[tema] || 'blush';
+                const modoApp = modo === 'noche' ? 'dark' : 'light';
+
+                document.documentElement.setAttribute('data-tema', appPaleta);
+                document.documentElement.setAttribute('data-landing-tema', tema);
+                document.documentElement.setAttribute('data-landing-modo', modo);
+                aplicarTema(modoApp);
+
+                if (!persistir) return;
+                try {
+                    localStorage.setItem('eli_design_theme', appPaleta);
+                    localStorage.setItem('eli_theme', modoApp);
+                    localStorage.setItem('eli_landing_tema', tema);
+                    localStorage.setItem('eli_landing_modo', modo);
+                    // Guardar el tema unificado vuelve a sincronizar app y página.
+                    localStorage.removeItem('eli_paleta_manual');
+                    const slug = String(contexto.slug || '').trim();
+                    if (slug) {
+                        localStorage.setItem('eli_landing_tema:' + slug, tema);
+                        localStorage.setItem('eli_landing_modo:' + slug, modo);
+                    }
+                } catch (error) { /* modo privado */ }
+            }
+
             function pintarTemaPagina() {
                 const grid = document.getElementById('tema-pagina-grid');
                 const preview = document.getElementById('tema-pagina-preview');
@@ -14985,6 +15063,13 @@
 
                 preview.setAttribute('data-landing-tema', temaActual);
                 preview.setAttribute('data-landing-modo', modoPaginaSeleccionado);
+
+                // I112 · la elección se ve en vivo en la app (sin guardar todavía).
+                // Solo cuando ya hay salón: antes del login no hay dato real y
+                // pisaría el tema guardado en este dispositivo (anti-flash).
+                if (contexto.salonId) {
+                    aplicarTemaUnificado(temaActual, modoPaginaSeleccionado, false);
+                }
             }
 
             async function guardarTemaPagina() {
@@ -15023,7 +15108,10 @@
 
                     contexto.landingTema = temaPaginaSeleccionado;
                     contexto.landingModo = modoPaginaSeleccionado;
-                    mostrarBanner('Tema de la página actualizado.', 'ok');
+                    // I112 · persistir la elección única (app + página)
+                    aplicarTemaUnificado(temaPaginaSeleccionado, modoPaginaSeleccionado, true);
+                    if (estado) estado.textContent = 'Tema guardado ✓';
+                    mostrarBanner('Tema actualizado en la app y en tu página.', 'ok');
                 } catch (error) {
                     console.error('No se pudo guardar el tema de la página:', error);
                     const texto = String((error && (error.message || error.details)) || '');
@@ -15041,6 +15129,9 @@
             (function conectarTemaPagina() {
                 const guardar = document.getElementById('tema-pagina-guardar');
                 if (guardar) guardar.addEventListener('click', guardarTemaPagina);
+                // I112 · la grilla tiene que existir aunque el plan aún no haya
+                // cargado (antes solo se pintaba desde el panel de Mi Plan).
+                pintarTemaPagina();
                 document.querySelectorAll('[data-modo-pagina]').forEach(function (boton) {
                     boton.addEventListener('click', function () {
                         modoPaginaSeleccionado = modoPaginaValido(boton.getAttribute('data-modo-pagina'));
