@@ -2,14 +2,15 @@
 // Red primero; cache como respaldo. Precarga el shell para que la app abra
 // sin conexión y para no devolver nunca "undefined" en respondWith (iOS muestra
 // "no se puede abrir la página" en ese caso).
-// GADU v18: logo claro/oscuro en el shell para que el login no quede con
-// imágenes rotas sin conexión. Subir esta constante cada vez que cambie el shell.
-const CACHE = 'gadu-turnos-v18';
+// GADU v19: temas de la página pública y logos claros/oscuros en el shell.
+// Subir esta constante cada vez que cambie el shell.
+const CACHE = 'gadu-turnos-v19';
 const SHELL = [
     './',
     'index.html',
     'reservar.html',
     'styles.css',
+    'gadu-temas.css',
     'logo azul gadu para fondo blanco.png',
     'logo blanco gadu para fondo oscuro.png',
     'icon-192.png',

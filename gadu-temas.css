@@ -1,0 +1,285 @@
+/* ============================================================================
+   GADU Turnos · temas de la página pública de reservas
+   12 paletas × Día / Noche. Solo se aplican dentro de [data-landing-tema],
+   así no interfieren con el tema de la app del dueño.
+   ============================================================================ */
+
+[data-landing-tema] {
+    color-scheme: light;
+    --paper: #F7F4EE;
+    --surface: #FFFFFF;
+    --ink: #121E3C;
+    --ink-soft: #5B6478;
+    --line: #E4DED2;
+    --gold: #B08A4F;
+    --gold-ink: #7A5A2A;
+    --on-ink: #FFFFFF;
+    --ok: #1F7A4D;
+    --danger: #B4453C;
+    --ok-bg: #E8F5EE;
+    --danger-bg: #FBEAE8;
+    --overlay: rgba(18, 30, 60, .55);
+    --shadow-color: rgba(18, 30, 60, .10);
+}
+
+[data-landing-modo="noche"] {
+    color-scheme: dark;
+    --ok: #7BD3A3;
+    --danger: #F19A93;
+    --ok-bg: #123B2A;
+    --danger-bg: #3A1D1B;
+    --overlay: rgba(0, 0, 0, .62);
+    --shadow-color: rgba(0, 0, 0, .35);
+}
+
+/* Libreta */
+[data-landing-tema="libreta"] {
+    --paper: #F7F4EE;
+    --surface: #FFFFFF;
+    --ink: #121E3C;
+    --ink-soft: #5B6478;
+    --line: #E4DED2;
+    --gold: #B08A4F;
+    --gold-ink: #7A5A2A;
+}
+[data-landing-tema="libreta"][data-landing-modo="noche"] {
+    --paper: #121A2B;
+    --surface: #1C2740;
+    --ink: #F5F0E6;
+    --ink-soft: #B9C2CF;
+    --line: #34425A;
+    --gold: #D6B77A;
+    --gold-ink: #E4C98F;
+    --on-ink: #0B0F14;
+}
+
+/* Noir */
+[data-landing-tema="noir"] {
+    --paper: #F5F2EC;
+    --surface: #FFFFFF;
+    --ink: #1A1714;
+    --ink-soft: #5D554C;
+    --line: #E5DED3;
+    --gold: #B08A4F;
+    --gold-ink: #7A5A2A;
+}
+[data-landing-tema="noir"][data-landing-modo="noche"] {
+    --paper: #101010;
+    --surface: #191919;
+    --ink: #F6F1E8;
+    --ink-soft: #BDB5A8;
+    --line: #33302B;
+    --gold: #D4AF37;
+    --gold-ink: #E4C76A;
+    --on-ink: #0B0F14;
+}
+
+/* Tinta */
+[data-landing-tema="tinta"] {
+    --paper: #F1F5F7;
+    --surface: #FFFFFF;
+    --ink: #102A3A;
+    --ink-soft: #566B76;
+    --line: #D6E1E7;
+    --gold: #2F6F7E;
+    --gold-ink: #1F5663;
+}
+[data-landing-tema="tinta"][data-landing-modo="noche"] {
+    --paper: #0B1922;
+    --surface: #132A36;
+    --ink: #EAF4F8;
+    --ink-soft: #AFC3CC;
+    --line: #29434E;
+    --gold: #6FB3C4;
+    --gold-ink: #A7D7E2;
+    --on-ink: #081114;
+}
+
+/* Rose */
+[data-landing-tema="rose"] {
+    --paper: #FBF0F2;
+    --surface: #FFFFFF;
+    --ink: #3A1F2A;
+    --ink-soft: #7A5B66;
+    --line: #EAD6DD;
+    --gold: #B56B7E;
+    --gold-ink: #8A4054;
+}
+[data-landing-tema="rose"][data-landing-modo="noche"] {
+    --paper: #24141C;
+    --surface: #321D28;
+    --ink: #FBEDF1;
+    --ink-soft: #D0B5BF;
+    --line: #4A2E3A;
+    --gold: #E2A3B4;
+    --gold-ink: #F1C1CE;
+    --on-ink: #150A0F;
+}
+
+/* Bosque */
+[data-landing-tema="bosque"] {
+    --paper: #F0F5F0;
+    --surface: #FFFFFF;
+    --ink: #173326;
+    --ink-soft: #526D5C;
+    --line: #D3E1D5;
+    --gold: #6E8B5A;
+    --gold-ink: #4A6638;
+}
+[data-landing-tema="bosque"][data-landing-modo="noche"] {
+    --paper: #0F1F17;
+    --surface: #172D21;
+    --ink: #ECF5EE;
+    --ink-soft: #B4CBB9;
+    --line: #2A4634;
+    --gold: #A4C68D;
+    --gold-ink: #C6E0B2;
+    --on-ink: #07100B;
+}
+
+/* Pizarra */
+[data-landing-tema="pizarra"] {
+    --paper: #F3F4F5;
+    --surface: #FFFFFF;
+    --ink: #26303A;
+    --ink-soft: #5A6673;
+    --line: #D9DEE3;
+    --gold: #7A8B99;
+    --gold-ink: #4D6170;
+}
+[data-landing-tema="pizarra"][data-landing-modo="noche"] {
+    --paper: #1B232B;
+    --surface: #26313B;
+    --ink: #EEF2F5;
+    --ink-soft: #B7C2CC;
+    --line: #3A4752;
+    --gold: #AFC2D1;
+    --gold-ink: #D1E0EC;
+    --on-ink: #0C1116;
+}
+
+/* Cobalto */
+[data-landing-tema="cobalto"] {
+    --paper: #F0F5FA;
+    --surface: #FFFFFF;
+    --ink: #102A4C;
+    --ink-soft: #4D637D;
+    --line: #D2E0ED;
+    --gold: #2E5AAC;
+    --gold-ink: #1E3F7C;
+}
+[data-landing-tema="cobalto"][data-landing-modo="noche"] {
+    --paper: #0A182B;
+    --surface: #10243A;
+    --ink: #EAF2FB;
+    --ink-soft: #B4C8DD;
+    --line: #27405B;
+    --gold: #7EA8E8;
+    --gold-ink: #B5D1F5;
+    --on-ink: #06101D;
+}
+
+/* Lavanda */
+[data-landing-tema="lavanda"] {
+    --paper: #F6F2FA;
+    --surface: #FFFFFF;
+    --ink: #2E2340;
+    --ink-soft: #6A5A7D;
+    --line: #E1D7EC;
+    --gold: #8B6FAE;
+    --gold-ink: #624B80;
+}
+[data-landing-tema="lavanda"][data-landing-modo="noche"] {
+    --paper: #1C1528;
+    --surface: #2A1F3A;
+    --ink: #F4EFFA;
+    --ink-soft: #C7B9D8;
+    --line: #46345A;
+    --gold: #BFA3E0;
+    --gold-ink: #DCC8F2;
+    --on-ink: #110B1A;
+}
+
+/* Violeta / Amatista */
+[data-landing-tema="violeta"] {
+    --paper: #F8F0FA;
+    --surface: #FFFFFF;
+    --ink: #3A1C4A;
+    --ink-soft: #765A85;
+    --line: #E7D4EE;
+    --gold: #9C4FAE;
+    --gold-ink: #6E2F7C;
+}
+[data-landing-tema="violeta"][data-landing-modo="noche"] {
+    --paper: #211028;
+    --surface: #321B3D;
+    --ink: #F8EDFB;
+    --ink-soft: #D1B9D9;
+    --line: #4A2B56;
+    --gold: #D08BE0;
+    --gold-ink: #EBC0F4;
+    --on-ink: #15091A;
+}
+
+/* Durazno */
+[data-landing-tema="durazno"] {
+    --paper: #FFF4EE;
+    --surface: #FFFFFF;
+    --ink: #3B241B;
+    --ink-soft: #806154;
+    --line: #F0D9CD;
+    --gold: #D07A4D;
+    --gold-ink: #9E4E2A;
+}
+[data-landing-tema="durazno"][data-landing-modo="noche"] {
+    --paper: #2A1812;
+    --surface: #3A2119;
+    --ink: #FFF1E8;
+    --ink-soft: #D8B8A8;
+    --line: #543326;
+    --gold: #E8A37A;
+    --gold-ink: #F4C9AE;
+    --on-ink: #1B0D08;
+}
+
+/* Fucsia */
+[data-landing-tema="fucsia"] {
+    --paper: #FFF0F6;
+    --surface: #FFFFFF;
+    --ink: #3A1730;
+    --ink-soft: #7B516B;
+    --line: #F0D2E2;
+    --gold: #C23B7A;
+    --gold-ink: #8A2356;
+}
+[data-landing-tema="fucsia"][data-landing-modo="noche"] {
+    --paper: #260E1D;
+    --surface: #381429;
+    --ink: #FFEDF6;
+    --ink-soft: #D9B3C8;
+    --line: #54213A;
+    --gold: #E36DA8;
+    --gold-ink: #F5A9CE;
+    --on-ink: #170711;
+}
+
+/* Turquesa */
+[data-landing-tema="turquesa"] {
+    --paper: #EDF9F8;
+    --surface: #FFFFFF;
+    --ink: #0F3A3D;
+    --ink-soft: #4E6F72;
+    --line: #CDE7E5;
+    --gold: #2F9B9A;
+    --gold-ink: #1F6E6D;
+}
+[data-landing-tema="turquesa"][data-landing-modo="noche"] {
+    --paper: #072324;
+    --surface: #0D3334;
+    --ink: #E8FBFA;
+    --ink-soft: #B0D7D4;
+    --line: #1D4A4B;
+    --gold: #63D4D0;
+    --gold-ink: #A7EFEA;
+    --on-ink: #041414;
+}

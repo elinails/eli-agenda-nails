@@ -142,6 +142,7 @@
     </script>
     <title>GADU Turnos — Agenda de turnos</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="gadu-temas.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
@@ -4949,6 +4950,92 @@
         .link-reserva-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
         .link-reserva-acciones .btn-primary,
         .link-reserva-acciones .btn-secondary { min-height: 40px; white-space: nowrap; }
+        .tema-pagina-card {
+            margin-top: 18px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--paper);
+        }
+        .tema-pagina-cab {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .tema-pagina-cab .setting-note { margin: 4px 0 0; }
+        .tema-modo-seg { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+        .tema-modo-seg button {
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--ink-soft);
+            padding: 6px 10px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tema-modo-seg button.activo { background: var(--ink); color: var(--paper); }
+        .tema-pagina-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+        .tema-pagina-opcion {
+            display: grid;
+            gap: 7px;
+            min-width: 0;
+            padding: 9px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--paper);
+            color: var(--ink);
+            text-align: left;
+            cursor: pointer;
+            font: inherit;
+        }
+        .tema-pagina-opcion:hover { border-color: var(--gold); }
+        .tema-pagina-opcion.activo { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+        .tema-pagina-opcion.is-locked { border-style: dashed; opacity: .72; }
+        .tema-pagina-opcion.is-locked:hover { border-color: var(--line); }
+        .tema-pagina-nombre { font-size: 11.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tema-pagina-muestras { display: flex; gap: 4px; }
+        .tema-pagina-muestras i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .08); }
+        .tema-pagina-muestras i:nth-child(1) { background: var(--paper); }
+        .tema-pagina-muestras i:nth-child(2) { background: var(--gold); }
+        .tema-pagina-muestras i:nth-child(3) { background: var(--ink); }
+        .tema-pagina-preview {
+            margin-top: 12px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--paper);
+            color: var(--ink);
+        }
+        .tema-pagina-preview .preview-card {
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+        }
+        .tema-pagina-preview .preview-title { display: block; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+        .tema-pagina-preview .preview-sub { display: block; font-size: 11.5px; color: var(--ink-soft); }
+        .tema-pagina-preview .preview-btn {
+            display: inline-block;
+            margin-top: 9px;
+            padding: 7px 10px;
+            border-radius: 7px;
+            background: var(--ink);
+            color: var(--on-ink);
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .tema-pagina-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        .tema-pagina-barra .setting-note { margin: 0; }
+        @media (max-width: 560px) {
+            .tema-pagina-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 360px) {
+            .tema-pagina-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         .gadu-control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
         .gadu-control-estado {
             margin: 8px 0 0;
@@ -5017,34 +5104,64 @@
         }
         .mi-plan-estado.hidden { display: none; }
 
-        /* I55 · patrocinador (solo plan Gratis, solo Inicio) */
-        .patrocinio-card {
+        /* I39 · navegacion por rol */
+        /* I110 · banner de GADU Control: solo Plan Gratis, al final de Inicio.
+           Estático (no fixed) para no chocar con la barra inferior ni el FAB. */
+        .gadu-banner {
             display: flex;
             align-items: center;
             gap: 12px;
+            flex-wrap: wrap;
             margin-top: 16px;
-            padding: 12px 14px;
+            padding: 14px 16px;
             border-radius: 12px;
             border: 1px solid var(--line);
-            background: var(--surface);
+            background: linear-gradient(180deg, var(--surface), var(--surface-2));
         }
-        .patrocinio-card.hidden { display: none; }
-        .patrocinio-logo {
+        .gadu-banner.hidden { display: none; }
+        .gadu-banner-icono {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             width: 34px;
             height: 34px;
-            border-radius: 8px;
-            object-fit: cover;
             flex: 0 0 auto;
-            background: var(--surface-2);
+            border-radius: 50%;
+            background: var(--gold-soft, rgba(201, 164, 95, .16));
+            color: var(--gold-ink);
+            font-size: 15px;
         }
-        .patrocinio-texto { flex: 1; min-width: 0; display: grid; gap: 1px; }
-        .patrocinio-etiqueta { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
-        .patrocinio-nombre { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .patrocinio-nombre a { color: inherit; text-decoration: none; }
-        .patrocinio-nombre a:hover { text-decoration: underline; }
-        .patrocinio-cerrar { border: 0; background: none; color: var(--ink-soft); font-size: 18px; line-height: 1; cursor: pointer; padding: 4px 6px; }
+        .gadu-banner-texto { flex: 1 1 220px; min-width: 0; display: grid; gap: 2px; }
+        .gadu-banner-texto strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+        .gadu-banner-texto span { font-size: 12px; color: var(--ink-soft); line-height: 1.4; }
+        .gadu-banner-cta {
+            flex: 0 0 auto;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--blush);
+            color: var(--ink);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .gadu-banner-cta:hover { background: var(--btn-primary-hover); }
+        .gadu-banner-cerrar {
+            border: 0;
+            background: none;
+            color: var(--ink-soft);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 4px 6px;
+            flex: 0 0 auto;
+        }
+        @media (max-width: 480px) {
+            .gadu-banner { position: relative; padding: 12px 34px 12px 12px; gap: 10px; }
+            .gadu-banner-cta { width: 100%; text-align: center; }
+            .gadu-banner-cerrar { position: absolute; top: 6px; right: 6px; }
+        }
 
-        /* I39 · navegacion por rol */
         .nav-item.hidden { display: none; }
 
         /* I38 · rentabilidad */
@@ -5692,14 +5809,17 @@
                     </div>
                 </div>
 
-                <aside id="patrocinio-card" class="patrocinio-card hidden" data-patrocinio="" aria-label="Patrocinador">
-                    <img id="patrocinio-logo" class="patrocinio-logo hidden" alt="" width="34" height="34" loading="lazy">
-                    <div class="patrocinio-texto">
-                        <span class="patrocinio-etiqueta" id="patrocinio-mensaje">Patrocinado por</span>
-                        <span class="patrocinio-nombre" id="patrocinio-nombre"></span>
+                <!-- Promo de GADU Control para el Plan Gratis (se oculta en Pro / Fundador) -->
+                <div id="gadu-control-banner" class="gadu-banner hidden" role="complementary" aria-label="GADU Control Pro">
+                    <span class="gadu-banner-icono" aria-hidden="true">✦</span>
+                    <div class="gadu-banner-texto">
+                        <strong>¿Necesitás más profesionales?</strong>
+                        <span>Con GADU Control Pro sumás hasta 10 personas, Landing Web y Catálogo.</span>
                     </div>
-                    <button type="button" id="patrocinio-cerrar" class="patrocinio-cerrar" aria-label="Ocultar patrocinador">×</button>
-                </aside>
+                    <a class="gadu-banner-cta" href="https://gaducontrol.vercel.app/inicio"
+                       target="_blank" rel="noopener noreferrer">Conocer Pro</a>
+                    <button type="button" id="gadu-banner-cerrar" class="gadu-banner-cerrar" aria-label="Ocultar este aviso">×</button>
+                </div>
             </div>
         </section>
 
@@ -6150,6 +6270,33 @@
                             <a id="link-reserva-abrir" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm inline-flex items-center" href="#" target="_blank" rel="noopener noreferrer">Abrir</a>
                         </div>
                     </div>
+
+                    <div class="tema-pagina-card" id="tema-pagina-card">
+                        <div class="tema-pagina-cab">
+                            <div>
+                                <p class="setting-label">Tema de la página</p>
+                                <p class="setting-note">Elegí cómo se ve tu página pública de reservas. El tema de la app no cambia.</p>
+                            </div>
+                            <div class="tema-modo-seg" role="group" aria-label="Modo de la página">
+                                <button type="button" data-modo-pagina="dia" class="activo" aria-pressed="true">Día</button>
+                                <button type="button" data-modo-pagina="noche" aria-pressed="false">Noche</button>
+                            </div>
+                        </div>
+                        <div id="tema-pagina-grid" class="tema-pagina-grid" role="radiogroup" aria-label="Tema de la página"></div>
+                        <div id="tema-pagina-preview" class="tema-pagina-preview" data-landing-tema="libreta" data-landing-modo="dia">
+                            <div class="preview-card">
+                                <strong class="preview-title">Tu salón</strong>
+                                <span class="preview-sub">Reservá tu turno online</span>
+                                <span class="preview-btn">Solicitar turno</span>
+                            </div>
+                        </div>
+                        <div class="tema-pagina-barra">
+                            <button type="button" id="tema-pagina-guardar" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm">
+                                <i class="fas fa-check mr-2" aria-hidden="true"></i> Guardar tema
+                            </button>
+                            <span id="tema-pagina-estado" class="setting-note" role="status" aria-live="polite"></span>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="panel-servicios">
@@ -6172,14 +6319,6 @@
                         </button>
                     </div>
 
-                    <button type="button" class="pro-item hidden" data-pro-bloqueo="automatizaciones" title="Función exclusiva del Plan Pro" style="margin-top:16px">
-                        <span class="pro-candado" aria-hidden="true">🔒</span>
-                        <span class="pro-texto">
-                            <span class="pro-titulo">Automatización de WhatsApp</span>
-                            <span class="pro-nota">Recordatorios y confirmaciones automáticas.</span>
-                        </span>
-                        <span class="pro-pill">Pro</span>
-                    </button>
                 </div>
             </div>
         </section>
@@ -6945,7 +7084,7 @@
             const CLAVES = ['turnos', 'clientes', 'servicios', 'gastos', 'deudas', 'pagos_deudas', 'miembros'];
 
             // I39 · contexto multi-tenant. Vive SOLO en memoria (nunca en localStorage).
-            const contexto = { salonId: null, rol: null, userId: null, email: null, nombreSalon: '', logoUrl: '', telefono: '', instagram: '', descripcion: '', rubro: '', bio: '', fotoPortadaUrl: '', slug: '', publicado: false, direccion: '' };
+            const contexto = { salonId: null, rol: null, userId: null, email: null, nombreSalon: '', logoUrl: '', telefono: '', instagram: '', descripcion: '', rubro: '', bio: '', fotoPortadaUrl: '', slug: '', publicado: false, direccion: '', landingTema: 'libreta', landingModo: 'dia' };
 
             // GADU Turnos · funciones retiradas de la experiencia.
             // El código de datos históricos se conserva; estas banderas solo
@@ -7017,6 +7156,10 @@
                 contexto.slug = '';
                 contexto.publicado = false;
                 contexto.direccion = '';
+                contexto.landingTema = 'libreta';
+                contexto.landingModo = 'dia';
+                temaPaginaSeleccionado = null;
+                modoPaginaSeleccionado = null;
                 if (!supabase || !contexto.userId) return { estado: 'ninguna' };
                 const { data, error } = await supabase
                     .from('miembros_salon')
@@ -7054,11 +7197,19 @@
                     const CAMPOS_I54 = CAMPOS_BASE + ', telefono_contacto, instagram, descripcion';
                     const CAMPOS_I62 = CAMPOS_I54 + ', rubro, bio, foto_portada_url, slug, publicado';
                     const CAMPOS_I69 = CAMPOS_I62 + ', direccion';
+                    const CAMPOS_I110 = CAMPOS_I69 + ', landing_tema, landing_modo';
                     let consultaSalon = await supabase
                         .from('salones')
-                        .select(CAMPOS_I69)
+                        .select(CAMPOS_I110)
                         .eq('id', contexto.salonId)
                         .limit(1);
+                    if (consultaSalon.error) {
+                        consultaSalon = await supabase
+                            .from('salones')
+                            .select(CAMPOS_I69)
+                            .eq('id', contexto.salonId)
+                            .limit(1);
+                    }
                     if (consultaSalon.error) {
                         consultaSalon = await supabase
                             .from('salones')
@@ -7100,6 +7251,8 @@
                         contexto.slug = salon.slug || '';
                         contexto.publicado = salon.publicado === true;
                         contexto.direccion = salon.direccion || '';
+                        contexto.landingTema = salon.landing_tema || 'libreta';
+                        contexto.landingModo = salon.landing_modo === 'noche' ? 'noche' : 'dia';
                     }
                 } catch (error) { /* sin salon visible: queda el logo por defecto */ }
                 return { estado: 'activa', salonId: contexto.salonId, rol: contexto.rol };
@@ -10617,7 +10770,6 @@
                     document.body.classList.remove('login-listo');
                     ocultarLogin();
                     cargarSaldoBilletera();
-                    cargarPatrocinio();
                     pintarMiPlan();   // ahora sí hay miembros cargados para el contador
                 } catch (error) {
                     console.error(error);
@@ -12917,7 +13069,6 @@
                 // I55: los candados abren el modal "Próximamente" (no ejecutan nada).
                 const NOMBRES_PRO = {
                     reservas: 'Link de reservas público',
-                    automatizaciones: 'Automatizaciones de WhatsApp',
                     reportes: 'Reportes avanzados'
                 };
                 document.querySelectorAll('[data-pro-bloqueo]').forEach(function (item) {
@@ -12932,13 +13083,11 @@
                     cerrarModal(document.getElementById('modal-pro'));
                 });
 
-                const cerrarPatrocinio = document.getElementById('patrocinio-cerrar');
-                if (cerrarPatrocinio) cerrarPatrocinio.addEventListener('click', function () {
-                    const tarjeta = document.getElementById('patrocinio-card');
-                    if (!tarjeta) return;
-                    tarjeta.classList.add('hidden');
-                    const id = tarjeta.dataset.patrocinio;
-                    if (id) localStorage.setItem('eli_patrocinio_oculto_' + id, '1');
+                // I110 · descartar el banner de GADU Control por esta sesión
+                const cerrarBannerGadu = document.getElementById('gadu-banner-cerrar');
+                if (cerrarBannerGadu) cerrarBannerGadu.addEventListener('click', function () {
+                    try { sessionStorage.setItem(CLAVE_BANNER_GADU, '1'); } catch (error) { /* noop */ }
+                    actualizarBannerGadu(false);
                 });
                 ['salon-nombre', 'salon-telefono', 'salon-instagram', 'salon-descripcion', 'salon-foto-portada', 'salon-slug', 'salon-direccion'].forEach(function (id) {
                     const campo = document.getElementById(id);
@@ -14309,11 +14458,27 @@
             // Los precios y límites salen de la tabla `planes`; si la consulta
             // falla se usan estos valores, que son los que hoy tiene la base.
             // ─────────────────────────────────────────────────────────────
+            const TEMAS_GADU = [
+                { id: 'libreta',  nombre: 'Libreta' },
+                { id: 'noir',     nombre: 'Noir' },
+                { id: 'tinta',    nombre: 'Tinta' },
+                { id: 'rose',     nombre: 'Rose' },
+                { id: 'bosque',   nombre: 'Bosque' },
+                { id: 'pizarra',  nombre: 'Pizarra' },
+                { id: 'cobalto',  nombre: 'Cobalto' },
+                { id: 'lavanda',  nombre: 'Lavanda' },
+                { id: 'violeta',  nombre: 'Amatista' },
+                { id: 'durazno',  nombre: 'Durazno' },
+                { id: 'fucsia',   nombre: 'Fucsia' },
+                { id: 'turquesa', nombre: 'Turquesa' }
+            ];
+            const MODOS_GADU = ['dia', 'noche'];
+
             const PLANES_POR_DEFECTO = {
                 gratis:  { nombre: 'Gratis',  precio: 0,     limite: 1,
-                           caracteristicas: { reservas_link: true, automatizaciones: false, reportes_avanzados: false, sin_publicidad: false } },
-                pro:     { nombre: 'Pro',     precio: 9900,  limite: 3,
-                           caracteristicas: { reservas_link: true, automatizaciones: true, reportes_avanzados: true, sin_publicidad: true } }
+                           caracteristicas: { reservas_link: true, reportes_avanzados: false, sin_publicidad: false } },
+                pro:     { nombre: 'Pro',     precio: 9900,  limite: 10,
+                           caracteristicas: { reservas_link: true, reportes_avanzados: true, sin_publicidad: true } }
             };
 
             let planesCache = null;
@@ -14562,6 +14727,138 @@
                 }
             }
 
+            let temaPaginaSeleccionado = null;
+            let modoPaginaSeleccionado = null;
+            let guardandoTemaPagina = false;
+
+            function temaPaginaValido(id) {
+                return TEMAS_GADU.some(function (t) { return t.id === id; });
+            }
+
+            function modoPaginaValido(modo) {
+                return modo === 'noche' ? 'noche' : 'dia';
+            }
+
+            function pintarTemaPagina() {
+                const grid = document.getElementById('tema-pagina-grid');
+                const preview = document.getElementById('tema-pagina-preview');
+                if (!grid || !preview) return;
+
+                const gratis = esPlanGratis();
+                const temaGuardado = temaPaginaValido(contexto.landingTema) ? contexto.landingTema : 'libreta';
+                const modoGuardado = modoPaginaValido(contexto.landingModo);
+                const temaActual = gratis ? 'libreta' : (temaPaginaValido(temaPaginaSeleccionado) ? temaPaginaSeleccionado : temaGuardado);
+                temaPaginaSeleccionado = temaActual;
+                modoPaginaSeleccionado = modoPaginaValido(modoPaginaSeleccionado || modoGuardado);
+
+                grid.textContent = '';
+                TEMAS_GADU.forEach(function (tema) {
+                    const bloqueado = gratis && tema.id !== 'libreta';
+                    const boton = document.createElement('button');
+                    boton.type = 'button';
+                    boton.className = 'tema-pagina-opcion' + (tema.id === temaActual ? ' activo' : '') + (bloqueado ? ' is-locked' : '');
+                    boton.setAttribute('role', 'radio');
+                    boton.setAttribute('aria-checked', tema.id === temaActual ? 'true' : 'false');
+                    boton.setAttribute('aria-label', tema.nombre + (bloqueado ? ' (Plan Pro)' : ''));
+                    boton.setAttribute('data-landing-tema', tema.id);
+                    boton.setAttribute('data-landing-modo', modoPaginaSeleccionado);
+                    boton.title = bloqueado ? 'Disponible con el Plan Pro' : tema.nombre;
+
+                    const muestras = document.createElement('span');
+                    muestras.className = 'tema-pagina-muestras';
+                    muestras.setAttribute('aria-hidden', 'true');
+                    for (let i = 0; i < 3; i++) muestras.appendChild(document.createElement('i'));
+
+                    const nombre = document.createElement('span');
+                    nombre.className = 'tema-pagina-nombre';
+                    nombre.textContent = tema.nombre + (bloqueado ? ' · Pro' : '');
+                    boton.appendChild(muestras);
+                    boton.appendChild(nombre);
+
+                    boton.addEventListener('click', function () {
+                        if (bloqueado) {
+                            abrirModalPro('Temas de la página', 'El Plan Gratis usa el tema Libreta. Con GADU Control Pro desbloqueás los 12 temas de la página de reservas.');
+                            return;
+                        }
+                        temaPaginaSeleccionado = tema.id;
+                        pintarTemaPagina();
+                    });
+                    grid.appendChild(boton);
+                });
+
+                document.querySelectorAll('[data-modo-pagina]').forEach(function (boton) {
+                    const activo = boton.getAttribute('data-modo-pagina') === modoPaginaSeleccionado;
+                    boton.classList.toggle('activo', activo);
+                    boton.setAttribute('aria-pressed', activo ? 'true' : 'false');
+                });
+
+                preview.setAttribute('data-landing-tema', temaActual);
+                preview.setAttribute('data-landing-modo', modoPaginaSeleccionado);
+            }
+
+            async function guardarTemaPagina() {
+                if (guardandoTemaPagina) return;
+                if (!esOwner()) {
+                    mostrarBanner('Solo la dueña puede cambiar el tema de la página.', 'error');
+                    return;
+                }
+                if (!contexto.salonId) {
+                    mostrarBanner('No pudimos identificar tu salón.', 'error');
+                    return;
+                }
+                if (!temaPaginaValido(temaPaginaSeleccionado)) temaPaginaSeleccionado = 'libreta';
+                modoPaginaSeleccionado = modoPaginaValido(modoPaginaSeleccionado);
+                if (esPlanGratis() && temaPaginaSeleccionado !== 'libreta') {
+                    abrirModalPro('Temas de la página', 'El Plan Gratis usa el tema Libreta. Con GADU Control Pro desbloqueás los 12 temas.');
+                    return;
+                }
+
+                const boton = document.getElementById('tema-pagina-guardar');
+                const estado = document.getElementById('tema-pagina-estado');
+                const textoBoton = boton ? boton.innerHTML : '';
+                guardandoTemaPagina = true;
+                if (boton) { boton.disabled = true; boton.innerHTML = 'Guardando…'; }
+                if (estado) estado.textContent = '';
+
+                try {
+                    const { error } = await supabase
+                        .from('salones')
+                        .update({
+                            landing_tema: temaPaginaSeleccionado,
+                            landing_modo: modoPaginaSeleccionado
+                        })
+                        .eq('id', contexto.salonId);
+                    if (error) throw error;
+
+                    contexto.landingTema = temaPaginaSeleccionado;
+                    contexto.landingModo = modoPaginaSeleccionado;
+                    if (estado) estado.textContent = 'Tema guardado ✓';
+                    mostrarBanner('Tema de la página actualizado.', 'ok');
+                } catch (error) {
+                    console.error('No se pudo guardar el tema de la página:', error);
+                    const texto = String((error && (error.message || error.details)) || '');
+                    if (/landing_tema|landing_modo|PGRST204|column/i.test(texto)) {
+                        mostrarBanner('Falta aplicar la migración i110 en Supabase para guardar el tema.', 'error');
+                    } else {
+                        mostrarBanner(mensajeError(error), 'error');
+                    }
+                } finally {
+                    guardandoTemaPagina = false;
+                    if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
+                }
+            }
+
+            (function conectarTemaPagina() {
+                const guardar = document.getElementById('tema-pagina-guardar');
+                if (guardar) guardar.addEventListener('click', guardarTemaPagina);
+                document.querySelectorAll('[data-modo-pagina]').forEach(function (boton) {
+                    boton.addEventListener('click', function () {
+                        modoPaginaSeleccionado = modoPaginaValido(boton.getAttribute('data-modo-pagina'));
+                        pintarTemaPagina();
+                    });
+                });
+            })();
+
             function mostrarUpsellMultiStaff() {
                 const url = gaduControlUrl({ upgrade: true });
                 pedirConfirmacion(
@@ -14636,7 +14933,6 @@
                     ['Publicidad en el inicio', carG.sin_publicidad ? 'Sin publicidad' : 'Sí, sutil',
                                                carP.sin_publicidad ? 'Sin publicidad' : 'Sí, sutil'],
                     ['Link de reservas', carG.reservas_link ? 'Sí' : 'pro', siNo(carP.reservas_link)],
-                    ['Automatizaciones WhatsApp', carG.automatizaciones ? 'Sí' : 'pro', siNo(carP.automatizaciones)],
                     ['Reportes avanzados', carG.reportes_avanzados ? 'Sí' : 'pro', siNo(carP.reportes_avanzados)],
                     ['Landing y Catálogo GADU Control', 'pro', 'Sí']
                 ];
@@ -14691,11 +14987,11 @@
 
                 pintarLinkReserva();
                 pintarGaduControl();
+                pintarTemaPagina();
 
                 // I56: con el plan efectivo ya resuelto, los candados del Pro y el
-                // banner del patrocinador quedan alineados (trial vencido = Gratis).
+                // banner de GADU Control quedan alineados (trial vencido = Gratis).
                 actualizarBloqueosPro();
-                cargarPatrocinio();
 
                 // GADU Control se consulta una sola vez por sesión, sin polling.
                 if (contexto.rol === 'owner') sincronizarGaduPro();
@@ -14731,6 +15027,24 @@
                 document.querySelectorAll('[data-pro-bloqueo]').forEach(function (item) {
                     item.classList.toggle('hidden', !gratis);
                 });
+                actualizarBannerGadu(gratis);
+            }
+
+            // I110 · promo de GADU Control para el Plan Gratis (reemplaza al
+            // patrocinador de marcas). Se descarta por sesión.
+            const CLAVE_BANNER_GADU = 'eli_gadu_banner_oculto';
+            function actualizarBannerGadu(esGratis) {
+                const banner = document.getElementById('gadu-control-banner');
+                if (!banner) return;
+                // Sin plan resuelto todavía no mostramos nada (evita el flash
+                // del banner en Pro/Fundador durante el arranque).
+                const planConocido = planVigente.plan || contexto.planId;
+                const enSoporte = document.body.classList.contains('modo-soporte');
+                let descartado = false;
+                try { descartado = sessionStorage.getItem(CLAVE_BANNER_GADU) === '1'; } catch (error) { /* noop */ }
+                const gratis = (typeof esGratis === 'boolean') ? esGratis : esPlanGratis();
+                const mostrar = !!planConocido && gratis && !enSoporte && !descartado;
+                banner.classList.toggle('hidden', !mostrar);
             }
 
             function abrirMiPlan() {
@@ -14748,65 +15062,6 @@
                     const url = new URL(texto);
                     return url.protocol === 'https:' ? url.href : '';
                 } catch (error) { return ''; }
-            }
-
-            async function cargarPatrocinio() {
-                const tarjeta = document.getElementById('patrocinio-card');
-                if (!tarjeta) return;
-                tarjeta.classList.add('hidden');
-                if (!contexto.salonId) return;
-                if (!esPlanGratis()) return;                                  // Pro/Premium sin publicidad
-                if (document.body.classList.contains('modo-soporte')) return;  // soporte limpio
-
-                let fila = null;
-                try {
-                    const { data, error } = await supabase.rpc('patrocinador_publico');
-                    if (error) throw error;
-                    fila = Array.isArray(data) ? data[0] : data;
-                } catch (error) {
-                    console.warn('patrocinio:', error);
-                    return;
-                }
-                if (!fila || !fila.nombre) return;
-                if (localStorage.getItem('eli_patrocinio_oculto_' + fila.id) === '1') return;
-
-                const nombre = document.getElementById('patrocinio-nombre');
-                const etiqueta = document.getElementById('patrocinio-mensaje');
-                const logo = document.getElementById('patrocinio-logo');
-
-                if (nombre) {
-                    nombre.textContent = '';
-                    const url = urlDestinoSegura(fila.url_destino);
-                    const texto = String(fila.nombre).slice(0, 60);
-                    if (url) {
-                        const enlace = document.createElement('a');
-                        enlace.href = url;
-                        enlace.target = '_blank';
-                        enlace.rel = 'noopener noreferrer sponsored';
-                        enlace.textContent = texto;
-                        nombre.appendChild(enlace);
-                    } else {
-                        nombre.textContent = texto;
-                    }
-                }
-                if (etiqueta) {
-                    const mensaje = String(fila.mensaje || '').trim();
-                    etiqueta.textContent = mensaje ? mensaje.slice(0, 90) : 'Patrocinado por';
-                }
-                if (logo) {
-                    const logoUrl = urlDestinoSegura(fila.logo_url);
-                    if (logoUrl) {
-                        logo.onerror = function () { logo.classList.add('hidden'); logo.removeAttribute('src'); };
-                        logo.src = logoUrl;
-                        logo.alt = String(fila.nombre).slice(0, 60);
-                        logo.classList.remove('hidden');
-                    } else {
-                        logo.removeAttribute('src');
-                        logo.classList.add('hidden');
-                    }
-                }
-                tarjeta.dataset.patrocinio = fila.id;
-                tarjeta.classList.remove('hidden');
             }
 
             // I54/I62 · perfil del salón + perfil público de GADU Turnos.
@@ -14985,6 +15240,7 @@
                 actualizarBannerPerfil();
                 pintarLinkReserva();
                 pintarGaduControl();
+                pintarTemaPagina();
             }
 
             // I99 · perfil público incompleto (nombre comercial, rubro y logo).
@@ -15512,7 +15768,7 @@
                 const planId = contexto.planId === 'premium' ? 'pro' : (contexto.planId || 'gratis');
                 const base = {
                     gratis: { nombre: 'Gratis', limite: 1 },
-                    pro: { nombre: 'Pro', limite: 3 }
+                    pro: { nombre: 'Pro', limite: 10 }
                 };
                 try {
                     const { data, error } = await supabase

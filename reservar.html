@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-landing-tema="libreta" data-landing-modo="dia">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,16 +9,29 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=7">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=7">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=7">
+  <script>
+    (function () {
+      var TEMAS = ['libreta', 'noir', 'tinta', 'rose', 'bosque', 'pizarra', 'cobalto', 'lavanda', 'violeta', 'durazno', 'fucsia', 'turquesa'];
+      var clave = 'default';
+      try {
+        var params = new URLSearchParams(location.search);
+        clave = params.get('slug') || params.get('salon') || 'default';
+      } catch (error) { /* noop */ }
+      var tema = 'libreta';
+      var modo = 'dia';
+      try {
+        tema = localStorage.getItem('eli_landing_tema:' + clave) || 'libreta';
+        modo = localStorage.getItem('eli_landing_modo:' + clave) || 'dia';
+      } catch (error) { /* noop */ }
+      if (TEMAS.indexOf(tema) < 0) tema = 'libreta';
+      if (modo !== 'noche') modo = 'dia';
+      document.documentElement.setAttribute('data-landing-tema', tema);
+      document.documentElement.setAttribute('data-landing-modo', modo);
+    })();
+  </script>
+  <link rel="stylesheet" href="gadu-temas.css">
   <style>
     :root {
-      --paper: #F7F4EE;
-      --surface: #FFFFFF;
-      --ink: #121E3C;
-      --ink-soft: #5B6478;
-      --line: #E4DED2;
-      --gold: #B08A4F;
-      --ok: #1F7A4D;
-      --danger: #B4453C;
       --radius: 16px;
       --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -36,9 +49,12 @@
     header.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
     .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
     .marca img { width: 148px; max-width: 48vw; height: auto; display: block; }
+    .marca .logo-noche { display: none; }
+    html[data-landing-modo="noche"] .marca .logo-dia { display: none; }
+    html[data-landing-modo="noche"] .marca .logo-noche { display: block; }
     .marca-sub { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
     .volver { font-size: 13px; color: var(--ink-soft); text-decoration: none; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: 0 10px 30px rgba(18, 30, 60, .06); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: 0 10px 30px var(--shadow-color, rgba(18, 30, 60, .06)); }
     .salon-cab { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
     .salon-logo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--paper); border: 1px solid var(--line); flex: 0 0 auto; }
     .salon-nombre { font-family: var(--serif); font-size: 30px; line-height: 1.1; margin: 0 0 4px; }
@@ -63,7 +79,7 @@
       color: var(--ink);
       font: inherit;
     }
-    input:focus, select:focus { outline: 2px solid rgba(18, 30, 60, .18); outline-offset: 1px; }
+    input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
     .btn {
       width: 100%;
       min-height: 48px;
@@ -71,7 +87,7 @@
       border: 0;
       border-radius: 12px;
       background: var(--ink);
-      color: #FFFFFF;
+      color: var(--on-ink, #FFFFFF);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
@@ -79,8 +95,8 @@
     .btn:hover { filter: brightness(1.08); }
     .btn:disabled { opacity: .6; cursor: not-allowed; }
     .alerta { margin: 14px 0 0; padding: 11px 13px; border-radius: 10px; font-size: 13px; }
-    .alerta.error { background: #FBEAE8; color: var(--danger); }
-    .alerta.ok { background: #E8F5EE; color: var(--ok); }
+    .alerta.error { background: var(--danger-bg); color: var(--danger); }
+    .alerta.ok { background: var(--ok-bg); color: var(--ok); }
     .oculto { display: none !important; }
     .estado { padding: 18px 0; color: var(--ink-soft); font-size: 14px; }
     .exito { text-align: center; padding: 26px 0 10px; }
@@ -99,7 +115,8 @@
   <div class="envoltura">
     <header class="cabecera">
       <a class="marca" href="index.html" aria-label="GADU Turnos">
-        <img src="logo azul gadu para fondo blanco.png" alt="GADU Turnos" width="148" height="74">
+        <img class="logo-dia" src="logo azul gadu para fondo blanco.png" alt="GADU Turnos" width="148" height="74">
+        <img class="logo-noche" src="logo blanco gadu para fondo oscuro.png" alt="GADU Turnos" width="148" height="74">
         <span class="marca-sub">Reservar turno</span>
       </a>
       <a class="volver" href="index.html">Ir a GADU Turnos</a>
@@ -171,8 +188,37 @@
       var ENVIANDO = false;
       var TZ_RESERVA = 'America/Argentina/Buenos_Aires';
       var TIMEOUT_MS = 9000;
+      var TEMAS_LANDING = ['libreta', 'noir', 'tinta', 'rose', 'bosque', 'pizarra', 'cobalto', 'lavanda', 'violeta', 'durazno', 'fucsia', 'turquesa'];
 
       var $ = function (id) { return document.getElementById(id); };
+
+      function claveLanding() {
+        try {
+          var params = new URLSearchParams(location.search);
+          return params.get('slug') || params.get('salon') || 'default';
+        } catch (error) {
+          return 'default';
+        }
+      }
+
+      function aplicarTemaLanding(tema, modo) {
+        var temaFinal = TEMAS_LANDING.indexOf(String(tema || '')) >= 0 ? String(tema) : 'libreta';
+        var modoFinal = modo === 'noche' ? 'noche' : 'dia';
+        document.documentElement.setAttribute('data-landing-tema', temaFinal);
+        document.documentElement.setAttribute('data-landing-modo', modoFinal);
+
+        try {
+          localStorage.setItem('eli_landing_tema:' + claveLanding(), temaFinal);
+          localStorage.setItem('eli_landing_modo:' + claveLanding(), modoFinal);
+        } catch (error) { /* modo privado */ }
+
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var paper = '';
+        try {
+          paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+        } catch (error) { /* noop */ }
+        if (meta && /^#[0-9a-f]{6}$/i.test(paper)) meta.setAttribute('content', paper);
+      }
 
       function mostrarError(texto) {
         var caja = $('form-error');
@@ -317,6 +363,7 @@
           vacio.textContent = 'Este salón todavía no cargó servicios.';
           caja.appendChild(vacio);
           $('reserva-btn').disabled = true;
+          aplicarTemaLanding(datos.tema, datos.modo);
           actualizarSlots();
           return;
         }
@@ -341,6 +388,7 @@
             (precio > 0 ? ' · $' + precio.toLocaleString('es-AR') : '');
           select.appendChild(opt);
         });
+        aplicarTemaLanding(datos.tema, datos.modo);
         actualizarSlots();
       }
 
@@ -449,6 +497,10 @@
       }
 
       async function iniciar() {
+        aplicarTemaLanding(
+          document.documentElement.getAttribute('data-landing-tema'),
+          document.documentElement.getAttribute('data-landing-modo')
+        );
         horaSlots();
         var hoy = fechaLocalISO();
         $('reserva-fecha').min = hoy;
