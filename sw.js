@@ -8,6 +8,7 @@ const CACHE = 'gadu-turnos-v17';
 const SHELL = [
     './',
     'index.html',
+    'reservar.html',
     'styles.css',
     'icon-192.png',
     'icon-512.png',

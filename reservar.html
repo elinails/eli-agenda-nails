@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F4EE">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Reservar turno · GADU Turnos</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=7">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=7">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=7">
+  <style>
+    :root {
+      --paper: #F7F4EE;
+      --surface: #FFFFFF;
+      --ink: #121E3C;
+      --ink-soft: #5B6478;
+      --line: #E4DED2;
+      --gold: #B08A4F;
+      --ok: #1F7A4D;
+      --danger: #B4453C;
+      --radius: 16px;
+      --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    .envoltura { width: min(720px, 100%); margin: 0 auto; padding: 28px 18px 48px; }
+    header.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+    .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .marca img { width: 148px; max-width: 48vw; height: auto; display: block; }
+    .marca-sub { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+    .volver { font-size: 13px; color: var(--ink-soft); text-decoration: none; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: 0 10px 30px rgba(18, 30, 60, .06); }
+    .salon-cab { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .salon-logo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--paper); border: 1px solid var(--line); flex: 0 0 auto; }
+    .salon-nombre { font-family: var(--serif); font-size: 30px; line-height: 1.1; margin: 0 0 4px; }
+    .salon-meta { margin: 0; color: var(--ink-soft); font-size: 13px; }
+    .salon-bio { margin: 0 0 18px; color: var(--ink-soft); font-size: 14px; }
+    .seccion-titulo { font-family: var(--serif); font-size: 22px; margin: 22px 0 12px; }
+    .servicios { display: grid; gap: 8px; margin-bottom: 18px; }
+    .servicio { display: flex; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+    .servicio strong { font-weight: 600; }
+    .servicio span { color: var(--ink-soft); white-space: nowrap; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .campo { display: grid; gap: 6px; }
+    .campo.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+    input, select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+    }
+    input:focus, select:focus { outline: 2px solid rgba(18, 30, 60, .18); outline-offset: 1px; }
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .alerta { margin: 14px 0 0; padding: 11px 13px; border-radius: 10px; font-size: 13px; }
+    .alerta.error { background: #FBEAE8; color: var(--danger); }
+    .alerta.ok { background: #E8F5EE; color: var(--ok); }
+    .oculto { display: none !important; }
+    .estado { padding: 18px 0; color: var(--ink-soft); font-size: 14px; }
+    .exito { text-align: center; padding: 26px 0 10px; }
+    .exito h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 10px; }
+    .exito p { color: var(--ink-soft); margin: 0 auto 18px; max-width: 36ch; }
+    .pie { margin-top: 26px; text-align: center; color: var(--ink-soft); font-size: 12px; }
+    @media (max-width: 540px) {
+      .card { padding: 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .salon-nombre { font-size: 25px; }
+      .salon-cab { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="envoltura">
+    <header class="cabecera">
+      <a class="marca" href="index.html" aria-label="GADU Turnos">
+        <img src="logo azul gadu para fondo blanco.png" alt="GADU Turnos" width="148" height="74">
+        <span class="marca-sub">Reservar turno</span>
+      </a>
+      <a class="volver" href="index.html">Ir a GADU Turnos</a>
+    </header>
+
+    <main class="card" id="card" aria-live="polite">
+      <div id="cargando" class="estado">Cargando el salón…</div>
+
+      <div id="error" class="alerta error oculto" role="alert"></div>
+
+      <div id="contenido" class="oculto">
+        <div class="salon-cab">
+          <img id="salon-logo" class="salon-logo" alt="" width="72" height="72">
+          <div>
+            <h1 id="salon-nombre" class="salon-nombre">Salón</h1>
+            <p id="salon-meta" class="salon-meta"></p>
+          </div>
+        </div>
+        <p id="salon-bio" class="salon-bio"></p>
+
+        <h2 class="seccion-titulo">Servicios</h2>
+        <div id="servicios" class="servicios"></div>
+
+        <form id="reserva-form" novalidate>
+          <div class="form-grid">
+            <div class="campo">
+              <label for="cliente-nombre">Tu nombre</label>
+              <input id="cliente-nombre" name="nombre" type="text" maxlength="80" autocomplete="name" required>
+            </div>
+            <div class="campo">
+              <label for="cliente-telefono">Tu WhatsApp</label>
+              <input id="cliente-telefono" name="telefono" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" required placeholder="+54 9 11 ...">
+            </div>
+            <div class="campo">
+              <label for="reserva-fecha">Fecha</label>
+              <input id="reserva-fecha" name="fecha" type="date" required>
+            </div>
+            <div class="campo">
+              <label for="reserva-hora">Hora</label>
+              <select id="reserva-hora" name="hora" required></select>
+            </div>
+            <div class="campo full">
+              <label for="reserva-servicio">Servicio</label>
+              <select id="reserva-servicio" name="servicio" required></select>
+            </div>
+          </div>
+          <div id="form-error" class="alerta error oculto" role="alert"></div>
+          <button type="submit" id="reserva-btn" class="btn">Solicitar turno</button>
+        </form>
+      </div>
+
+      <div id="exito" class="exito oculto">
+        <h2>¡Solicitud enviada!</h2>
+        <p>El salón va a revisar tu pedido y te va a confirmar por WhatsApp. No necesitás cuenta.</p>
+        <button type="button" id="otra-btn" class="btn">Reservar otro turno</button>
+      </div>
+    </main>
+
+    <p class="pie">GADU Turnos · Agenda y gestión para salones</p>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SUPABASE_URL = 'https://wppleywdprvdlbajeubl.supabase.co';
+      var SUPABASE_KEY = 'sb_publishable_Y32sTccT1KPn_rKSgCzpOw_1F3RZvK1';
+      var SALON = null;
+      var ENVIANDO = false;
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function mostrarError(texto) {
+        var caja = $('form-error');
+        caja.textContent = texto || '';
+        caja.classList.toggle('oculto', !texto);
+      }
+
+      function fechaLocalISO() {
+        try {
+          return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+        } catch (error) {
+          return new Date().toISOString().slice(0, 10);
+        }
+      }
+
+      function horaSlots() {
+        var select = $('reserva-hora');
+        select.textContent = '';
+        for (var h = 9; h <= 20; h++) {
+          [0, 30].forEach(function (m) {
+            if (h === 20 && m === 30) return;
+            var hh = String(h).padStart(2, '0');
+            var mm = String(m).padStart(2, '0');
+            var opt = document.createElement('option');
+            opt.value = hh + ':' + mm;
+            opt.textContent = hh + ':' + mm;
+            select.appendChild(opt);
+          });
+        }
+        select.value = '10:00';
+      }
+
+      function urlSegura(valor) {
+        var texto = String(valor || '').trim();
+        return /^https:\/\//i.test(texto) ? texto : '';
+      }
+
+      function pintarSalon(datos) {
+        SALON = datos;
+        var nombre = String(datos.nombre || 'Salón');
+        $('salon-nombre').textContent = nombre;
+        var meta = [];
+        if (datos.direccion) meta.push(String(datos.direccion));
+        if (datos.instagram) meta.push('@' + String(datos.instagram).replace(/^@+/, ''));
+        $('salon-meta').textContent = meta.join(' · ');
+        $('salon-bio').textContent = String(datos.bio || '').trim();
+        $('salon-bio').classList.toggle('oculto', !$('salon-bio').textContent);
+
+        var logo = urlSegura(datos.logo_url);
+        if (logo) {
+          $('salon-logo').src = logo;
+          $('salon-logo').alt = nombre;
+        } else {
+          $('salon-logo').src = 'icon-192.png';
+          $('salon-logo').alt = 'GADU Turnos';
+        }
+
+        var servicios = Array.isArray(datos.servicios) ? datos.servicios : [];
+        var caja = $('servicios');
+        var select = $('reserva-servicio');
+        caja.textContent = '';
+        select.textContent = '';
+        if (!servicios.length) {
+          var vacio = document.createElement('p');
+          vacio.className = 'estado';
+          vacio.textContent = 'Este salón todavía no cargó servicios.';
+          caja.appendChild(vacio);
+          $('reserva-btn').disabled = true;
+          return;
+        }
+        servicios.forEach(function (s) {
+          var fila = document.createElement('div');
+          fila.className = 'servicio';
+          var izq = document.createElement('strong');
+          izq.textContent = String(s.nombre || 'Servicio');
+          var der = document.createElement('span');
+          var precio = Number(s.precio) || 0;
+          var dur = Number(s.duracion) || 0;
+          der.textContent = (precio > 0 ? '$' + precio.toLocaleString('es-AR') : '') +
+            (precio > 0 && dur > 0 ? ' · ' : '') +
+            (dur > 0 ? dur + ' min' : '');
+          fila.appendChild(izq);
+          fila.appendChild(der);
+          caja.appendChild(fila);
+
+          var opt = document.createElement('option');
+          opt.value = String(s.id);
+          opt.textContent = String(s.nombre || 'Servicio') +
+            (precio > 0 ? ' · $' + precio.toLocaleString('es-AR') : '');
+          select.appendChild(opt);
+        });
+      }
+
+      async function cargar() {
+        var params = new URLSearchParams(location.search);
+        var slug = (params.get('slug') || '').trim();
+        var salonId = (params.get('salon') || '').trim();
+        if (!slug && !salonId) {
+          throw new Error('Este link no tiene un salón válido.');
+        }
+
+        var respuesta = await fetch(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_salon', {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            p_slug: slug || null,
+            p_salon_id: salonId || null
+          })
+        });
+
+        if (!respuesta.ok) throw new Error('No pudimos cargar el salón.');
+        var datos = await respuesta.json();
+        if (!datos || !datos.salon_id) throw new Error('El salón no está disponible.');
+        if (datos.reservas_habilitadas !== true) {
+          throw new Error('Este salón todavía no habilitó las reservas online.');
+        }
+        pintarSalon(datos);
+      }
+
+      function mensajeError(texto) {
+        var t = String(texto || '');
+        if (/solicitud_duplicada/.test(t)) return 'Ya hay una solicitud pendiente para ese día y hora.';
+        if (/demasiadas_solicitudes/.test(t)) return 'Hiciste varias solicitudes seguidas. Esperá un rato o escribile al salón.';
+        if (/reservas_no_habilitadas/.test(t)) return 'Este salón no tiene reservas online habilitadas.';
+        if (/salon_no_disponible/.test(t)) return 'El salón no está disponible en este momento.';
+        if (/servicio_invalido/.test(t)) return 'Elegí un servicio válido.';
+        if (/fecha_invalida/.test(t)) return 'Elegí una fecha válida (desde hoy).';
+        if (/hora_invalida/.test(t)) return 'Elegí una hora válida.';
+        if (/nombre_invalido/.test(t)) return 'Escribí tu nombre.';
+        if (/telefono_invalido/.test(t)) return 'Escribí un WhatsApp válido.';
+        return 'No pudimos enviar la solicitud. Probá de nuevo.';
+      }
+
+      async function enviar(evento) {
+        evento.preventDefault();
+        if (ENVIANDO || !SALON) return;
+        mostrarError('');
+
+        var nombre = String(($('cliente-nombre').value || '')).trim();
+        var telefono = String(($('cliente-telefono').value || '')).trim();
+        var fecha = String($('reserva-fecha').value || '');
+        var hora = String($('reserva-hora').value || '');
+        var servicio = String($('reserva-servicio').value || '');
+        if (!nombre || !telefono || !fecha || !hora || !servicio) {
+          mostrarError('Completá nombre, WhatsApp, fecha, hora y servicio.');
+          return;
+        }
+
+        var boton = $('reserva-btn');
+        ENVIANDO = true;
+        boton.disabled = true;
+        boton.textContent = 'Enviando…';
+
+        try {
+          var respuesta = await fetch(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_solicitud', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              p_salon_id: SALON.salon_id,
+              p_cliente_nombre: nombre,
+              p_cliente_telefono: telefono,
+              p_fecha: fecha,
+              p_hora: hora + ':00',
+              p_servicio_id: Number(servicio)
+            })
+          });
+          var datos = await respuesta.json().catch(function () { return null; });
+          if (!respuesta.ok) {
+            var detalle = datos && (datos.message || datos.details || datos.hint);
+            throw new Error(detalle || 'solicitud_fallida');
+          }
+          $('contenido').classList.add('oculto');
+          $('exito').classList.remove('oculto');
+          $('exito').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (error) {
+          mostrarError(mensajeError(error && error.message));
+        } finally {
+          ENVIANDO = false;
+          boton.disabled = false;
+          boton.textContent = 'Solicitar turno';
+        }
+      }
+
+      async function iniciar() {
+        horaSlots();
+        var hoy = fechaLocalISO();
+        $('reserva-fecha').min = hoy;
+        $('reserva-fecha').value = hoy;
+        try {
+          await cargar();
+          $('cargando').classList.add('oculto');
+          $('contenido').classList.remove('oculto');
+        } catch (error) {
+          $('cargando').classList.add('oculto');
+          var caja = $('error');
+          caja.textContent = error.message || 'No pudimos cargar el salón.';
+          caja.classList.remove('oculto');
+        }
+      }
+
+      $('reserva-form').addEventListener('submit', enviar);
+      $('otra-btn').addEventListener('click', function () {
+        $('exito').classList.add('oculto');
+        $('contenido').classList.remove('oculto');
+        $('reserva-form').reset();
+        $('reserva-fecha').value = fechaLocalISO();
+        $('reserva-hora').value = '10:00';
+        mostrarError('');
+      });
+      iniciar();
+    })();
+  </script>
+</body>
+</html>

@@ -38,6 +38,7 @@ const MAX_POR_HORA = Number.isFinite(MAX_POR_HORA_RAW) && MAX_POR_HORA_RAW > 0
 const ORIGENES_PERMITIDOS = (
   Deno.env.get("ADMIN_ORIGINS") ||
   [
+    "https://gaduturnos.vercel.app",
     "https://elinails.github.io",
     "https://eli-agenda-nails.vercel.app",
     "http://localhost:5500",

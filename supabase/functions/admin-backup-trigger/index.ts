@@ -24,6 +24,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const ORIGENES = [
+  "https://gaduturnos.vercel.app",
   "https://elinails.github.io",
   "https://eli-agenda-nails.vercel.app",
   "http://localhost:3000",

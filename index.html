@@ -15,6 +15,17 @@
     <meta name="apple-mobile-web-app-title" content="GADU Turnos">
     <meta name="application-name" content="GADU Turnos">
     <meta name="description" content="GADU Turnos: agenda y gestión para salones de belleza. Turnos, clientas, servicios, caja y comprobantes en un solo lugar.">
+    <link rel="canonical" href="https://gaduturnos.vercel.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="GADU Turnos">
+    <meta property="og:title" content="GADU Turnos · Agenda y gestión para tu salón">
+    <meta property="og:description" content="Agenda, clientas, servicios, caja y comprobantes. Un solo lugar para hacer crecer tu salón.">
+    <meta property="og:url" content="https://gaduturnos.vercel.app/">
+    <meta property="og:image" content="https://gaduturnos.vercel.app/icon-512.png?v=7">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="GADU Turnos · Agenda y gestión para tu salón">
+    <meta name="twitter:description" content="Agenda, clientas, servicios, caja y comprobantes. Un solo lugar para hacer crecer tu salón.">
+    <meta name="twitter:image" content="https://gaduturnos.vercel.app/icon-512.png?v=7">
     <!-- Favicon & Manifest -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=7">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=7">
@@ -4898,6 +4909,50 @@
         .mi-plan-lock:hover { background: var(--blush-2); }
         .mi-plan-cta { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
         .mi-plan-cta button[disabled] { opacity: .62; cursor: not-allowed; }
+        .link-reserva-card {
+            margin-top: 18px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--paper);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .link-reserva-texto { flex: 1 1 280px; min-width: 0; }
+        .link-reserva-texto .setting-note { margin: 4px 0 8px; }
+        .link-reserva-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--ink-soft);
+            font-size: 12px;
+        }
+        .link-reserva-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+        .link-reserva-acciones .btn-primary,
+        .link-reserva-acciones .btn-secondary { min-height: 40px; white-space: nowrap; }
+        .gadu-control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .gadu-control-card {
+            display: block;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+            color: var(--ink);
+            text-decoration: none;
+            transition: border-color .16s ease, transform .16s ease;
+        }
+        .gadu-control-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+        .gadu-control-card strong { display: block; font-size: 14px; margin-bottom: 4px; }
+        .gadu-control-card span { display: block; font-size: 12px; color: var(--ink-soft); line-height: 1.4; }
+        @media (max-width: 560px) {
+            .gadu-control-grid { grid-template-columns: 1fr; }
+        }
 
         /* I56 · estado de vigencia del plan (trial / gracia / vencido) */
         .mi-plan-estado {
@@ -5265,6 +5320,20 @@
                 </div>
                 <button type="button" id="nuevo-turno-btn" class="btn-primary agenda-cta">
                     <i class="fas fa-plus" aria-hidden="true"></i> Nuevo turno
+                </button>
+            </div>
+
+            <!-- Solicitudes de reserva directa (link público del salón) -->
+            <div id="solicitudes-panel" class="solicitudes-panel hidden" aria-live="polite">
+                <div class="solicitudes-panel-info">
+                    <i class="fas fa-inbox" aria-hidden="true"></i>
+                    <div>
+                        <strong>Solicitudes de reserva</strong>
+                        <p id="solicitudes-panel-texto">Hay clientas esperando respuesta.</p>
+                    </div>
+                </div>
+                <button type="button" id="solicitudes-ver" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm">
+                    Ver solicitudes (<span id="solicitudes-count">0</span>)
                 </button>
             </div>
 
@@ -5957,7 +6026,22 @@
                         <button type="button" id="mi-plan-upgrade" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm" disabled>
                             <i class="fas fa-crown mr-2" aria-hidden="true"></i> Actualizar a Pro
                         </button>
-                        <p class="setting-note" id="mi-plan-aviso">Pagos con MercadoPago: disponible en la próxima versión.</p>
+                        <p class="setting-note" id="mi-plan-aviso">El Plan Pro se activa desde GADU Control.</p>
+                    </div>
+
+                    <div class="gadu-control-bloque" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+                        <h3 class="mi-salon-subtitulo" style="font-size:16px;margin:0 0 4px">GADU Control</h3>
+                        <p class="setting-note">Tu página web y tu catálogo, conectados con la agenda. Se administran desde GADU Control.</p>
+                        <div class="gadu-control-grid">
+                            <a id="gadu-control-landing" class="gadu-control-card" href="https://gaducontrol.vercel.app/login?origen=turnos" target="_blank" rel="noopener noreferrer">
+                                <strong>Crear mi Página Web / Landing</strong>
+                                <span>Tu marca online con tus servicios y tu link de reservas.</span>
+                            </a>
+                            <a id="gadu-control-catalogo" class="gadu-control-card" href="https://gaducontrol.vercel.app/login?origen=turnos" target="_blank" rel="noopener noreferrer">
+                                <strong>Vender Productos / Catálogo</strong>
+                                <span>Publicá productos e insumos y vendé desde tu página.</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -6007,14 +6091,17 @@
                         <span id="salon-estado" class="setting-note" role="status" aria-live="polite"></span>
                     </div>
 
-                    <button type="button" class="pro-item hidden" data-pro-bloqueo="reservas" title="Función exclusiva del Plan Pro" style="margin-top:16px">
-                        <span class="pro-candado" aria-hidden="true">🔒</span>
-                        <span class="pro-texto">
-                            <span class="pro-titulo">Link de reservas público</span>
-                            <span class="pro-nota">Tus clientas reservan solas desde un link.</span>
-                        </span>
-                        <span class="pro-pill">Pro</span>
-                    </button>
+                    <div class="link-reserva-card" id="link-reserva-card">
+                        <div class="link-reserva-texto">
+                            <p class="setting-label">Link de reservas directo</p>
+                            <p class="setting-note">Tus clientas reservan solas desde este link, sin cuenta. Pegalo en tu página de GADU Control o compartilo por WhatsApp.</p>
+                            <input id="link-reserva-url" class="link-reserva-input" type="text" readonly aria-label="Link de reservas del salón">
+                        </div>
+                        <div class="link-reserva-acciones">
+                            <button type="button" id="link-reserva-copiar" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm">Copiar</button>
+                            <a id="link-reserva-abrir" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm inline-flex items-center" href="#" target="_blank" rel="noopener noreferrer">Abrir</a>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="panel-servicios">
@@ -6423,6 +6510,22 @@
         </div>
     </div>
 
+    <!-- Solicitudes de reserva directa -->
+    <div id="solicitudes-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-overlay">
+        <div class="bg-surface rounded-2xl shadow-xl w-full mx-4 max-h-[90dvh] overflow-y-auto p-6"
+             style="max-width:640px;max-height:90dvh"
+             role="dialog" aria-modal="true" aria-labelledby="solicitudes-modal-titulo">
+            <div class="flex items-start justify-between gap-4 mb-2">
+                <div>
+                    <h3 id="solicitudes-modal-titulo" class="text-xl font-bold text-eli-dark">Solicitudes de reserva</h3>
+                    <p class="setting-note mt-1">Aprobá para crear el turno, rechazá la solicitud o respondé por WhatsApp.</p>
+                </div>
+                <button type="button" id="solicitudes-cerrar" class="btn" style="width:38px;height:38px;padding:0" aria-label="Cerrar solicitudes">×</button>
+            </div>
+            <div id="solicitudes-lista" class="space-y-3 mt-4"></div>
+        </div>
+    </div>
+
     <!-- Confirmation Modal -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-overlay">
         <div class="modal-content bg-surface rounded-xl shadow-xl w-full max-w-md mx-4 max-h-[90dvh] overflow-y-auto">
@@ -6566,7 +6669,8 @@
             <div class="p-6">
                 <h3 class="text-xl font-bold" id="modal-pro-titulo">Plan Pro</h3>
                 <p class="setting-note mt-2" id="modal-pro-texto"></p>
-                <button type="button" id="modal-pro-cerrar" class="btn-primary w-full py-2.5 rounded-lg font-medium mt-4">Entendido</button>
+                <a id="modal-pro-action" class="btn-primary w-full py-2.5 rounded-lg font-medium mt-4 inline-flex items-center justify-center" href="https://gaducontrol.vercel.app/login?origen=turnos&amp;upgrade=pro" target="_blank" rel="noopener noreferrer">Ir a GADU Control</a>
+                <button type="button" id="modal-pro-cerrar" class="btn-secondary w-full py-2.5 rounded-lg font-medium mt-2">Entendido</button>
             </div>
         </div>
     </div>
@@ -6800,6 +6904,9 @@
             // apagan la UI y las llamadas automáticas.
             const PUNTOS_ON = false;
             const MERCADO_ON = false;
+            // Las solicitudes de reserva directa siguen activas: son el canal
+            // del link público de cada salón, no el marketplace colectivo.
+            const RESERVAS_ON = true;
 
             // GADU Turnos · logo de plataforma según el tema activo.
             // No se usa para el canvas: ahí manda el logo del salón.
@@ -7154,7 +7261,7 @@
             }
 
             function pintarPanelSolicitudes() {
-                if (!MERCADO_ON) return;
+                if (!RESERVAS_ON) return;
                 const panel = document.getElementById('solicitudes-panel');
                 const contador = document.getElementById('solicitudes-count');
                 const texto = document.getElementById('solicitudes-panel-texto');
@@ -7169,7 +7276,7 @@
             }
 
             async function cargarSolicitudes() {
-                if (!MERCADO_ON) return;
+                if (!RESERVAS_ON) return;
                 if (!supabase || !contexto.salonId || cargandoSolicitudes) return;
                 cargandoSolicitudes = true;
                 try {
@@ -7357,7 +7464,7 @@
             }
 
             async function abrirSolicitudesModal() {
-                if (!MERCADO_ON) return;
+                if (!RESERVAS_ON) return;
                 await cargarSolicitudes();
                 renderSolicitudesModal();
                 const modal = document.getElementById('solicitudes-modal');
@@ -7590,7 +7697,7 @@
                     const texto = encodeURIComponent(
                         '¡Hola! Te invito a conocer GADU Turnos, ' +
                         'la plataforma que uso para gestionar mi salón y fidelizar clientas. ' +
-                        'Podés verla acá: https://eli-agenda-nails.vercel.app/index.html'
+                        'Podés verla acá: https://gaduturnos.vercel.app/'
                     );
                     const url = 'https://wa.me/5493547469000?text=' + texto;
                     window.open(url, '_blank', 'noopener,noreferrer');
@@ -12735,6 +12842,30 @@
                 const salonGuardar = document.getElementById('salon-guardar');
                 if (salonGuardar) salonGuardar.addEventListener('click', guardarBranding);
 
+                const linkReservaCopiar = document.getElementById('link-reserva-copiar');
+                if (linkReservaCopiar) {
+                    linkReservaCopiar.addEventListener('click', async function () {
+                        const input = document.getElementById('link-reserva-url');
+                        if (!input) return;
+                        const texto = input.value || '';
+                        const original = linkReservaCopiar.textContent;
+                        let ok = false;
+                        try {
+                            if (navigator.clipboard && navigator.clipboard.writeText) {
+                                await navigator.clipboard.writeText(texto);
+                                ok = true;
+                            } else {
+                                input.removeAttribute('readonly');
+                                input.select();
+                                ok = document.execCommand('copy');
+                                input.setAttribute('readonly', 'readonly');
+                            }
+                        } catch (error) { ok = false; }
+                        linkReservaCopiar.textContent = ok ? '¡Copiado!' : 'No se pudo copiar';
+                        setTimeout(function () { linkReservaCopiar.textContent = original; }, 2000);
+                    });
+                }
+
                 // I55: los candados abren el modal "Próximamente" (no ejecutan nada).
                 const NOMBRES_PRO = {
                     reservas: 'Link de reservas público',
@@ -12744,7 +12875,7 @@
                 document.querySelectorAll('[data-pro-bloqueo]').forEach(function (item) {
                     item.addEventListener('click', function () {
                         const clave = item.getAttribute('data-pro-bloqueo');
-                        abrirModalPro('Plan Pro', 'Muy pronto podrás pagar con MercadoPago. ' +
+                        abrirModalPro('Plan Pro', 'El Plan Pro se activa desde GADU Control. ' +
                             (NOMBRES_PRO[clave] || 'Esta función') + ' es exclusiva del Plan Pro.');
                     });
                 });
@@ -14132,7 +14263,7 @@
             // ─────────────────────────────────────────────────────────────
             const PLANES_POR_DEFECTO = {
                 gratis:  { nombre: 'Gratis',  precio: 0,     limite: 1,
-                           caracteristicas: { reservas_link: false, automatizaciones: false, reportes_avanzados: false, sin_publicidad: false } },
+                           caracteristicas: { reservas_link: true, automatizaciones: false, reportes_avanzados: false, sin_publicidad: false } },
                 pro:     { nombre: 'Pro',     precio: 9900,  limite: 3,
                            caracteristicas: { reservas_link: true, automatizaciones: true, reportes_avanzados: true, sin_publicidad: true } },
                 premium: { nombre: 'Premium', precio: 19900, limite: null,
@@ -14241,6 +14372,13 @@
             // plan en el mensaje; el chip de arriba ya dice cuál es.
             function avisoEstadoPlan() {
                 if (!planVigente.disponible || !planVigente.estado) return null;
+                // El Plan Gratis no vence: no mostramos trial/vencimiento a
+                // quien trabaja solo. Solo se avisa una suspensión real.
+                const planActual = planVigente.plan || contexto.planId || 'gratis';
+                if (planActual === 'gratis' &&
+                    ['trial', 'trial_vencido', 'vencido', 'gracia'].indexOf(planVigente.estado) !== -1) {
+                    return null;
+                }
                 const dias = planVigente.dias;
                 const sinDias = (dias === null || dias === undefined);
                 const ultimoDia = !sinDias && dias <= 0;
@@ -14289,13 +14427,65 @@
                 return String(limite) + (Number(limite) === 1 ? ' persona' : ' personas');
             }
 
+            // GADU Control es la fuente de verdad del Plan Pro. No hay pasarela
+            // de pagos dentro de GADU Turnos.
+            function gaduControlUrl(opciones) {
+                const url = new URL('https://gaducontrol.vercel.app/login');
+                url.searchParams.set('origen', 'turnos');
+                if (opciones && opciones.upgrade) {
+                    url.searchParams.set('upgrade', 'pro');
+                } else {
+                    const nombre = String(contexto.nombreSalon || '').trim();
+                    const tel = String(contexto.telefono || '').trim();
+                    if (nombre) url.searchParams.set('negocio', nombre);
+                    if (tel) url.searchParams.set('tel', tel);
+                }
+                return url.toString();
+            }
+
+            function urlReservaSalon() {
+                const base = window.location.origin + '/reservar.html';
+                if (contexto.slug) return base + '?slug=' + encodeURIComponent(contexto.slug);
+                if (contexto.salonId) return base + '?salon=' + encodeURIComponent(contexto.salonId);
+                return base;
+            }
+
+            function pintarLinkReserva() {
+                const input = document.getElementById('link-reserva-url');
+                const abrir = document.getElementById('link-reserva-abrir');
+                if (!input || !abrir) return;
+                const url = urlReservaSalon();
+                input.value = url;
+                abrir.href = url;
+            }
+
+            function pintarGaduControl() {
+                const landing = document.getElementById('gadu-control-landing');
+                const catalogo = document.getElementById('gadu-control-catalogo');
+                const url = gaduControlUrl();
+                if (landing) landing.href = url;
+                if (catalogo) catalogo.href = url;
+            }
+
+            function mostrarUpsellMultiStaff() {
+                const url = gaduControlUrl({ upgrade: true });
+                pedirConfirmacion(
+                    'Multi-Staff es Plan Pro',
+                    'El Plan Gratis incluye 1 profesional. Con GADU Control Pro desbloqueás Multi-Staff en GADU Turnos + Landing Web + Catálogo. La activación se hace desde GADU Control.',
+                    'Ver GADU Control Pro',
+                    function () { window.open(url, '_blank', 'noopener'); }
+                );
+            }
+
             function abrirModalPro(titulo, texto) {
                 const modal = document.getElementById('modal-pro');
                 if (!modal) return;
                 const t = document.getElementById('modal-pro-titulo');
                 const p = document.getElementById('modal-pro-texto');
+                const accion = document.getElementById('modal-pro-action');
                 if (t) t.textContent = titulo || 'Plan Pro';
-                if (p) p.textContent = texto || 'Muy pronto podrás pagar con MercadoPago.';
+                if (p) p.textContent = texto || 'El Plan Pro se activa desde GADU Control.';
+                if (accion) accion.href = gaduControlUrl({ upgrade: true });
                 abrirModal(modal);
             }
 
@@ -14374,7 +14564,7 @@
                                 boton.setAttribute('aria-label', 'Función exclusiva del Plan Pro');
                                 boton.textContent = '🔒 Pro';
                                 boton.addEventListener('click', function () {
-                                    abrirModalPro('Plan Pro', 'Muy pronto podrás pagar con MercadoPago. ' + fila[0] + ' es una función del Plan Pro.');
+                                    abrirModalPro('Plan Pro', 'El Plan Pro se activa desde GADU Control. ' + fila[0] + ' es una función del Plan Pro.');
                                 });
                                 td.appendChild(boton);
                             } else {
@@ -14387,24 +14577,57 @@
                 }
 
                 const precioPro = document.getElementById('mi-plan-precio-pro');
-                if (precioPro) precioPro.textContent = 'Plan Pro · ' + dineroPlan(pro.precio) + ' por mes';
+                if (precioPro) precioPro.textContent = 'Plan Pro · ' + dineroPlan(pro.precio) + ' por mes · se activa desde GADU Control';
 
                 const cta = document.getElementById('mi-plan-upgrade');
                 const aviso = document.getElementById('mi-plan-aviso');
                 if (cta) {
                     const yaEsPro = actualId !== 'gratis';
                     cta.disabled = yaEsPro;
-                    cta.textContent = yaEsPro ? 'Ya tenés el Plan ' + actual.nombre : 'Actualizar a Pro';
+                    cta.textContent = yaEsPro ? 'Ya tenés el Plan ' + actual.nombre : 'Pasar a Pro con GADU Control';
                     cta.onclick = yaEsPro ? null : function () {
-                        abrirModalPro('Plan Pro', 'Muy pronto podrás pagar con MercadoPago. Estamos preparando el cobro online para que pases al Plan Pro sin salir de la app.');
+                        window.open(gaduControlUrl({ upgrade: true }), '_blank', 'noopener');
                     };
-                    if (aviso) aviso.textContent = yaEsPro ? '' : 'Pagos con MercadoPago: muy pronto.';
+                    if (aviso) aviso.textContent = yaEsPro
+                        ? ''
+                        : 'Multi-Staff, Landing Web y Catálogo se activan desde GADU Control.';
                 }
+
+                pintarLinkReserva();
+                pintarGaduControl();
 
                 // I56: con el plan efectivo ya resuelto, los candados del Pro y el
                 // banner del patrocinador quedan alineados (trial vencido = Gratis).
                 actualizarBloqueosPro();
                 cargarPatrocinio();
+
+                // GADU Control se consulta una sola vez por sesión, sin polling.
+                if (contexto.rol === 'owner') sincronizarGaduPro();
+            }
+
+            // GADU Control → GADU Turnos. Una sola consulta por sesión.
+            // Si la función no está desplegada o faltan secretos, se omite en
+            // silencio y la app sigue con el plan actual.
+            let syncGaduProHecho = false;
+            async function sincronizarGaduPro() {
+                if (syncGaduProHecho) return;
+                if (!supabase || contexto.rol !== 'owner') return;
+                syncGaduProHecho = true;
+                if (document.body.classList.contains('modo-soporte')) return;
+                if (!esPlanGratis()) return;
+                try {
+                    const { data, error } = await supabase.functions.invoke('sync-gadu-pro', {
+                        body: { origen: 'turnos' }
+                    });
+                    if (error) throw error;
+                    if (data && data.pro === true && data.actualizado === true) {
+                        planVigente.cargado = false;
+                        await cargarPlanEfectivo(true);
+                        await pintarMiPlan();
+                    }
+                } catch (error) {
+                    console.info('GADU Control: sincronización omitida.', error && error.message);
+                }
             }
 
             function actualizarBloqueosPro() {
@@ -14664,6 +14887,8 @@
                 const estado = document.getElementById('salon-estado');
                 if (estado) estado.textContent = '';
                 actualizarBannerPerfil();
+                pintarLinkReserva();
+                pintarGaduControl();
             }
 
             // I99 · perfil público incompleto (nombre comercial, rubro y logo).
@@ -15219,9 +15444,13 @@
                     return m.activo !== false;
                 }).length;
                 if (plan.limite !== null && usados >= plan.limite) {
-                    fallo('Tu plan ' + plan.nombre + ' permite ' + plan.limite + ' persona' +
-                          (plan.limite === 1 ? '' : 's') + ' activa' + (plan.limite === 1 ? '' : 's') +
-                          ' (incluida la dueña). Pasate a un plan mayor para agregar empleadas.');
+                    if (esPlanGratis()) {
+                        mostrarUpsellMultiStaff();
+                    } else {
+                        fallo('Tu plan ' + plan.nombre + ' permite ' + plan.limite + ' persona' +
+                              (plan.limite === 1 ? '' : 's') + ' activa' + (plan.limite === 1 ? '' : 's') +
+                              ' (incluida la dueña).');
+                    }
                     return;
                 }
                 const textoBoton = boton ? boton.textContent : '';
@@ -15232,9 +15461,11 @@
                     if (error) {
                         const texto = String(error.message || error.code || '');
                         if (/limite_plan/i.test(texto)) {
-                            fallo('Tu plan ' + plan.nombre + ' permite ' + plan.limite + ' persona' +
-                                  (plan.limite === 1 ? '' : 's') + ' activa' + (plan.limite === 1 ? '' : 's') +
-                                  ' (incluida la dueña). Pasate a un plan mayor para agregar empleadas.');
+                            if (esPlanGratis()) {
+                                mostrarUpsellMultiStaff();
+                            } else {
+                                fallo('Llegaste al límite de personas activas de tu plan ' + plan.nombre + '.');
+                            }
                         } else if (/owner_unico|ya_es_duena/i.test(texto)) {
                             fallo('Este salón ya tiene dueña. Solo se pueden invitar empleadas.');
                         } else if (/owner_requerido/i.test(texto)) {

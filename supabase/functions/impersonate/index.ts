@@ -40,10 +40,11 @@ const MAX_POR_HORA = Number.isFinite(MAX_POR_HORA_RAW) && MAX_POR_HORA_RAW > 0
 const EXIGIR_2FA = (Deno.env.get("REQUIRE_AAL2") || "true").toLowerCase() !== "false";
 
 // Si el proyecto usa un dominio propio, sobreescribir con:
-//   supabase secrets set ADMIN_ORIGINS="https://midominio.com,https://elinails.github.io"
+//   supabase secrets set ADMIN_ORIGINS="https://gaduturnos.vercel.app,https://eli-agenda-nails.vercel.app,https://elinails.github.io"
 const ORIGENES_PERMITIDOS = (
   Deno.env.get("ADMIN_ORIGINS") ||
   [
+    "https://gaduturnos.vercel.app",
     "https://elinails.github.io",
     "https://eli-agenda-nails.vercel.app",
     "http://localhost:5500",
@@ -59,6 +60,8 @@ const ORIGENES_PERMITIDOS = (
   .filter(Boolean);
 
 // Fallback opcional si el frontend no manda redirect_to (ej. para probar con curl).
+// Si SITE_URL está configurado en secrets, debe apuntar a
+// https://gaduturnos.vercel.app.
 const SITE_URL = (Deno.env.get("SITE_URL") || "").replace(/\/+$/, "");
 
 /* ──────────────────────────── Utilidades ───────────────────────────── */
