@@ -2273,7 +2273,6 @@
                         </div>
                         <div class="toolbar" style="margin-top:8px;gap:6px;flex-wrap:wrap" aria-label="Funciones incluidas en el plan">
                             <label class="carac-check"><input type="checkbox" id="plan-carac-reservas_link"> Reservas</label>
-                            <label class="carac-check"><input type="checkbox" id="plan-carac-automatizaciones"> Automatizaciones</label>
                             <label class="carac-check"><input type="checkbox" id="plan-carac-reportes_avanzados"> Reportes</label>
                             <label class="carac-check"><input type="checkbox" id="plan-carac-sin_publicidad"> Sin publicidad</label>
                         </div>
@@ -3391,7 +3390,7 @@
                 var tdCarac = document.createElement('td');
                 tdCarac.setAttribute('data-label', 'Funciones');
                 var carac = p.caracteristicas || {};
-                [['reservas_link', 'Reservas'], ['automatizaciones', 'Automatizaciones'],
+                [['reservas_link', 'Reservas'],
                  ['reportes_avanzados', 'Reportes'], ['sin_publicidad', 'Sin publicidad']].forEach(function (par) {
                     var etiqueta = document.createElement('label');
                     etiqueta.className = 'carac-check';
@@ -3469,14 +3468,13 @@
                     p_descripcion: null, p_activo: true,
                     p_caracteristicas: {
                         reservas_link: !!($('plan-carac-reservas_link') || {}).checked,
-                        automatizaciones: !!($('plan-carac-automatizaciones') || {}).checked,
                         reportes_avanzados: !!($('plan-carac-reportes_avanzados') || {}).checked,
                         sin_publicidad: !!($('plan-carac-sin_publicidad') || {}).checked
                     }
                 });
                 if (res.error) throw res.error;
                 $('plan-id').value = ''; $('plan-nombre').value = ''; $('plan-precio').value = ''; $('plan-limite').value = '';
-                ['plan-carac-reservas_link', 'plan-carac-automatizaciones', 'plan-carac-reportes_avanzados', 'plan-carac-sin_publicidad'].forEach(function (idCarac) {
+                ['plan-carac-reservas_link', 'plan-carac-reportes_avanzados', 'plan-carac-sin_publicidad'].forEach(function (idCarac) {
                     var cb = $(idCarac); if (cb) cb.checked = false;
                 });
                 toast('Plan creado.', 'ok');
@@ -5689,7 +5687,7 @@
                 id: normalizado,
                 nombre: base.nombre || normalizado || '—',
                 precio: base.precio || 0,
-                limite_empleadas: normalizado === 'gratis' ? 1 : (normalizado === 'pro' ? 3 : null)
+                limite_empleadas: normalizado === 'gratis' ? 1 : (normalizado === 'pro' ? 10 : null)
             };
         }
 
