@@ -284,6 +284,7 @@
       }
 
       var PROFESIONALES = [];
+      var SERVICIOS = [];
       var SLOTS_POR_HORA = {};
       var SLOTS_REQUEST = 0;
 
@@ -331,6 +332,36 @@
         });
 
         if (!SALON.multi_staff || lista.length === 1) select.value = String(lista[0].id);
+      }
+
+      function pintarServiciosDisponibles() {
+        var select = $('reserva-servicio');
+        if (!select) return;
+        var actual = select.value;
+        var prof = profesionalSeleccionado();
+        var permitidos = null;
+        if (prof && Array.isArray(prof.servicios) && prof.servicios.length) {
+          permitidos = prof.servicios.map(function (id) { return String(id); });
+        }
+        var visibles = SERVICIOS.filter(function (s) {
+          return !permitidos || permitidos.indexOf(String(s.id)) >= 0;
+        });
+        if (!visibles.length) visibles = SERVICIOS.slice();
+
+        select.textContent = '';
+        visibles.forEach(function (s) {
+          var opt = document.createElement('option');
+          var precio = Number(s.precio) || 0;
+          opt.value = String(s.id);
+          opt.textContent = String(s.nombre || 'Servicio') +
+            (precio > 0 ? ' · $' + precio.toLocaleString('es-AR') : '');
+          select.appendChild(opt);
+        });
+        if (actual && visibles.some(function (s) { return String(s.id) === String(actual); })) {
+          select.value = actual;
+        } else if (select.options.length) {
+          select.selectedIndex = 0;
+        }
       }
 
       function pintarSenaNota() {
@@ -469,6 +500,7 @@
         }
 
         var servicios = Array.isArray(datos.servicios) ? datos.servicios : [];
+        SERVICIOS = servicios.slice();
         var caja = $('servicios');
         var select = $('reserva-servicio');
         caja.textContent = '';
@@ -504,6 +536,7 @@
             (precio > 0 ? ' · $' + precio.toLocaleString('es-AR') : '');
           select.appendChild(opt);
         });
+        pintarServiciosDisponibles();
         aplicarTemaLanding(datos.tema, datos.modo);
         actualizarSlots();
       }
@@ -678,6 +711,7 @@
         $('contenido').classList.remove('oculto');
         $('reserva-form').reset();
         pintarProfesionales();
+        pintarServiciosDisponibles();
         var hoy = fechaLocalISO();
         $('reserva-fecha').min = hoy;
         $('reserva-fecha').value = hoy;
@@ -686,7 +720,10 @@
       });
       $('reserva-fecha').addEventListener('change', actualizarSlots);
       $('reserva-servicio').addEventListener('change', actualizarSlots);
-      $('reserva-profesional').addEventListener('change', actualizarSlots);
+      $('reserva-profesional').addEventListener('change', function () {
+        pintarServiciosDisponibles();
+        actualizarSlots();
+      });
       iniciar();
     })();
   </script>

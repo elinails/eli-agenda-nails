@@ -5109,16 +5109,25 @@
         .profesional-config-grid input[type="time"],
         .profesional-config-grid select { min-height: 38px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
         .profesional-config-grid select[multiple] { min-height: 96px; }
-        .horario-semana { display: grid; gap: 5px; margin-top: 8px; }
-        .horario-fila { display: grid; grid-template-columns: 74px 1fr 1fr 26px; gap: 6px; align-items: center; }
-        .horario-fila span { font-size: 11.5px; color: var(--ink-soft); }
+        .horario-semana { display: grid; gap: 8px; margin-top: 8px; }
+        .horario-grupo { padding: 7px 0; border-bottom: 1px solid var(--line); }
+        .horario-grupo:last-child { border-bottom: 0; }
+        .horario-grupo-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+        .horario-grupo-cab strong { font-size: 12.5px; color: var(--ink); }
+        .horario-agregar { border: 0; background: transparent; color: var(--gold-ink); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 2px 0; }
+        .horario-fila { display: grid; grid-template-columns: 26px 1fr 1fr 26px; gap: 6px; align-items: center; margin-top: 4px; }
         .horario-fila input[type="time"] { min-height: 34px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; font-size: 11.5px; }
+        .horario-quitar { border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; padding: 2px; }
+        .horario-quitar:disabled { opacity: .35; cursor: default; }
+        .bloqueo-lista { display: grid; gap: 5px; margin-top: 8px; }
+        .bloqueo-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 12px; color: var(--ink-soft); }
+        .bloqueo-item button { border: 0; background: transparent; color: var(--danger); font: inherit; font-weight: 600; cursor: pointer; }
         .historial-profesional { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
         .historial-profesional select { min-height: 38px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
         .historial-resumen { margin-top: 8px; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
         @media (max-width: 560px) {
             .profesional-config-grid { grid-template-columns: 1fr; }
-            .horario-fila { grid-template-columns: 64px 1fr 1fr 22px; }
+            .horario-fila { grid-template-columns: 22px 1fr 1fr 22px; }
         }
         @media (max-width: 560px) {
             /* I112 · 2 columnas: con 3 los nombres quedaban en "Bosque · P…" */
@@ -6833,6 +6842,7 @@
                     </label>
                 </div>
                 <p id="profesional-error" class="hidden rounded-lg px-3 py-2 text-sm banner-error" role="alert"></p>
+                <div id="profesional-bloqueos" class="bloqueo-lista"></div>
                 <div class="tema-pagina-barra">
                     <button type="button" id="profesional-guardar" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm">Guardar cambios</button>
                     <button type="button" id="bloqueo-guardar" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm">Agregar bloqueo</button>
@@ -7680,6 +7690,15 @@
                 }
             }
 
+            function clienteAmigoSolicitud(sol) {
+                const tel = String((sol && sol.cliente_telefono) || '').replace(/\D/g, '');
+                if (!tel) return false;
+                return (store.clientes || []).some(function (cliente) {
+                    if (cliente.es_cliente_amigo !== true) return false;
+                    return String(cliente.telefono || '').replace(/\D/g, '') === tel;
+                });
+            }
+
             function renderSolicitudesModal() {
                 const lista = document.getElementById('solicitudes-lista');
                 if (!lista) return;
@@ -7737,6 +7756,10 @@
                     if (profesional) {
                         superior.appendChild(crearNodoSolicitud('div', 'setting-note', 'Atiende: ' + profesional));
                     }
+                    if (clienteAmigoSolicitud(sol)) {
+                        superior.appendChild(crearNodoSolicitud('div', 'setting-note',
+                            'Cliente amigo · la dueña decide si exime la seña'));
+                    }
                     if (sol.requiere_sena) {
                         const etiquetaSena = sol.sena_estado === 'recibida'
                             ? 'Seña recibida'
@@ -7751,11 +7774,13 @@
                         const recibida = crearNodoSolicitud('button', 'btn-secondary px-4 py-2 rounded-lg font-medium text-sm', 'Marcar seña recibida');
                         recibida.type = 'button';
                         recibida.addEventListener('click', function () { marcarSenaSolicitud(sol, 'recibida'); });
-                        const exenta = crearNodoSolicitud('button', 'btn-secondary px-4 py-2 rounded-lg font-medium text-sm', 'Eximir seña');
-                        exenta.type = 'button';
-                        exenta.addEventListener('click', function () { marcarSenaSolicitud(sol, 'exenta'); });
                         senaAcciones.appendChild(recibida);
-                        senaAcciones.appendChild(exenta);
+                        if (esOwner()) {
+                            const exenta = crearNodoSolicitud('button', 'btn-secondary px-4 py-2 rounded-lg font-medium text-sm', 'Eximir seña');
+                            exenta.type = 'button';
+                            exenta.addEventListener('click', function () { marcarSenaSolicitud(sol, 'exenta'); });
+                            senaAcciones.appendChild(exenta);
+                        }
                         tarjeta.appendChild(senaAcciones);
                     }
 
@@ -7898,7 +7923,9 @@
                     return 'La fecha u hora de la solicitud ya pasó.';
                 }
                 if (/sena_pendiente/.test(texto)) {
-                    return 'Marcá la seña como recibida o eximila antes de aprobar.';
+                    return esOwner()
+                        ? 'Marcá la seña como recibida o eximila antes de aprobar.'
+                        : 'La seña sigue pendiente. La dueña debe confirmarla o eximirla.';
                 }
                 if (/sin_permisos/.test(texto)) {
                     return 'No tenés permisos para revisar esta solicitud.';
@@ -15067,7 +15094,11 @@
                 // I112 · la elección se ve en vivo en la app (sin guardar todavía).
                 // Solo cuando ya hay salón: antes del login no hay dato real y
                 // pisaría el tema guardado en este dispositivo (anti-flash).
-                if (contexto.salonId) {
+                // Si la dueña eligió una paleta manual de la app, el preview no
+                // debe pisarla; guardar el tema unificado sí vuelve a sincronizar.
+                let paletaManual = false;
+                try { paletaManual = localStorage.getItem('eli_paleta_manual') === '1'; } catch (error) { /* noop */ }
+                if (contexto.salonId && !paletaManual) {
                     aplicarTemaUnificado(temaActual, modoPaginaSeleccionado, false);
                 }
             }
@@ -16113,39 +16144,98 @@
             let profesionalEditando = null;
             let horariosEditando = [];
 
+            function crearFilaHorario(dia, h, grupo) {
+                const fila = document.createElement('div');
+                fila.className = 'horario-fila';
+                fila.dataset.dia = String(dia);
+
+                const activo = document.createElement('input');
+                activo.type = 'checkbox';
+                activo.checked = h.activo !== false;
+                activo.setAttribute('aria-label', 'Activo ' + DIAS_SEMANA[dia]);
+
+                const inicio = document.createElement('input');
+                inicio.type = 'time';
+                inicio.value = String(h.hora_inicio || '09:00').slice(0, 5);
+                inicio.setAttribute('aria-label', 'Desde ' + DIAS_SEMANA[dia]);
+
+                const fin = document.createElement('input');
+                fin.type = 'time';
+                fin.value = String(h.hora_fin || '20:00').slice(0, 5);
+                fin.setAttribute('aria-label', 'Hasta ' + DIAS_SEMANA[dia]);
+
+                const quitar = document.createElement('button');
+                quitar.type = 'button';
+                quitar.className = 'horario-quitar';
+                quitar.title = 'Quitar tramo';
+                quitar.setAttribute('aria-label', 'Quitar tramo de ' + DIAS_SEMANA[dia]);
+                quitar.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+                quitar.addEventListener('click', function () {
+                    if (grupo.querySelectorAll('.horario-fila').length <= 1) return;
+                    fila.remove();
+                    actualizarBotonesQuitar(grupo);
+                });
+
+                fila.appendChild(activo);
+                fila.appendChild(inicio);
+                fila.appendChild(fin);
+                fila.appendChild(quitar);
+                return fila;
+            }
+
+            function actualizarBotonesQuitar(grupo) {
+                const filas = grupo.querySelectorAll('.horario-fila');
+                filas.forEach(function (fila) {
+                    const boton = fila.querySelector('.horario-quitar');
+                    if (boton) boton.disabled = filas.length <= 1;
+                });
+            }
+
+            function agregarTramoHorario(dia, grupo) {
+                const fila = crearFilaHorario(dia, {
+                    dia_semana: dia,
+                    hora_inicio: '09:00',
+                    hora_fin: '20:00',
+                    activo: true
+                }, grupo);
+                grupo.appendChild(fila);
+                actualizarBotonesQuitar(grupo);
+            }
+
             function pintarHorariosProfesional(horarios) {
                 const cont = document.getElementById('profesional-horarios');
                 if (!cont) return;
-                horariosEditando = [];
                 cont.textContent = '';
                 const porDia = {};
                 (horarios || []).forEach(function (h) {
-                    if (!porDia[h.dia_semana]) porDia[h.dia_semana] = h;
+                    if (!porDia[h.dia_semana]) porDia[h.dia_semana] = [];
+                    porDia[h.dia_semana].push(h);
                 });
                 [1, 2, 3, 4, 5, 6, 0].forEach(function (dia) {
-                    const h = porDia[dia] || { dia_semana: dia, hora_inicio: '09:00', hora_fin: '20:00', activo: !horarios || !horarios.length };
-                    const fila = document.createElement('div');
-                    fila.className = 'horario-fila';
-                    fila.dataset.dia = String(dia);
-                    const etiqueta = document.createElement('span');
+                    const grupo = document.createElement('div');
+                    grupo.className = 'horario-grupo';
+
+                    const cab = document.createElement('div');
+                    cab.className = 'horario-grupo-cab';
+                    const etiqueta = document.createElement('strong');
                     etiqueta.textContent = DIAS_SEMANA[dia];
-                    const activo = document.createElement('input');
-                    activo.type = 'checkbox';
-                    activo.checked = h.activo !== false;
-                    activo.setAttribute('aria-label', 'Activo ' + DIAS_SEMANA[dia]);
-                    const inicio = document.createElement('input');
-                    inicio.type = 'time';
-                    inicio.value = String(h.hora_inicio || '09:00').slice(0, 5);
-                    inicio.setAttribute('aria-label', 'Desde ' + DIAS_SEMANA[dia]);
-                    const fin = document.createElement('input');
-                    fin.type = 'time';
-                    fin.value = String(h.hora_fin || '20:00').slice(0, 5);
-                    fin.setAttribute('aria-label', 'Hasta ' + DIAS_SEMANA[dia]);
-                    fila.appendChild(etiqueta);
-                    fila.appendChild(activo);
-                    fila.appendChild(inicio);
-                    fila.appendChild(fin);
-                    cont.appendChild(fila);
+                    const agregar = document.createElement('button');
+                    agregar.type = 'button';
+                    agregar.className = 'horario-agregar';
+                    agregar.textContent = '＋ Agregar tramo';
+                    agregar.addEventListener('click', function () { agregarTramoHorario(dia, grupo); });
+                    cab.appendChild(etiqueta);
+                    cab.appendChild(agregar);
+                    grupo.appendChild(cab);
+
+                    const filas = porDia[dia] && porDia[dia].length
+                        ? porDia[dia]
+                        : [{ dia_semana: dia, hora_inicio: '09:00', hora_fin: '20:00', activo: true }];
+                    filas.forEach(function (h) {
+                        grupo.appendChild(crearFilaHorario(dia, h, grupo));
+                    });
+                    actualizarBotonesQuitar(grupo);
+                    cont.appendChild(grupo);
                 });
             }
 
@@ -16207,6 +16297,7 @@
                 } catch (e) { /* se usa el fallback */ }
 
                 await pintarServiciosProfesional(miembro);
+                await pintarBloqueosProfesional(miembro);
                 abrirModal(document.getElementById('profesional-modal'));
             }
 
@@ -16260,11 +16351,77 @@
                 } catch (error) {
                     console.error('No se pudo guardar el profesional:', error);
                     if (errorEl) {
-                        errorEl.textContent = 'No se pudo guardar. Verificá que la migración i111 esté aplicada.';
+                        const mensaje = String((error && error.message) || '');
+                        errorEl.textContent = /horario_solapado/.test(mensaje)
+                            ? 'Hay tramos horarios superpuestos. Corregilos antes de guardar.'
+                            : (/horario_invalido/.test(mensaje)
+                                ? 'Hay un tramo con horas inválidas.'
+                                : 'No se pudo guardar. Verificá que la migración i111/i113 esté aplicada.');
                         errorEl.classList.remove('hidden');
                     }
                 } finally {
                     if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
+                }
+            }
+
+            async function pintarBloqueosProfesional(miembro) {
+                const cont = document.getElementById('profesional-bloqueos');
+                if (!cont || !miembro) return;
+                cont.textContent = '';
+                try {
+                    const { data, error } = await supabase
+                        .from('profesional_bloqueos')
+                        .select('id, fecha, hora_inicio, hora_fin, motivo')
+                        .eq('salon_id', contexto.salonId)
+                        .eq('miembro_id', miembro.id)
+                        .eq('activo', true)
+                        .order('fecha', { ascending: true });
+                    if (error) throw error;
+                    const bloqueos = data || [];
+                    if (!bloqueos.length) {
+                        const vacio = document.createElement('p');
+                        vacio.className = 'setting-note';
+                        vacio.textContent = 'Sin bloqueos activos.';
+                        cont.appendChild(vacio);
+                        return;
+                    }
+                    bloqueos.forEach(function (bloqueo) {
+                        const fila = document.createElement('div');
+                        fila.className = 'bloqueo-item';
+                        const texto = document.createElement('span');
+                        texto.textContent = formatDate(bloqueo.fecha) + ' · ' +
+                            String(bloqueo.hora_inicio || '').slice(0, 5) + '–' +
+                            String(bloqueo.hora_fin || '').slice(0, 5) +
+                            (bloqueo.motivo ? ' · ' + bloqueo.motivo : '');
+                        const boton = document.createElement('button');
+                        boton.type = 'button';
+                        boton.textContent = 'Anular';
+                        boton.addEventListener('click', function () {
+                            anularBloqueoProfesional(bloqueo.id, boton);
+                        });
+                        fila.appendChild(texto);
+                        fila.appendChild(boton);
+                        cont.appendChild(fila);
+                    });
+                } catch (error) {
+                    const fallo = document.createElement('p');
+                    fallo.className = 'setting-note';
+                    fallo.textContent = 'No se pudieron cargar los bloqueos.';
+                    cont.appendChild(fallo);
+                }
+            }
+
+            async function anularBloqueoProfesional(id, boton) {
+                if (!id) return;
+                if (boton) { boton.disabled = true; boton.textContent = 'Anulando…'; }
+                try {
+                    const res = await supabase.rpc('gadu_anular_bloqueo', { p_id: id });
+                    if (res.error) throw res.error;
+                    mostrarBanner('Bloqueo anulado.', 'ok');
+                    if (profesionalEditando) await pintarBloqueosProfesional(profesionalEditando);
+                } catch (error) {
+                    mostrarBanner('No se pudo anular el bloqueo.', 'error');
+                    if (boton) { boton.disabled = false; boton.textContent = 'Anular'; }
                 }
             }
 
@@ -16296,6 +16453,7 @@
                     const estado = document.getElementById('profesional-estado');
                     if (estado) estado.textContent = 'Bloqueo agregado ✓';
                     mostrarBanner('Bloqueo agregado.', 'ok');
+                    if (profesionalEditando) await pintarBloqueosProfesional(profesionalEditando);
                 } catch (error) {
                     if (errorEl) {
                         errorEl.textContent = 'No se pudo agregar el bloqueo.';
