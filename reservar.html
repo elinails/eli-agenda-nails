@@ -169,6 +169,8 @@
       var SUPABASE_KEY = 'sb_publishable_Y32sTccT1KPn_rKSgCzpOw_1F3RZvK1';
       var SALON = null;
       var ENVIANDO = false;
+      var TZ_RESERVA = 'America/Argentina/Buenos_Aires';
+      var TIMEOUT_MS = 9000;
 
       var $ = function (id) { return document.getElementById(id); };
 
@@ -180,10 +182,40 @@
 
       function fechaLocalISO() {
         try {
-          return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+          return new Intl.DateTimeFormat('en-CA', { timeZone: TZ_RESERVA }).format(new Date());
         } catch (error) {
           return new Date().toISOString().slice(0, 10);
         }
+      }
+
+      function siguienteDiaISO(fechaISO) {
+        var partes = String(fechaISO || '').split('-');
+        if (partes.length !== 3) return fechaISO;
+        var d = new Date(Date.UTC(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2])));
+        d.setUTCDate(d.getUTCDate() + 1);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function horaActualMinutos() {
+        try {
+          var partes = new Intl.DateTimeFormat('en-GB', {
+            timeZone: TZ_RESERVA, hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(new Date());
+          var h = 0, m = 0;
+          partes.forEach(function (p) {
+            if (p.type === 'hour') h = Number(p.value) % 24;
+            if (p.type === 'minute') m = Number(p.value);
+          });
+          return (h * 60) + m;
+        } catch (error) {
+          var ahora = new Date();
+          return (ahora.getHours() * 60) + ahora.getMinutes();
+        }
+      }
+
+      function minutosDeSlot(valor) {
+        var partes = String(valor || '').split(':');
+        return (Number(partes[0]) * 60) + Number(partes[1] || 0);
       }
 
       function horaSlots() {
@@ -200,7 +232,47 @@
             select.appendChild(opt);
           });
         }
-        select.value = '10:00';
+      }
+
+      function actualizarSlots() {
+        var select = $('reserva-hora');
+        var fechaInput = $('reserva-fecha');
+        var fecha = String(fechaInput.value || fechaLocalISO());
+        var hoy = fechaLocalISO();
+        var ahora = horaActualMinutos();
+        var primero = '';
+
+        for (var i = 0; i < select.options.length; i++) {
+          var op = select.options[i];
+          var pasado = fecha === hoy && minutosDeSlot(op.value) <= ahora;
+          op.disabled = pasado;
+          if (!pasado && !primero) primero = op.value;
+        }
+
+        if (!primero && fecha === hoy) {
+          // Si ya no queda ningún horario hoy, el próximo válido es mañana 09:00.
+          fechaInput.value = siguienteDiaISO(hoy);
+          actualizarSlots();
+          return;
+        }
+
+        var actual = select.options[select.selectedIndex];
+        if (!actual || actual.disabled || !actual.value) {
+          select.value = primero;
+        }
+
+        var hayServicios = $('reserva-servicio').options.length > 0;
+        $('reserva-btn').disabled = !primero || !hayServicios;
+      }
+
+      async function fetchConTimeout(url, opciones, ms) {
+        var ctrl = new AbortController();
+        var timer = setTimeout(function () { ctrl.abort(); }, ms || TIMEOUT_MS);
+        try {
+          return await fetch(url, Object.assign({}, opciones, { signal: ctrl.signal }));
+        } finally {
+          clearTimeout(timer);
+        }
       }
 
       function urlSegura(valor) {
@@ -219,13 +291,19 @@
         $('salon-bio').textContent = String(datos.bio || '').trim();
         $('salon-bio').classList.toggle('oculto', !$('salon-bio').textContent);
 
+        var logoEl = $('salon-logo');
+        logoEl.onerror = function () {
+          logoEl.onerror = null;
+          logoEl.src = 'icon-192.png';
+          logoEl.alt = 'GADU Turnos';
+        };
         var logo = urlSegura(datos.logo_url);
         if (logo) {
-          $('salon-logo').src = logo;
-          $('salon-logo').alt = nombre;
+          logoEl.src = logo;
+          logoEl.alt = nombre;
         } else {
-          $('salon-logo').src = 'icon-192.png';
-          $('salon-logo').alt = 'GADU Turnos';
+          logoEl.src = 'icon-192.png';
+          logoEl.alt = 'GADU Turnos';
         }
 
         var servicios = Array.isArray(datos.servicios) ? datos.servicios : [];
@@ -239,6 +317,7 @@
           vacio.textContent = 'Este salón todavía no cargó servicios.';
           caja.appendChild(vacio);
           $('reserva-btn').disabled = true;
+          actualizarSlots();
           return;
         }
         servicios.forEach(function (s) {
@@ -262,6 +341,7 @@
             (precio > 0 ? ' · $' + precio.toLocaleString('es-AR') : '');
           select.appendChild(opt);
         });
+        actualizarSlots();
       }
 
       async function cargar() {
@@ -272,7 +352,7 @@
           throw new Error('Este link no tiene un salón válido.');
         }
 
-        var respuesta = await fetch(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_salon', {
+        var respuesta = await fetchConTimeout(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_salon', {
           method: 'POST',
           headers: {
             'apikey': SUPABASE_KEY,
@@ -296,6 +376,7 @@
 
       function mensajeError(texto) {
         var t = String(texto || '');
+        if (/abort|timeout|timed out/i.test(t)) return 'La conexión tardó demasiado. Probá de nuevo.';
         if (/solicitud_duplicada/.test(t)) return 'Ya hay una solicitud pendiente para ese día y hora.';
         if (/demasiadas_solicitudes/.test(t)) return 'Hiciste varias solicitudes seguidas. Esperá un rato o escribile al salón.';
         if (/reservas_no_habilitadas/.test(t)) return 'Este salón no tiene reservas online habilitadas.';
@@ -322,6 +403,11 @@
           mostrarError('Completá nombre, WhatsApp, fecha, hora y servicio.');
           return;
         }
+        if (fecha === fechaLocalISO() && minutosDeSlot(hora) <= horaActualMinutos()) {
+          mostrarError('Elegí un horario que todavía no haya pasado.');
+          actualizarSlots();
+          return;
+        }
 
         var boton = $('reserva-btn');
         ENVIANDO = true;
@@ -329,7 +415,7 @@
         boton.textContent = 'Enviando…';
 
         try {
-          var respuesta = await fetch(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_solicitud', {
+          var respuesta = await fetchConTimeout(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_solicitud', {
             method: 'POST',
             headers: {
               'apikey': SUPABASE_KEY,
@@ -367,6 +453,7 @@
         var hoy = fechaLocalISO();
         $('reserva-fecha').min = hoy;
         $('reserva-fecha').value = hoy;
+        actualizarSlots();
         try {
           await cargar();
           $('cargando').classList.add('oculto');
@@ -374,7 +461,9 @@
         } catch (error) {
           $('cargando').classList.add('oculto');
           var caja = $('error');
-          caja.textContent = error.message || 'No pudimos cargar el salón.';
+          caja.textContent = (error && error.name === 'AbortError')
+            ? 'La conexión tardó demasiado. Probá de nuevo.'
+            : (error.message || 'No pudimos cargar el salón.');
           caja.classList.remove('oculto');
         }
       }
@@ -384,10 +473,14 @@
         $('exito').classList.add('oculto');
         $('contenido').classList.remove('oculto');
         $('reserva-form').reset();
-        $('reserva-fecha').value = fechaLocalISO();
-        $('reserva-hora').value = '10:00';
+        horaSlots();
+        var hoy = fechaLocalISO();
+        $('reserva-fecha').min = hoy;
+        $('reserva-fecha').value = hoy;
+        actualizarSlots();
         mostrarError('');
       });
+      $('reserva-fecha').addEventListener('change', actualizarSlots);
       iniciar();
     })();
   </script>

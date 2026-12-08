@@ -3,7 +3,7 @@
 //
 // Se invoca UNA sola vez al iniciar sesión en index.html (sin polling).
 // Consulta GADU Control por el email autenticado del dueño y, si GADU Control
-// responde es_pro=true, actualiza salones.plan_id = 'pro'.
+// responde es_pro=true, activa Pro en salones + suscripciones (ver abajo).
 //
 // Seguridad:
 //   · JWT del llamador validado con la publishable key.
@@ -138,6 +138,8 @@ Deno.serve(async (req) => {
   }
 
   let control: Record<string, unknown> | null = null;
+  const controlador = new AbortController();
+  const timeoutId = setTimeout(() => controlador.abort(), 7000);
   try {
     const respuesta = await fetch(checkUrl, {
       method: "POST",
@@ -149,12 +151,21 @@ Deno.serve(async (req) => {
         email: user.email,
         salon_id: salon.id,
       }),
+      signal: controlador.signal,
     });
     if (!respuesta.ok) throw new Error("control_http_" + respuesta.status);
     control = await respuesta.json();
   } catch (error) {
-    // GADU Control caído o URL mal configurada: se degrada en silencio.
-    return json({ ok: false, pro: false, actualizado: false, saltado: "control_no_disponible" }, 200, origen);
+    // GADU Control caído, lento o URL mal configurada: se degrada en silencio.
+    const abortado = (error as Error)?.name === "AbortError";
+    return json({
+      ok: false,
+      pro: false,
+      actualizado: false,
+      saltado: abortado ? "control_timeout" : "control_no_disponible",
+    }, 200, origen);
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   const data: Record<string, unknown> = control ?? {};
@@ -167,15 +178,62 @@ Deno.serve(async (req) => {
     return json({ ok: true, pro: false, actualizado: false }, 200, origen);
   }
 
+  // Primero la suscripción: _saas_plan_efectivo() prioriza suscripciones.plan
+  // sobre salones.plan_id, así que actualizar solo salones no alcanzaba.
+  let suscripcion = await admin
+    .from("suscripciones")
+    .upsert({
+      salon_id: salon.id,
+      plan: "pro",
+      estado: "activa",
+      vence_en: null,
+      actualizado_en: new Date().toISOString(),
+    }, { onConflict: "salon_id" });
+
+  // Compatibilidad con proyectos donde i104 todavía no agregó actualizado_en.
+  if (suscripcion.error && /actualizado_en/i.test(suscripcion.error.message || "")) {
+    suscripcion = await admin
+      .from("suscripciones")
+      .upsert({
+        salon_id: salon.id,
+        plan: "pro",
+        estado: "activa",
+        vence_en: null,
+      }, { onConflict: "salon_id" });
+  }
+
+  if (suscripcion.error) {
+    return json({
+      ok: false,
+      pro: true,
+      actualizado: false,
+      saltado: "suscripcion_fallida",
+    }, 200, origen);
+  }
+
   const { error: updateError } = await admin
     .from("salones")
-    .update({ plan_id: "pro" })
+    .update({ plan_id: "pro", estado_suscripcion: "active" })
     .eq("id", salon.id)
     .eq("es_fundador", false);
 
   if (updateError) {
-    return json({ ok: false, pro: true, actualizado: false, saltado: "update_fallido" }, 200, origen);
+    // La suscripción ya quedó activa y _saas_plan_efectivo() igualmente
+    // devolverá Pro, pero dejamos el detalle para diagnóstico.
+    return json({
+      ok: false,
+      pro: true,
+      actualizado: true,
+      salon_actualizado: false,
+      saltado: "salon_fallido",
+    }, 200, origen);
   }
 
-  return json({ ok: true, pro: true, actualizado: true }, 200, origen);
+  return json({
+    ok: true,
+    pro: true,
+    actualizado: true,
+    salon_actualizado: true,
+    suscripcion_actualizada: true,
+  }, 200, origen);
 });
