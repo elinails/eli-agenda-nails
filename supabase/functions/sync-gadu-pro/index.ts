@@ -16,6 +16,12 @@
 //   GADU_CONTROL_PRO_CHECK_URL  URL interna de GADU Control para consultar Pro.
 //   GADU_INTERNAL_SECRET        secreto compartido con GADU Control.
 //
+// Contrato con GADU Control:
+//   POST GADU_CONTROL_PRO_CHECK_URL
+//   header: x-gadu-secret: <GADU_INTERNAL_SECRET>
+//   body:   { "email": "...", "salon_id": "..." }
+//   resp:   { "es_pro": true }  (o { "data": { "es_pro": true } })
+//
 // Deploy:
 //   supabase functions deploy sync-gadu-pro
 // ============================================================================
@@ -137,7 +143,7 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-gadu-internal-secret": internalSecret,
+        "x-gadu-secret": internalSecret,
       },
       body: JSON.stringify({
         email: user.email,
@@ -151,7 +157,7 @@ Deno.serve(async (req) => {
     return json({ ok: false, pro: false, actualizado: false, saltado: "control_no_disponible" }, 200, origen);
   }
 
-  const data = control && typeof control === "object" ? control : {};
+  const data: Record<string, unknown> = control ?? {};
   const anidado = (data.data && typeof data.data === "object")
     ? (data.data as Record<string, unknown>)
     : {};
