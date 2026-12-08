@@ -43,6 +43,7 @@
                 'luxury-noir', 'lavander-dream', 'golden-honey', 'champagne-chic', 'vintage-paris', 'peach-glow', 'minimal-marble', 'terracotta', 'baby-blue', 'velvet-mocha', 'neon-chic', 'sage-gold', 'royal-rose', 'matcha', 'nordic-slate', 'velvet-bordeaux', 'eucalyptus', 'graphite-rose', 'obsidian-velvet', 'midnight-indigo', 'midnight-plum', 'terminal-hacker'
             ];
             try { window.ELI_PALETAS = PALETAS.slice(); } catch (e) { /* noop */ }
+
             try {
                 var guardado = localStorage.getItem('eli_theme');
                 var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -5030,6 +5031,38 @@
         }
         .tema-pagina-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
         .tema-pagina-barra .setting-note { margin: 0; }
+        .sena-config-card {
+            margin-top: 18px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--paper);
+        }
+        .sena-check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--ink); }
+        .sena-monto-fila { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .sena-monto-fila label { font-size: 12px; color: var(--ink-soft); }
+        .sena-monto-fila input { max-width: 160px; min-height: 38px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+        .profesional-config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .profesional-config-grid .full { grid-column: 1 / -1; }
+        .profesional-config-grid label { display: grid; gap: 4px; font-size: 12px; color: var(--ink-soft); }
+        .profesional-config-grid input[type="text"],
+        .profesional-config-grid input[type="tel"],
+        .profesional-config-grid input[type="color"],
+        .profesional-config-grid input[type="date"],
+        .profesional-config-grid input[type="time"],
+        .profesional-config-grid select { min-height: 38px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+        .profesional-config-grid select[multiple] { min-height: 96px; }
+        .horario-semana { display: grid; gap: 5px; margin-top: 8px; }
+        .horario-fila { display: grid; grid-template-columns: 74px 1fr 1fr 26px; gap: 6px; align-items: center; }
+        .horario-fila span { font-size: 11.5px; color: var(--ink-soft); }
+        .horario-fila input[type="time"] { min-height: 34px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; font-size: 11.5px; }
+        .historial-profesional { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+        .historial-profesional select { min-height: 38px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+        .historial-resumen { margin-top: 8px; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+        @media (max-width: 560px) {
+            .profesional-config-grid { grid-template-columns: 1fr; }
+            .horario-fila { grid-template-columns: 64px 1fr 1fr 22px; }
+        }
         @media (max-width: 560px) {
             .tema-pagina-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
@@ -6122,8 +6155,10 @@
                                 <span class="precio-candado" data-chip>🔒 5 días</span>
                             </button>
                             <!-- I105 · BOTONES END -->
-                        </div>
-                    </div>                <div id="panel-datos">
+                    </div>
+                    </div>
+
+                <div id="panel-datos">
                     <h2 class="panel-title">Datos</h2>
                     <p class="setting-note">Exportá o restaurá todos los turnos en JSON.</p>
                     <p id="data-status" class="mt-2 text-sm" role="status" aria-live="polite" hidden></p>
@@ -6271,6 +6306,27 @@
                         </div>
                     </div>
 
+                    <div class="sena-config-card" id="sena-config-card">
+                        <div class="tema-pagina-cab">
+                            <div>
+                                <p class="setting-label">Seña para reservas online</p>
+                                <p class="setting-note">Opcional. Si la activás, la solicitud queda pendiente hasta que marques la seña como recibida o la eximas.</p>
+                            </div>
+                        </div>
+                        <label class="sena-check">
+                            <input type="checkbox" id="sena-activa">
+                            <span>Pedir seña al reservar online</span>
+                        </label>
+                        <div class="sena-monto-fila">
+                            <label for="sena-monto">Monto de la seña</label>
+                            <input id="sena-monto" type="number" min="0" step="100" inputmode="decimal" value="0">
+                        </div>
+                        <div class="tema-pagina-barra">
+                            <button type="button" id="sena-guardar" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm">Guardar seña</button>
+                            <span id="sena-estado" class="setting-note" role="status" aria-live="polite"></span>
+                        </div>
+                    </div>
+
                     <div class="tema-pagina-card" id="tema-pagina-card">
                         <div class="tema-pagina-cab">
                             <div>
@@ -6319,6 +6375,15 @@
                         </button>
                     </div>
 
+                    <div class="historial-profesional" id="historial-profesional-card">
+                        <p class="setting-label">Historial por profesional</p>
+                        <p class="setting-note">Resumen de los turnos cargados para cada miembro del equipo.</p>
+                        <select id="historial-profesional-select" aria-label="Filtrar historial por profesional">
+                            <option value="">Todos los profesionales</option>
+                        </select>
+                        <div id="historial-profesional-resumen" class="historial-resumen"></div>
+                        <div id="historial-profesional-lista" class="historial-resumen"></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -6677,6 +6742,65 @@
         </div>
     </div>
 
+    <!-- Profesional: contacto, color, horarios y bloqueos -->
+    <div id="profesional-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center modal-overlay">
+        <div class="modal-content bg-surface rounded-xl shadow-xl w-full max-w-lg mx-4 max-h-[90dvh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold" id="profesional-modal-titulo">Configurar profesional</h3>
+                    <button type="button" id="close-profesional-modal" class="text-ink-soft hover:text-ink" aria-label="Cerrar">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="profesional-config-grid">
+                    <label>Nombre visible
+                        <input id="profesional-nombre" type="text" maxlength="60">
+                    </label>
+                    <label>Color de agenda
+                        <input id="profesional-color" type="color" value="#B08A4F">
+                    </label>
+                    <label>WhatsApp público
+                        <input id="profesional-telefono" type="tel" maxlength="32" placeholder="+54 9 11 ...">
+                    </label>
+                    <label class="sena-check" style="grid-column:1/-1">
+                        <input type="checkbox" id="profesional-telefono-visible">
+                        <span>Mostrar este WhatsApp en la página de reservas</span>
+                    </label>
+                    <label class="full">Servicios que atiende
+                        <select id="profesional-servicios" multiple size="4"></select>
+                    </label>
+                    <p class="setting-note full" style="grid-column:1/-1">Si no seleccionás ninguno, el profesional atiende todos los servicios activos del salón.</p>
+                </div>
+
+                <p class="setting-label" style="margin-top:16px">Horario semanal</p>
+                <p class="setting-note">Si no configurás horarios, se usa 09:00–20:00.</p>
+                <div id="profesional-horarios" class="horario-semana"></div>
+
+                <p class="setting-label" style="margin-top:16px">Bloqueo puntual</p>
+                <div class="profesional-config-grid">
+                    <label>Fecha
+                        <input id="bloqueo-fecha" type="date">
+                    </label>
+                    <label>Motivo
+                        <input id="bloqueo-motivo" type="text" maxlength="80" placeholder="Ej: licencia">
+                    </label>
+                    <label>Desde
+                        <input id="bloqueo-inicio" type="time" value="09:00">
+                    </label>
+                    <label>Hasta
+                        <input id="bloqueo-fin" type="time" value="12:00">
+                    </label>
+                </div>
+                <p id="profesional-error" class="hidden rounded-lg px-3 py-2 text-sm banner-error" role="alert"></p>
+                <div class="tema-pagina-barra">
+                    <button type="button" id="profesional-guardar" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm">Guardar cambios</button>
+                    <button type="button" id="bloqueo-guardar" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm">Agregar bloqueo</button>
+                    <span id="profesional-estado" class="setting-note" role="status" aria-live="polite"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- I38 · Método de pago -->
     <div id="metodo-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center modal-overlay">
         <div class="modal-content bg-surface rounded-xl shadow-xl w-full max-w-sm mx-4 max-h-[90dvh] overflow-y-auto">
@@ -6824,7 +6948,9 @@
                         <label class="chip-etiqueta"><input type="checkbox" value="Nueva"><span>Nueva</span></label>
                         <label class="chip-etiqueta"><input type="checkbox" value="Frecuente"><span>Frecuente</span></label>
                         <label class="chip-etiqueta"><input type="checkbox" value="Canceladora"><span>Canceladora</span></label>
+                        <label class="chip-etiqueta"><input type="checkbox" id="cliente-amigo"><span>Cliente amigo</span></label>
                     </div>
+                    <p class="setting-note">Cliente amigo: la dueña puede eximir la seña manualmente al gestionar la solicitud.</p>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -7084,7 +7210,7 @@
             const CLAVES = ['turnos', 'clientes', 'servicios', 'gastos', 'deudas', 'pagos_deudas', 'miembros'];
 
             // I39 · contexto multi-tenant. Vive SOLO en memoria (nunca en localStorage).
-            const contexto = { salonId: null, rol: null, userId: null, email: null, nombreSalon: '', logoUrl: '', telefono: '', instagram: '', descripcion: '', rubro: '', bio: '', fotoPortadaUrl: '', slug: '', publicado: false, direccion: '', landingTema: 'libreta', landingModo: 'dia' };
+            const contexto = { salonId: null, rol: null, userId: null, email: null, nombreSalon: '', logoUrl: '', telefono: '', instagram: '', descripcion: '', rubro: '', bio: '', fotoPortadaUrl: '', slug: '', publicado: false, direccion: '', landingTema: 'libreta', landingModo: 'dia', senaActiva: false, senaMonto: 0 };
 
             // GADU Turnos · funciones retiradas de la experiencia.
             // El código de datos históricos se conserva; estas banderas solo
@@ -7158,6 +7284,8 @@
                 contexto.direccion = '';
                 contexto.landingTema = 'libreta';
                 contexto.landingModo = 'dia';
+                contexto.senaActiva = false;
+                contexto.senaMonto = 0;
                 temaPaginaSeleccionado = null;
                 modoPaginaSeleccionado = null;
                 if (!supabase || !contexto.userId) return { estado: 'ninguna' };
@@ -7198,11 +7326,19 @@
                     const CAMPOS_I62 = CAMPOS_I54 + ', rubro, bio, foto_portada_url, slug, publicado';
                     const CAMPOS_I69 = CAMPOS_I62 + ', direccion';
                     const CAMPOS_I110 = CAMPOS_I69 + ', landing_tema, landing_modo';
+                    const CAMPOS_I111 = CAMPOS_I110 + ', sena_online_activa, sena_online_monto';
                     let consultaSalon = await supabase
                         .from('salones')
-                        .select(CAMPOS_I110)
+                        .select(CAMPOS_I111)
                         .eq('id', contexto.salonId)
                         .limit(1);
+                    if (consultaSalon.error) {
+                        consultaSalon = await supabase
+                            .from('salones')
+                            .select(CAMPOS_I110)
+                            .eq('id', contexto.salonId)
+                            .limit(1);
+                    }
                     if (consultaSalon.error) {
                         consultaSalon = await supabase
                             .from('salones')
@@ -7253,6 +7389,8 @@
                         contexto.direccion = salon.direccion || '';
                         contexto.landingTema = salon.landing_tema || 'libreta';
                         contexto.landingModo = salon.landing_modo === 'noche' ? 'noche' : 'dia';
+                        contexto.senaActiva = salon.sena_online_activa === true;
+                        contexto.senaMonto = Number(salon.sena_online_monto) || 0;
                     }
                 } catch (error) { /* sin salon visible: queda el logo por defecto */ }
                 return { estado: 'activa', salonId: contexto.salonId, rol: contexto.rol };
@@ -7483,7 +7621,7 @@
                 try {
                     const res = await supabase
                         .from('solicitudes_reserva')
-                        .select('id, cliente_nombre, cliente_telefono, cliente_email, fecha, hora, servicio_id, servicio_nombre, servicio_precio, servicio_duracion, estado, creado_en, servicio:servicios(nombre,precio_base,duracion_minutos)')
+                        .select('id, cliente_nombre, cliente_telefono, cliente_email, fecha, hora, servicio_id, servicio_nombre, servicio_precio, servicio_duracion, estado, creado_en, profesional_id, staff_user_id, requiere_sena, sena_monto, sena_estado, servicio:servicios(nombre,precio_base,duracion_minutos)')
                         .eq('salon_id', contexto.salonId)
                         .eq('estado', 'pendiente')
                         .order('creado_en', { ascending: true })
@@ -7554,7 +7692,31 @@
                         money(servicio.precio_base != null ? servicio.precio_base : sol.servicio_precio) +
                         ((servicio.duracion_minutos || sol.servicio_duracion) ? ' · ' + (servicio.duracion_minutos || sol.servicio_duracion) + ' min' : ''));
                     superior.appendChild(servicioTexto);
+                    const profesional = sol.staff_user_id ? nombreStaff(sol.staff_user_id) : '';
+                    if (profesional) {
+                        superior.appendChild(crearNodoSolicitud('div', 'setting-note', 'Atiende: ' + profesional));
+                    }
+                    if (sol.requiere_sena) {
+                        const etiquetaSena = sol.sena_estado === 'recibida'
+                            ? 'Seña recibida'
+                            : (sol.sena_estado === 'exenta' ? 'Seña eximida' : 'Seña pendiente');
+                        superior.appendChild(crearNodoSolicitud('div', 'setting-note',
+                            etiquetaSena + ' · $' + (Number(sol.sena_monto) || 0).toLocaleString('es-AR')));
+                    }
                     tarjeta.appendChild(superior);
+
+                    if (sol.requiere_sena && sol.sena_estado === 'pendiente') {
+                        const senaAcciones = crearNodoSolicitud('div', 'solicitud-acciones');
+                        const recibida = crearNodoSolicitud('button', 'btn-secondary px-4 py-2 rounded-lg font-medium text-sm', 'Marcar seña recibida');
+                        recibida.type = 'button';
+                        recibida.addEventListener('click', function () { marcarSenaSolicitud(sol, 'recibida'); });
+                        const exenta = crearNodoSolicitud('button', 'btn-secondary px-4 py-2 rounded-lg font-medium text-sm', 'Eximir seña');
+                        exenta.type = 'button';
+                        exenta.addEventListener('click', function () { marcarSenaSolicitud(sol, 'exenta'); });
+                        senaAcciones.appendChild(recibida);
+                        senaAcciones.appendChild(exenta);
+                        tarjeta.appendChild(senaAcciones);
+                    }
 
                     const acciones = crearNodoSolicitud('div', 'solicitud-acciones');
                     const aprobar = crearNodoSolicitud('button', 'btn-primary px-4 py-2 rounded-lg font-medium text-sm', 'Aprobar');
@@ -7694,6 +7856,9 @@
                 if (/solicitud_vencida/.test(texto)) {
                     return 'La fecha u hora de la solicitud ya pasó.';
                 }
+                if (/sena_pendiente/.test(texto)) {
+                    return 'Marcá la seña como recibida o eximila antes de aprobar.';
+                }
                 if (/sin_permisos/.test(texto)) {
                     return 'No tenés permisos para revisar esta solicitud.';
                 }
@@ -7701,6 +7866,22 @@
                     return 'El servicio de la solicitud ya no existe. Rechazala y pedile a la clienta otro horario.';
                 }
                 return 'No se pudo actualizar la solicitud: ' + (error && error.message ? error.message : 'error de conexión');
+            }
+
+            async function marcarSenaSolicitud(sol, estado) {
+                try {
+                    const res = await supabase.rpc('gadu_marcar_sena', {
+                        p_solicitud_id: sol.id,
+                        p_estado: estado
+                    });
+                    if (res.error) throw res.error;
+                    mostrarBanner(estado === 'recibida' ? 'Seña marcada como recibida.' : 'Seña eximida.', 'ok');
+                    await cargarSolicitudes();
+                    renderSolicitudesModal();
+                } catch (error) {
+                    console.error('No se pudo actualizar la seña:', error);
+                    mostrarBanner('No se pudo actualizar la seña.', 'error');
+                }
             }
 
             function aprobarSolicitudApp(sol, boton) {
@@ -11711,6 +11892,8 @@
             }            function abrirCliente(id, callback) {
                 clienteForm.reset();
                 clienteIdInput.value = '';
+                const amigoNuevo = document.getElementById('cliente-amigo');
+                if (amigoNuevo) amigoNuevo.disabled = esStaff();
                 setErrorModal(clienteErrorEl, '');
                 clienteCallback = callback || null;
                 if (id) {
@@ -11723,6 +11906,11 @@
                     clienteNotasInput.value = cliente.notas || '';
                     if (clienteNacimientoInput) clienteNacimientoInput.value = String(cliente.fecha_nacimiento || '').slice(0, 10);
                     if (clientePreferenciasInput) clientePreferenciasInput.value = cliente.preferencias || '';
+                    const clienteAmigo = document.getElementById('cliente-amigo');
+                    if (clienteAmigo) {
+                        clienteAmigo.checked = cliente.es_cliente_amigo === true;
+                        clienteAmigo.disabled = esStaff();
+                    }
                     const etiquetasGuardadas = etiquetasDeCliente(cliente);
                     if (clienteEtiquetasBox) {
                         Array.prototype.forEach.call(clienteEtiquetasBox.querySelectorAll('input'), function (caja) {
@@ -11779,6 +11967,9 @@
                     fecha_nacimiento: (clienteNacimientoInput && clienteNacimientoInput.value) ? clienteNacimientoInput.value : null,
                     preferencias: (clientePreferenciasInput ? clientePreferenciasInput.value.trim() : '')
                 };
+                if (!esStaff()) {
+                    fila.es_cliente_amigo = !!(document.getElementById('cliente-amigo') || {}).checked;
+                }
                 clienteSaveBtn.disabled = true;
                 try {
                     let guardado;
@@ -14832,7 +15023,6 @@
 
                     contexto.landingTema = temaPaginaSeleccionado;
                     contexto.landingModo = modoPaginaSeleccionado;
-                    if (estado) estado.textContent = 'Tema guardado ✓';
                     mostrarBanner('Tema de la página actualizado.', 'ok');
                 } catch (error) {
                     console.error('No se pudo guardar el tema de la página:', error);
@@ -14857,6 +15047,65 @@
                         pintarTemaPagina();
                     });
                 });
+                const senaGuardar = document.getElementById('sena-guardar');
+                if (senaGuardar) senaGuardar.addEventListener('click', guardarSenaConfig);
+            })();
+
+            function pintarSenaConfig() {
+                const activa = document.getElementById('sena-activa');
+                const monto = document.getElementById('sena-monto');
+                const estado = document.getElementById('sena-estado');
+                if (!activa || !monto) return;
+                activa.checked = contexto.senaActiva === true;
+                monto.value = String(Number(contexto.senaMonto) || 0);
+                monto.disabled = !activa.checked;
+                if (estado) estado.textContent = '';
+            }
+
+            async function guardarSenaConfig() {
+                if (!esOwner()) {
+                    mostrarBanner('Solo la dueña puede configurar la seña.', 'error');
+                    return;
+                }
+                if (!contexto.salonId) {
+                    mostrarBanner('No pudimos identificar tu salón.', 'error');
+                    return;
+                }
+                const activa = !!(document.getElementById('sena-activa') || {}).checked;
+                const monto = Math.max(0, Math.round(Number((document.getElementById('sena-monto') || {}).value) || 0));
+                const boton = document.getElementById('sena-guardar');
+                const estado = document.getElementById('sena-estado');
+                const textoBoton = boton ? boton.innerHTML : '';
+                if (boton) { boton.disabled = true; boton.innerHTML = 'Guardando…'; }
+                if (estado) estado.textContent = '';
+                try {
+                    const { error } = await supabase.rpc('gadu_guardar_sena_config', {
+                        p_salon_id: contexto.salonId,
+                        p_activa: activa,
+                        p_monto: monto
+                    });
+                    if (error) throw error;
+                    contexto.senaActiva = activa;
+                    contexto.senaMonto = monto;
+                    pintarSenaConfig();
+                    if (estado) estado.textContent = 'Guardado ✓';
+                    mostrarBanner('Configuración de seña actualizada.', 'ok');
+                } catch (error) {
+                    console.error('No se pudo guardar la seña:', error);
+                    mostrarBanner('No se pudo guardar la seña. Verificá que la migración i111 esté aplicada.', 'error');
+                } finally {
+                    if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
+                }
+            }
+
+            (function conectarSenaConfig() {
+                const activa = document.getElementById('sena-activa');
+                const monto = document.getElementById('sena-monto');
+                if (activa && monto) {
+                    activa.addEventListener('change', function () {
+                        monto.disabled = !activa.checked;
+                    });
+                }
             })();
 
             function mostrarUpsellMultiStaff() {
@@ -15241,6 +15490,7 @@
                 pintarLinkReserva();
                 pintarGaduControl();
                 pintarTemaPagina();
+                pintarSenaConfig();
             }
 
             // I99 · perfil público incompleto (nombre comercial, rubro y logo).
@@ -15697,10 +15947,18 @@
                 cargando.textContent = 'Cargando miembros…';
                 cont.appendChild(cargando);
                 try {
-                    const { data, error } = await supabase
+                    let { data, error } = await supabase
                         .from('miembros_salon')
-                        .select('id, user_id, email, nombre, rol, activo')
+                        .select('id, user_id, email, nombre, rol, activo, telefono_publico, telefono_publico_visible, color_agenda')
                         .eq('salon_id', contexto.salonId);
+                    if (error) {
+                        const base = await supabase
+                            .from('miembros_salon')
+                            .select('id, user_id, email, nombre, rol, activo')
+                            .eq('salon_id', contexto.salonId);
+                        data = base.data;
+                        error = base.error;
+                    }
                     if (error) throw error;
                     cont.innerHTML = '';
                     const filas = data || [];
@@ -15732,6 +15990,11 @@
                         const acciones = document.createElement('div');
                         acciones.className = 'row-actions';
                         const esYo = miembro.user_id && miembro.user_id === contexto.userId;
+                        acciones.appendChild(botonAccion(
+                            'fa-sliders-h',
+                            'Configurar ' + (miembro.nombre || miembro.email || 'profesional'),
+                            function () { abrirProfesionalModal(miembro); }
+                        ));
                         if (!esYo && miembro.rol !== 'owner') {
                             acciones.appendChild(botonAccion(
                                 miembro.activo === false ? 'fa-user-check' : 'fa-user-slash',
@@ -15755,6 +16018,263 @@
                 }
             }
 
+            const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            let profesionalEditando = null;
+            let horariosEditando = [];
+
+            function pintarHorariosProfesional(horarios) {
+                const cont = document.getElementById('profesional-horarios');
+                if (!cont) return;
+                horariosEditando = [];
+                cont.textContent = '';
+                const porDia = {};
+                (horarios || []).forEach(function (h) {
+                    if (!porDia[h.dia_semana]) porDia[h.dia_semana] = h;
+                });
+                [1, 2, 3, 4, 5, 6, 0].forEach(function (dia) {
+                    const h = porDia[dia] || { dia_semana: dia, hora_inicio: '09:00', hora_fin: '20:00', activo: !horarios || !horarios.length };
+                    const fila = document.createElement('div');
+                    fila.className = 'horario-fila';
+                    fila.dataset.dia = String(dia);
+                    const etiqueta = document.createElement('span');
+                    etiqueta.textContent = DIAS_SEMANA[dia];
+                    const activo = document.createElement('input');
+                    activo.type = 'checkbox';
+                    activo.checked = h.activo !== false;
+                    activo.setAttribute('aria-label', 'Activo ' + DIAS_SEMANA[dia]);
+                    const inicio = document.createElement('input');
+                    inicio.type = 'time';
+                    inicio.value = String(h.hora_inicio || '09:00').slice(0, 5);
+                    inicio.setAttribute('aria-label', 'Desde ' + DIAS_SEMANA[dia]);
+                    const fin = document.createElement('input');
+                    fin.type = 'time';
+                    fin.value = String(h.hora_fin || '20:00').slice(0, 5);
+                    fin.setAttribute('aria-label', 'Hasta ' + DIAS_SEMANA[dia]);
+                    fila.appendChild(etiqueta);
+                    fila.appendChild(activo);
+                    fila.appendChild(inicio);
+                    fila.appendChild(fin);
+                    cont.appendChild(fila);
+                });
+            }
+
+            async function pintarServiciosProfesional(miembro) {
+                const select = document.getElementById('profesional-servicios');
+                if (!select) return;
+                select.textContent = '';
+                const servicios = (store.servicios || []).filter(function (s) { return s.activo !== false; });
+                servicios.forEach(function (s) {
+                    const opt = document.createElement('option');
+                    opt.value = String(s.id);
+                    opt.textContent = s.nombre || 'Servicio';
+                    select.appendChild(opt);
+                });
+                try {
+                    const { data } = await supabase
+                        .from('servicio_profesionales')
+                        .select('servicio_id')
+                        .eq('salon_id', contexto.salonId)
+                        .eq('miembro_id', miembro.id)
+                        .eq('activo', true);
+                    const ids = (data || []).map(function (r) { return String(r.servicio_id); });
+                    Array.prototype.forEach.call(select.options, function (opt) {
+                        opt.selected = ids.indexOf(opt.value) >= 0;
+                    });
+                } catch (e) { /* sin mapping = todos */ }
+            }
+
+            async function abrirProfesionalModal(miembro) {
+                profesionalEditando = miembro;
+                const titulo = document.getElementById('profesional-modal-titulo');
+                if (titulo) titulo.textContent = 'Configurar ' + (miembro.nombre || miembro.email || 'profesional');
+                const campos = {
+                    'profesional-nombre': miembro.nombre || '',
+                    'profesional-telefono': miembro.telefono_publico || '',
+                    'profesional-color': miembro.color_agenda || '#B08A4F'
+                };
+                Object.keys(campos).forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = campos[id];
+                });
+                const visible = document.getElementById('profesional-telefono-visible');
+                if (visible) visible.checked = miembro.telefono_publico_visible === true;
+                ['bloqueo-fecha', 'bloqueo-motivo'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                const error = document.getElementById('profesional-error');
+                if (error) { error.textContent = ''; error.classList.add('hidden'); }
+                pintarHorariosProfesional([]);
+
+                try {
+                    const { data } = await supabase
+                        .from('profesional_horarios')
+                        .select('dia_semana, hora_inicio, hora_fin, activo')
+                        .eq('salon_id', contexto.salonId)
+                        .eq('miembro_id', miembro.id);
+                    if (data && data.length) pintarHorariosProfesional(data);
+                } catch (e) { /* se usa el fallback */ }
+
+                await pintarServiciosProfesional(miembro);
+                abrirModal(document.getElementById('profesional-modal'));
+            }
+
+            async function guardarProfesionalConfig() {
+                if (!profesionalEditando) return;
+                const boton = document.getElementById('profesional-guardar');
+                const estado = document.getElementById('profesional-estado');
+                const errorEl = document.getElementById('profesional-error');
+                const nombre = String((document.getElementById('profesional-nombre') || {}).value || '').trim();
+                const telefono = String((document.getElementById('profesional-telefono') || {}).value || '').trim();
+                const visible = !!(document.getElementById('profesional-telefono-visible') || {}).checked;
+                const color = String((document.getElementById('profesional-color') || {}).value || '#B08A4F');
+                const filas = Array.from(document.querySelectorAll('#profesional-horarios .horario-fila'));
+                const horarios = filas.map(function (fila) {
+                    return {
+                        dia_semana: Number(fila.dataset.dia),
+                        hora_inicio: fila.querySelectorAll('input[type="time"]')[0].value + ':00',
+                        hora_fin: fila.querySelectorAll('input[type="time"]')[1].value + ':00',
+                        activo: fila.querySelector('input[type="checkbox"]').checked
+                    };
+                }).filter(function (h) { return h.hora_inicio < h.hora_fin; });
+
+                if (errorEl) { errorEl.textContent = ''; errorEl.classList.add('hidden'); }
+                const textoBoton = boton ? boton.innerHTML : '';
+                if (boton) { boton.disabled = true; boton.innerHTML = 'Guardando…'; }
+                try {
+                    let res = await supabase.rpc('gadu_guardar_profesional', {
+                        p_miembro_id: profesionalEditando.id,
+                        p_nombre: nombre,
+                        p_telefono: telefono,
+                        p_visible: visible,
+                        p_color: color
+                    });
+                    if (res.error) throw res.error;
+                    res = await supabase.rpc('gadu_guardar_horarios', {
+                        p_miembro_id: profesionalEditando.id,
+                        p_horarios: horarios
+                    });
+                    if (res.error) throw res.error;
+                    const serviciosElegidos = Array.from(
+                        (document.getElementById('profesional-servicios') || {}).selectedOptions || []
+                    ).map(function (opt) { return Number(opt.value); }).filter(Boolean);
+                    res = await supabase.rpc('gadu_guardar_servicios_profesional', {
+                        p_miembro_id: profesionalEditando.id,
+                        p_servicios: serviciosElegidos
+                    });
+                    if (res.error) throw res.error;
+                    if (estado) estado.textContent = 'Guardado ✓';
+                    mostrarBanner('Profesional actualizado.', 'ok');
+                    await renderMiembros();
+                } catch (error) {
+                    console.error('No se pudo guardar el profesional:', error);
+                    if (errorEl) {
+                        errorEl.textContent = 'No se pudo guardar. Verificá que la migración i111 esté aplicada.';
+                        errorEl.classList.remove('hidden');
+                    }
+                } finally {
+                    if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
+                }
+            }
+
+            async function guardarBloqueoProfesional() {
+                if (!profesionalEditando) return;
+                const fecha = String((document.getElementById('bloqueo-fecha') || {}).value || '');
+                const inicio = String((document.getElementById('bloqueo-inicio') || {}).value || '');
+                const fin = String((document.getElementById('bloqueo-fin') || {}).value || '');
+                const motivo = String((document.getElementById('bloqueo-motivo') || {}).value || '').trim();
+                const errorEl = document.getElementById('profesional-error');
+                if (!fecha || !inicio || !fin || fin <= inicio) {
+                    if (errorEl) {
+                        errorEl.textContent = 'Completá una fecha y un rango de horas válido.';
+                        errorEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+                try {
+                    const res = await supabase.rpc('gadu_guardar_bloqueo', {
+                        p_miembro_id: profesionalEditando.id,
+                        p_fecha: fecha,
+                        p_inicio: inicio + ':00',
+                        p_fin: fin + ':00',
+                        p_motivo: motivo,
+                        p_id: null,
+                        p_activo: true
+                    });
+                    if (res.error) throw res.error;
+                    const estado = document.getElementById('profesional-estado');
+                    if (estado) estado.textContent = 'Bloqueo agregado ✓';
+                    mostrarBanner('Bloqueo agregado.', 'ok');
+                } catch (error) {
+                    if (errorEl) {
+                        errorEl.textContent = 'No se pudo agregar el bloqueo.';
+                        errorEl.classList.remove('hidden');
+                    }
+                }
+            }
+
+            function pintarHistorialProfesional() {
+                const select = document.getElementById('historial-profesional-select');
+                const resumen = document.getElementById('historial-profesional-resumen');
+                const lista = document.getElementById('historial-profesional-lista');
+                if (!select || !resumen) return;
+                const miembros = (store.miembros || []).filter(function (m) { return m.activo !== false; });
+                const valor = select.value;
+                select.textContent = '';
+                const todos = document.createElement('option');
+                todos.value = '';
+                todos.textContent = 'Todos los profesionales';
+                select.appendChild(todos);
+                miembros.forEach(function (m) {
+                    const opt = document.createElement('option');
+                    opt.value = m.user_id || '';
+                    opt.textContent = m.nombre || m.email || 'Profesional';
+                    select.appendChild(opt);
+                });
+                if (valor) select.value = valor;
+
+                const filtro = select.value;
+                const turnos = (store.turnos || []).filter(function (t) {
+                    return !filtro || String(t.staff_user_id || '') === String(filtro);
+                });
+                const completados = turnos.filter(function (t) {
+                    const e = String(t.status || '').toLowerCase();
+                    return e === 'completed' || e === 'realizado';
+                }).length;
+                const pendientes = turnos.filter(function (t) {
+                    const e = String(t.status || '').toLowerCase();
+                    return e === 'pending' || e === 'pendiente' || e === 'confirmed' || e === 'confirmado';
+                }).length;
+                resumen.textContent = turnos.length
+                    ? turnos.length + ' turno(s) · ' + completados + ' completado(s) · ' + pendientes + ' pendiente(s)/confirmado(s).'
+                    : 'Sin turnos cargados para este filtro.';
+
+                if (!lista) return;
+                lista.textContent = '';
+                const ultimos = turnos.slice(-5).reverse();
+                ultimos.forEach(function (t) {
+                    const fila = document.createElement('div');
+                    fila.className = 'setting-note';
+                    const fecha = t.date ? formatDate(t.date) : '';
+                    const servicio = t.serviceType || 'Servicio';
+                    const cliente = t.clientName || 'Clienta';
+                    fila.textContent = fecha + ' · ' + String(t.time || '').slice(0, 5) + ' · ' + cliente + ' · ' + servicio +
+                        (t.status ? ' · ' + t.status : '');
+                    lista.appendChild(fila);
+                });
+            }
+
+            (function conectarProfesionalConfig() {
+                const cerrar = document.getElementById('close-profesional-modal');
+                if (cerrar) cerrar.addEventListener('click', function () { cerrarModal(document.getElementById('profesional-modal')); });
+                const guardar = document.getElementById('profesional-guardar');
+                if (guardar) guardar.addEventListener('click', guardarProfesionalConfig);
+                const bloquear = document.getElementById('bloqueo-guardar');
+                if (bloquear) bloquear.addEventListener('click', guardarBloqueoProfesional);
+                const select = document.getElementById('historial-profesional-select');
+                if (select) select.addEventListener('change', pintarHistorialProfesional);
+            })();
+
             function abrirMiembrosModal() {
                 const error = document.getElementById('miembro-error');
                 if (error) { error.textContent = ''; error.classList.add('hidden'); }
@@ -15762,6 +16282,7 @@
                 if (form) form.reset();
                 renderMiembros();
                 abrirModal(document.getElementById('miembros-modal'));
+                pintarHistorialProfesional();
             }
 
             async function limiteDelPlan() {

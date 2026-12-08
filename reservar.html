@@ -65,6 +65,17 @@
     .servicio { display: flex; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
     .servicio strong { font-weight: 600; }
     .servicio span { color: var(--ink-soft); white-space: nowrap; }
+    .sena-nota {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .sena-nota strong { color: var(--gold-ink); }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .campo { display: grid; gap: 6px; }
     .campo.full { grid-column: 1 / -1; }
@@ -102,6 +113,8 @@
     .exito { text-align: center; padding: 26px 0 10px; }
     .exito h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 10px; }
     .exito p { color: var(--ink-soft); margin: 0 auto 18px; max-width: 36ch; }
+    .exito .exito-wa { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin-bottom: 10px; }
+    .exito .exito-wa.oculto { display: none; }
     .pie { margin-top: 26px; text-align: center; color: var(--ink-soft); font-size: 12px; }
     @media (max-width: 540px) {
       .card { padding: 20px; }
@@ -158,11 +171,16 @@
               <label for="reserva-hora">Hora</label>
               <select id="reserva-hora" name="hora" required></select>
             </div>
+            <div class="campo full" id="campo-profesional">
+              <label for="reserva-profesional">Profesional</label>
+              <select id="reserva-profesional" name="profesional" required></select>
+            </div>
             <div class="campo full">
               <label for="reserva-servicio">Servicio</label>
               <select id="reserva-servicio" name="servicio" required></select>
             </div>
           </div>
+          <p id="sena-nota" class="sena-nota oculto"></p>
           <div id="form-error" class="alerta error oculto" role="alert"></div>
           <button type="submit" id="reserva-btn" class="btn">Solicitar turno</button>
         </form>
@@ -170,7 +188,8 @@
 
       <div id="exito" class="exito oculto">
         <h2>¡Solicitud enviada!</h2>
-        <p>El salón va a revisar tu pedido y te va a confirmar por WhatsApp. No necesitás cuenta.</p>
+        <p id="exito-detalle">El salón va a revisar tu pedido y te va a confirmar por WhatsApp. No necesitás cuenta.</p>
+        <a id="exito-wa" class="btn exito-wa oculto" href="#" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
         <button type="button" id="otra-btn" class="btn">Reservar otro turno</button>
       </div>
     </main>
@@ -264,51 +283,146 @@
         return (Number(partes[0]) * 60) + Number(partes[1] || 0);
       }
 
-      function horaSlots() {
-        var select = $('reserva-hora');
-        select.textContent = '';
-        for (var h = 9; h <= 20; h++) {
-          [0, 30].forEach(function (m) {
-            if (h === 20 && m === 30) return;
-            var hh = String(h).padStart(2, '0');
-            var mm = String(m).padStart(2, '0');
-            var opt = document.createElement('option');
-            opt.value = hh + ':' + mm;
-            opt.textContent = hh + ':' + mm;
-            select.appendChild(opt);
-          });
+      var PROFESIONALES = [];
+      var SLOTS_POR_HORA = {};
+      var SLOTS_REQUEST = 0;
+
+      function profesionalPorId(id) {
+        for (var i = 0; i < PROFESIONALES.length; i++) {
+          if (String(PROFESIONALES[i].id) === String(id)) return PROFESIONALES[i];
         }
+        return null;
       }
 
-      function actualizarSlots() {
-        var select = $('reserva-hora');
-        var fechaInput = $('reserva-fecha');
-        var fecha = String(fechaInput.value || fechaLocalISO());
-        var hoy = fechaLocalISO();
-        var ahora = horaActualMinutos();
-        var primero = '';
+      function profesionalSeleccionado() {
+        var select = $('reserva-profesional');
+        if (!select || !select.value || select.value === '__any__') return null;
+        return profesionalPorId(select.value);
+      }
 
-        for (var i = 0; i < select.options.length; i++) {
-          var op = select.options[i];
-          var pasado = fecha === hoy && minutosDeSlot(op.value) <= ahora;
-          op.disabled = pasado;
-          if (!pasado && !primero) primero = op.value;
-        }
+      function pintarProfesionales() {
+        var select = $('reserva-profesional');
+        var campo = $('campo-profesional');
+        if (!select || !campo) return;
 
-        if (!primero && fecha === hoy) {
-          // Si ya no queda ningún horario hoy, el próximo válido es mañana 09:00.
-          fechaInput.value = siguienteDiaISO(hoy);
-          actualizarSlots();
+        var lista = Array.isArray(SALON && SALON.profesionales) ? SALON.profesionales.slice() : [];
+        PROFESIONALES = lista;
+        select.textContent = '';
+        campo.classList.toggle('oculto', !lista.length || !SALON.multi_staff);
+
+        if (!lista.length) {
+          select.disabled = true;
           return;
         }
 
-        var actual = select.options[select.selectedIndex];
-        if (!actual || actual.disabled || !actual.value) {
-          select.value = primero;
+        select.disabled = false;
+        if (SALON && SALON.multi_staff && lista.length > 1) {
+          var cualquiera = document.createElement('option');
+          cualquiera.value = '__any__';
+          cualquiera.textContent = 'Cualquiera disponible';
+          select.appendChild(cualquiera);
         }
 
-        var hayServicios = $('reserva-servicio').options.length > 0;
-        $('reserva-btn').disabled = !primero || !hayServicios;
+        lista.forEach(function (prof) {
+          var opt = document.createElement('option');
+          opt.value = String(prof.id);
+          opt.textContent = String(prof.nombre || 'Profesional');
+          select.appendChild(opt);
+        });
+
+        if (!SALON.multi_staff || lista.length === 1) select.value = String(lista[0].id);
+      }
+
+      function pintarSenaNota() {
+        var nota = $('sena-nota');
+        if (!nota) return;
+        if (SALON && SALON.requiere_sena && Number(SALON.sena_monto) > 0) {
+          var monto = Number(SALON.sena_monto) || 0;
+          nota.textContent = 'Este salón pide una seña de $' + monto.toLocaleString('es-AR') + ' para confirmar la reserva. La seña se coordina con el salón.';
+          nota.classList.remove('oculto');
+        } else {
+          nota.textContent = '';
+          nota.classList.add('oculto');
+        }
+      }
+
+      async function actualizarSlots() {
+        var select = $('reserva-hora');
+        var boton = $('reserva-btn');
+        var fecha = String(($('reserva-fecha') || {}).value || '');
+        var servicio = String(($('reserva-servicio') || {}).value || '');
+        if (!select || !SALON || !fecha || !servicio) {
+          if (select) select.textContent = '';
+          if (boton) boton.disabled = true;
+          return;
+        }
+
+        var prof = profesionalSeleccionado();
+        var profesionalId = prof ? prof.id : null;
+        if (!SALON.multi_staff && !profesionalId && PROFESIONALES.length) {
+          profesionalId = PROFESIONALES[0].id;
+        }
+
+        var token = ++SLOTS_REQUEST;
+        SLOTS_POR_HORA = {};
+        select.textContent = '';
+        select.disabled = true;
+        if (boton) boton.disabled = true;
+
+        try {
+          var respuesta = await fetchConTimeout(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_disponibilidad', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              p_salon_id: SALON.salon_id,
+              p_profesional_id: profesionalId,
+              p_servicio_id: Number(servicio),
+              p_fecha: fecha
+            })
+          });
+          var datos = await respuesta.json().catch(function () { return null; });
+          if (token !== SLOTS_REQUEST) return;
+          if (!respuesta.ok) throw new Error((datos && (datos.message || datos.details)) || 'disponibilidad_fallida');
+
+          var slots = datos && Array.isArray(datos.slots) ? datos.slots : [];
+          slots.forEach(function (slot) {
+            var hora = String(slot.hora || '').slice(0, 5);
+            if (!/^\d{2}:\d{2}$/.test(hora)) return;
+            SLOTS_POR_HORA[hora] = slot.profesional_id || profesionalId;
+            var opt = document.createElement('option');
+            opt.value = hora;
+            opt.textContent = hora;
+            select.appendChild(opt);
+          });
+
+          if (!slots.length) {
+            var vacio = document.createElement('option');
+            vacio.value = '';
+            vacio.textContent = 'Sin horarios disponibles';
+            vacio.disabled = true;
+            select.appendChild(vacio);
+            select.disabled = false;
+            return;
+          }
+
+          select.disabled = false;
+          select.value = String(slots[0].hora || '').slice(0, 5);
+          if (boton) boton.disabled = false;
+          mostrarError('');
+        } catch (error) {
+          if (token !== SLOTS_REQUEST) return;
+          var fallo = document.createElement('option');
+          fallo.value = '';
+          fallo.textContent = 'No se pudo cargar la disponibilidad';
+          fallo.disabled = true;
+          select.appendChild(fallo);
+          select.disabled = false;
+          mostrarError('No pudimos consultar los horarios disponibles. Probá de nuevo.');
+        }
       }
 
       async function fetchConTimeout(url, opciones, ms) {
@@ -328,6 +442,8 @@
 
       function pintarSalon(datos) {
         SALON = datos;
+        pintarProfesionales();
+        pintarSenaNota();
         var nombre = String(datos.nombre || 'Salón');
         $('salon-nombre').textContent = nombre;
         var meta = [];
@@ -430,6 +546,8 @@
         if (/reservas_no_habilitadas/.test(t)) return 'Este salón no tiene reservas online habilitadas.';
         if (/salon_no_disponible/.test(t)) return 'El salón no está disponible en este momento.';
         if (/servicio_invalido/.test(t)) return 'Elegí un servicio válido.';
+        if (/profesional_no_disponible/.test(t)) return 'Ese profesional ya no está disponible. Elegí otro.';
+        if (/horario_no_disponible/.test(t)) return 'Ese horario acaba de ocuparse. Elegí otro.';
         if (/fecha_invalida/.test(t)) return 'Elegí una fecha válida (desde hoy).';
         if (/hora_invalida/.test(t)) return 'Elegí una hora válida.';
         if (/nombre_invalido/.test(t)) return 'Escribí tu nombre.';
@@ -457,13 +575,20 @@
           return;
         }
 
+        var profesional = profesionalSeleccionado();
+        var profesionalId = profesional ? profesional.id : (SLOTS_POR_HORA[hora] || null);
+        if (SALON.multi_staff && !profesionalId) {
+          mostrarError('Elegí un profesional o un horario disponible.');
+          return;
+        }
+
         var boton = $('reserva-btn');
         ENVIANDO = true;
         boton.disabled = true;
         boton.textContent = 'Enviando…';
 
         try {
-          var respuesta = await fetchConTimeout(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_solicitud', {
+          var respuesta = await fetchConTimeout(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_solicitud_v2', {
             method: 'POST',
             headers: {
               'apikey': SUPABASE_KEY,
@@ -472,6 +597,7 @@
             },
             body: JSON.stringify({
               p_salon_id: SALON.salon_id,
+              p_profesional_id: profesionalId,
               p_cliente_nombre: nombre,
               p_cliente_telefono: telefono,
               p_fecha: fecha,
@@ -480,10 +606,36 @@
             })
           });
           var datos = await respuesta.json().catch(function () { return null; });
-          if (!respuesta.ok) {
+          if (!respuesta.ok || !datos) {
             var detalle = datos && (datos.message || datos.details || datos.hint);
             throw new Error(detalle || 'solicitud_fallida');
           }
+
+          var profesionalFinal = profesionalPorId(datos.profesional_id) || profesional;
+          var nombreProfesional = profesionalFinal && profesionalFinal.nombre ? ' con ' + profesionalFinal.nombre : '';
+          var detalleExito = $('exito-detalle');
+          var enlaceWa = $('exito-wa');
+          if (detalleExito) {
+            detalleExito.textContent = datos.requiere_sena
+              ? 'Solicitud enviada' + nombreProfesional + '. El salón te va a confirmar y coordinar la seña de $' + (Number(datos.sena_monto) || 0).toLocaleString('es-AR') + '.'
+              : 'Solicitud enviada' + nombreProfesional + '. El salón te va a confirmar por WhatsApp. No necesitás cuenta.';
+          }
+
+          var telefonoContacto = profesionalFinal && profesionalFinal.telefono
+            ? profesionalFinal.telefono
+            : (SALON.telefono || '');
+          var digitos = String(telefonoContacto || '').replace(/\D/g, '');
+          if (enlaceWa) {
+            if (digitos) {
+              var mensaje = 'Hola, soy ' + nombre + '. Envié una solicitud de turno para ' +
+                (SALON.nombre || 'el salón') + ' el ' + fecha + ' a las ' + hora + '.';
+              enlaceWa.href = 'https://wa.me/' + digitos + '?text=' + encodeURIComponent(mensaje);
+              enlaceWa.classList.remove('oculto');
+            } else {
+              enlaceWa.classList.add('oculto');
+            }
+          }
+
           $('contenido').classList.add('oculto');
           $('exito').classList.remove('oculto');
           $('exito').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -501,7 +653,6 @@
           document.documentElement.getAttribute('data-landing-tema'),
           document.documentElement.getAttribute('data-landing-modo')
         );
-        horaSlots();
         var hoy = fechaLocalISO();
         $('reserva-fecha').min = hoy;
         $('reserva-fecha').value = hoy;
@@ -523,9 +674,10 @@
       $('reserva-form').addEventListener('submit', enviar);
       $('otra-btn').addEventListener('click', function () {
         $('exito').classList.add('oculto');
+        $('exito-wa').classList.add('oculto');
         $('contenido').classList.remove('oculto');
         $('reserva-form').reset();
-        horaSlots();
+        pintarProfesionales();
         var hoy = fechaLocalISO();
         $('reserva-fecha').min = hoy;
         $('reserva-fecha').value = hoy;
@@ -533,6 +685,8 @@
         mostrarError('');
       });
       $('reserva-fecha').addEventListener('change', actualizarSlots);
+      $('reserva-servicio').addEventListener('change', actualizarSlots);
+      $('reserva-profesional').addEventListener('change', actualizarSlots);
       iniciar();
     })();
   </script>
