@@ -284,6 +284,7 @@
       }
 
       var PROFESIONALES = [];
+      var PROFESIONAL_ETIQUETAS = {};
       var SERVICIOS = [];
       var SLOTS_POR_HORA = {};
       var SLOTS_REQUEST = 0;
@@ -293,6 +294,11 @@
           if (String(PROFESIONALES[i].id) === String(id)) return PROFESIONALES[i];
         }
         return null;
+      }
+
+      function etiquetaProfesional(prof) {
+        if (!prof) return 'Profesional';
+        return PROFESIONAL_ETIQUETAS[String(prof.id)] || String(prof.nombre || 'Profesional');
       }
 
       function profesionalSeleccionado() {
@@ -308,6 +314,7 @@
 
         var lista = Array.isArray(SALON && SALON.profesionales) ? SALON.profesionales.slice() : [];
         PROFESIONALES = lista;
+        PROFESIONAL_ETIQUETAS = {};
         select.textContent = '';
         campo.classList.toggle('oculto', !lista.length || !SALON.multi_staff);
 
@@ -324,10 +331,23 @@
           select.appendChild(cualquiera);
         }
 
+        var conteoNombres = {};
         lista.forEach(function (prof) {
+          var base = String(prof.nombre || 'Profesional').trim() || 'Profesional';
+          conteoNombres[base] = (conteoNombres[base] || 0) + 1;
+        });
+        var usados = {};
+        lista.forEach(function (prof) {
+          var base = String(prof.nombre || 'Profesional').trim() || 'Profesional';
+          var etiqueta = base;
+          if (conteoNombres[base] > 1) {
+            usados[base] = (usados[base] || 0) + 1;
+            etiqueta = base + ' ' + usados[base];
+          }
+          PROFESIONAL_ETIQUETAS[String(prof.id)] = etiqueta;
           var opt = document.createElement('option');
           opt.value = String(prof.id);
-          opt.textContent = String(prof.nombre || 'Profesional');
+          opt.textContent = etiqueta;
           select.appendChild(opt);
         });
 
@@ -645,7 +665,7 @@
           }
 
           var profesionalFinal = profesionalPorId(datos.profesional_id) || profesional;
-          var nombreProfesional = profesionalFinal && profesionalFinal.nombre ? ' con ' + profesionalFinal.nombre : '';
+          var nombreProfesional = profesionalFinal ? ' con ' + etiquetaProfesional(profesionalFinal) : '';
           var detalleExito = $('exito-detalle');
           var enlaceWa = $('exito-wa');
           if (detalleExito) {

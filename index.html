@@ -4755,7 +4755,10 @@
             color: #2B1F26;
             font-size: 11px;
             font-weight: 700;
+            text-decoration: none;
         }
+        .vp-reservar:hover { filter: brightness(1.04); }
+        .vp-reservar-off { background: var(--surface-2); color: var(--ink-soft); cursor: default; }
         .vp-reservar svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.4; }
 
         /* I69 · solicitudes de reserva */
@@ -5063,6 +5066,9 @@
         }
         .tema-pagina-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
         .tema-pagina-barra .setting-note { margin: 0; }
+        .tema-pagina-dirty { color: var(--ink-soft); }
+        .tema-pagina-dirty.is-dirty { color: var(--gold-ink); font-weight: 600; }
+        #tema-pagina-abrir[aria-disabled="true"] { opacity: .55; pointer-events: none; }
 
         /* I112 · paleta de la app como opción avanzada dentro de Apariencia */
         .apariencia-avanzado {
@@ -6022,6 +6028,8 @@
                         </div>
                     </div>
                     <div id="tema-pagina-grid" class="tema-pagina-grid" role="radiogroup" aria-label="Tema de la app y de la página"></div>
+                    <p class="setting-label" style="margin-top:14px">Vista previa</p>
+                    <p class="setting-note">La página pública se actualiza al guardar.</p>
                     <div id="tema-pagina-preview" class="tema-pagina-preview" data-landing-tema="libreta" data-landing-modo="dia">
                         <div class="preview-card">
                             <strong class="preview-title">Tu salón</strong>
@@ -6033,6 +6041,10 @@
                         <button type="button" id="tema-pagina-guardar" class="btn-primary px-4 py-2.5 rounded-lg font-medium text-sm">
                             <i class="fas fa-check mr-2" aria-hidden="true"></i> Guardar tema
                         </button>
+                        <a id="tema-pagina-abrir" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm inline-flex items-center" href="#" target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-external-link-alt mr-2" aria-hidden="true"></i> Abrir página
+                        </a>
+                        <span id="tema-pagina-dirty" class="setting-note tema-pagina-dirty" role="status" aria-live="polite">Guardado</span>
                         <span id="tema-pagina-estado" class="setting-note" role="status" aria-live="polite"></span>
                     </div>
                 </div>
@@ -7261,7 +7273,7 @@
             const CLAVES = ['turnos', 'clientes', 'servicios', 'gastos', 'deudas', 'pagos_deudas', 'miembros'];
 
             // I39 · contexto multi-tenant. Vive SOLO en memoria (nunca en localStorage).
-            const contexto = { salonId: null, rol: null, userId: null, email: null, nombreSalon: '', logoUrl: '', telefono: '', instagram: '', descripcion: '', rubro: '', bio: '', fotoPortadaUrl: '', slug: '', publicado: false, direccion: '', landingTema: 'libreta', landingModo: 'dia', senaActiva: false, senaMonto: 0 };
+            const contexto = { salonId: null, rol: null, userId: null, email: null, nombreSalon: '', logoUrl: '', telefono: '', instagram: '', descripcion: '', rubro: '', bio: '', fotoPortadaUrl: '', slug: '', publicado: false, direccion: '', landingTema: 'libreta', landingModo: 'dia', senaActiva: false, senaMonto: 0, esFundador: false };
 
             // GADU Turnos · funciones retiradas de la experiencia.
             // El código de datos históricos se conserva; estas banderas solo
@@ -7337,6 +7349,7 @@
                 contexto.landingModo = 'dia';
                 contexto.senaActiva = false;
                 contexto.senaMonto = 0;
+                contexto.esFundador = false;
                 temaPaginaSeleccionado = null;
                 modoPaginaSeleccionado = null;
                 if (!supabase || !contexto.userId) return { estado: 'ninguna' };
@@ -7377,7 +7390,7 @@
                     const CAMPOS_I62 = CAMPOS_I54 + ', rubro, bio, foto_portada_url, slug, publicado';
                     const CAMPOS_I69 = CAMPOS_I62 + ', direccion';
                     const CAMPOS_I110 = CAMPOS_I69 + ', landing_tema, landing_modo';
-                    const CAMPOS_I111 = CAMPOS_I110 + ', sena_online_activa, sena_online_monto';
+                    const CAMPOS_I111 = CAMPOS_I110 + ', sena_online_activa, sena_online_monto, es_fundador';
                     let consultaSalon = await supabase
                         .from('salones')
                         .select(CAMPOS_I111)
@@ -7442,6 +7455,7 @@
                         contexto.landingModo = salon.landing_modo === 'noche' ? 'noche' : 'dia';
                         contexto.senaActiva = salon.sena_online_activa === true;
                         contexto.senaMonto = Number(salon.sena_online_monto) || 0;
+                        contexto.esFundador = salon.es_fundador === true;
                     }
                 } catch (error) { /* sin salon visible: queda el logo por defecto */ }
                 return { estado: 'activa', salonId: contexto.salonId, rol: contexto.rol };
@@ -8124,15 +8138,15 @@
             if (navPerfilPublico) {
                 navPerfilPublico.addEventListener('click', function() {
                     const url = contexto && contexto.slug
-                        ? 'marketplace.html?slug=' + encodeURIComponent(contexto.slug)
-                        : 'marketplace.html';
+                        ? 'reservar.html?slug=' + encodeURIComponent(contexto.slug)
+                        : urlReservaSalon();
                     window.open(url, '_blank', 'noopener,noreferrer');
                 });
             }
 
             if (navMarketplace) {
                 navMarketplace.addEventListener('click', function() {
-                    window.open('marketplace.html', '_blank', 'noopener,noreferrer');
+                    window.open(urlReservaSalon(), '_blank', 'noopener,noreferrer');
                 });
             }
 
@@ -13960,6 +13974,10 @@
             const TRIAL_DIAS = 5;
             const CLAVE_TRIAL = 'eli_paleta_trial';          // se sufija con el salón
             const CLAVE_TRIAL_AVISO = 'eli_paleta_trial_aviso';
+            // Plan Pro/Fundador: las paletas que antes eran trial quedan libres.
+            // Se resuelve después de cargar el plan efectivo, nunca antes.
+            let planProPaletas = false;
+            let planPaletasResuelto = false;
             const NOMBRES_PALETA = {
                 'blush': 'Blush Atelier',
                 'salvia': 'Salvia Studio',
@@ -14042,6 +14060,7 @@
 
             function paletaHabilitada(id) {
                 if (!esPaletaPremium(id)) return true;
+                if (planProPaletas) return true;
                 if (paletasConcedidas.has(id)) return true;
                 const trial = leerTrial();
                 return !!(trial && trial.vigente);
@@ -14056,17 +14075,18 @@
 
                     const chip = boton.querySelector('[data-chip]');
                     const concedida = paletasConcedidas.has(id);
-                    const habilitada = concedida || (trial && trial.vigente);
+                    const habilitada = planProPaletas || concedida || (trial && trial.vigente);
 
                     boton.classList.toggle('paleta-bloqueada', !habilitada);
-                    boton.classList.toggle('paleta-trial-activa', !!(trial && trial.vigente && !concedida));
+                    boton.classList.toggle('paleta-trial-activa', !!(trial && trial.vigente && !concedida && !planProPaletas));
                     if (habilitada) boton.removeAttribute('aria-disabled');
                     else boton.setAttribute('aria-disabled', 'true');
 
                     if (!chip) return;
-                    if (concedida) {
+                    if (planProPaletas || concedida) {
                         chip.classList.add('oculto');
                         chip.textContent = '';
+                        chip.removeAttribute('title');
                         return;
                     }
                     chip.classList.remove('oculto', 'trial', 'vencida');
@@ -14096,24 +14116,19 @@
 
             async function cargarPaletasDesbloqueadas() {
                 if (!supabase || !contexto.salonId) return;
+                planProPaletas = !esPlanGratis();
+                planPaletasResuelto = true;
                 try {
                     const res = await supabase.rpc('obtener_mis_paletas');
                     if (res.error) throw res.error;
                     aplicarPaletasDesbloqueadas(res.data);
-
-                    // Ya sabemos qué concedió el SuperAdmin: si la paleta activa
-                    // es premium y no está habilitada, se revierte (cierra el
-                    // atajo de escribir el id a mano en localStorage).
-                    const actual = paletaActual();
-                    refrescarCandados();
-                    if (esPaletaPremium(actual) && !paletaHabilitada(actual)) {
-                        try { localStorage.setItem(CLAVE_PALETA, 'blush'); } catch (error) { /* noop */ }
-                        aplicarPaleta('blush');
-                    }
                 } catch (error) {
-                    // Si i90 todavía no está aplicado, la app sigue con los candados.
+                    // Si i90 todavía no está aplicado, seguimos con los candados
+                    // del plan (Pro igual queda libre).
                     console.warn('I90 · no se pudieron leer las paletas desbloqueadas:', error);
                 }
+                refrescarCandados();
+                resolverPaletaAlInicio();
             }
 
             function paletaActual() {
@@ -14197,28 +14212,30 @@
                 });
             });
 
-            // Al arrancar: si la paleta guardada es premium y ya no está
-            // habilitada (trial vencido o revocado), volver a blush y avisar una vez.
-            (function resolverPaletaAlInicio() {
+            // Se ejecuta recién cuando el plan efectivo y las concesiones ya
+            // están cargados. En Pro/Fundador no revierte nada.
+            function resolverPaletaAlInicio() {
                 const actual = paletaActual();
                 refrescarCandados();
+                if (!planPaletasResuelto || planProPaletas) return;
                 if (!esPaletaPremium(actual)) return;
-                // Las concedidas por el SuperAdmin se resuelven después del login;
-                // hasta entonces sólo se revierte si hubo trial y venció.
+                if (paletasConcedidas.has(actual)) return;
                 const trial = leerTrial();
                 if (trial && trial.vigente) return;
-                if (!trial) return;                       // nunca probó: no tocar
                 try { localStorage.setItem(CLAVE_PALETA, 'blush'); } catch (error) { /* noop */ }
                 aplicarPaleta('blush');
                 let avisado = null;
                 try { avisado = localStorage.getItem(CLAVE_TRIAL_AVISO); } catch (error) { /* noop */ }
                 if (!avisado) {
                     try { localStorage.setItem(CLAVE_TRIAL_AVISO, String(Date.now())); } catch (error) { /* noop */ }
+                    const mensaje = trial
+                        ? 'Tu prueba de paletas terminó. Volvimos a Blush Atelier.'
+                        : 'Esa paleta es de Plan Pro. Volvimos a Blush Atelier.';
                     setTimeout(function () {
-                        mostrarBanner('Tu prueba de paletas terminó. Volvimos a Blush Atelier.', 'ok', { duracion: 9000 });
+                        mostrarBanner(mensaje, 'ok', { duracion: 9000 });
                     }, 900);
                 }
-            })();
+            }
 
             aplicarPaleta(paletaActual());            // Initialize FullCalendar
             let calendar;
@@ -14835,6 +14852,9 @@
                     planVigente.venceEn = fila.vence_en || null;
                     // El plan efectivo manda: también para los límites de plan.
                     if (planVigente.plan) contexto.planId = planVigente.plan;
+                    planProPaletas = !esPlanGratis();
+                    planPaletasResuelto = true;
+                    refrescarCandados();
                 } catch (error) {
                     planVigente.disponible = false;
                     console.warn('I56 · no se pudo leer mi_plan_efectivo:', error && error.message);
@@ -14895,6 +14915,8 @@
             }
 
             function esPlanGratis() {
+                // Fundador siempre es Pro, aunque el plan efectivo venga raro.
+                if (contexto.esFundador === true) return false;
                 // I56: manda el plan efectivo; si la RPC no está, el guardado.
                 const plan = planVigente.plan || contexto.planId || 'gratis';
                 return plan === 'gratis';
@@ -15032,7 +15054,39 @@
                         localStorage.setItem('eli_landing_tema:' + slug, tema);
                         localStorage.setItem('eli_landing_modo:' + slug, modo);
                     }
+                    if (contexto.salonId) {
+                        localStorage.setItem('eli_landing_tema:' + contexto.salonId, tema);
+                        localStorage.setItem('eli_landing_modo:' + contexto.salonId, modo);
+                    }
                 } catch (error) { /* modo privado */ }
+            }
+
+            function actualizarAccionesTemaPagina(tema, modo, temaGuardado, modoGuardado) {
+                const dirtyEl = document.getElementById('tema-pagina-dirty');
+                const abrir = document.getElementById('tema-pagina-abrir');
+                const dirty = tema !== temaGuardado || modo !== modoGuardado;
+                if (dirtyEl) {
+                    dirtyEl.textContent = dirty ? 'Cambios sin guardar' : 'Guardado';
+                    dirtyEl.classList.toggle('is-dirty', dirty);
+                }
+                if (!abrir) return;
+                const tieneLink = !!(contexto.slug || contexto.salonId);
+                if (tieneLink) {
+                    abrir.href = urlReservaSalon();
+                    abrir.target = '_blank';
+                    abrir.innerHTML = '<i class="fas fa-external-link-alt mr-2" aria-hidden="true"></i> Abrir página';
+                    abrir.classList.remove('hidden');
+                    abrir.removeAttribute('aria-disabled');
+                    abrir.title = dirty
+                        ? 'Abrí la página actual. Guardá el tema para publicar los cambios.'
+                        : 'Abrir la página pública de reservas';
+                } else {
+                    abrir.removeAttribute('href');
+                    abrir.removeAttribute('target');
+                    abrir.setAttribute('aria-disabled', 'true');
+                    abrir.title = 'Falta configurar el slug del salón para abrir la página pública';
+                    abrir.textContent = 'Falta link público';
+                }
             }
 
             function pintarTemaPagina() {
@@ -15073,6 +15127,8 @@
 
                     boton.addEventListener('click', function () {
                         if (bloqueado) {
+                            const estadoBloqueado = document.getElementById('tema-pagina-estado');
+                            if (estadoBloqueado) estadoBloqueado.textContent = 'Disponible con Plan Pro';
                             abrirModalPro('Temas de la página', 'El Plan Gratis usa el tema Libreta. Con GADU Control Pro desbloqueás los 12 temas de la página de reservas.');
                             return;
                         }
@@ -15101,6 +15157,7 @@
                 if (contexto.salonId && !paletaManual) {
                     aplicarTemaUnificado(temaActual, modoPaginaSeleccionado, false);
                 }
+                actualizarAccionesTemaPagina(temaActual, modoPaginaSeleccionado, temaGuardado, modoGuardado);
             }
 
             async function guardarTemaPagina() {
@@ -15115,36 +15172,65 @@
                 }
                 if (!temaPaginaValido(temaPaginaSeleccionado)) temaPaginaSeleccionado = 'libreta';
                 modoPaginaSeleccionado = modoPaginaValido(modoPaginaSeleccionado);
+                const estado = document.getElementById('tema-pagina-estado');
                 if (esPlanGratis() && temaPaginaSeleccionado !== 'libreta') {
+                    // Revertir la vista previa: no dejamos la app con un tema que
+                    // el plan Gratis no puede guardar.
+                    temaPaginaSeleccionado = temaPaginaValido(contexto.landingTema) ? contexto.landingTema : 'libreta';
+                    modoPaginaSeleccionado = modoPaginaValido(contexto.landingModo);
+                    pintarTemaPagina();
+                    const dirtyPlan = document.getElementById('tema-pagina-dirty');
+                    if (dirtyPlan) {
+                        dirtyPlan.textContent = 'Plan Gratis: Libreta';
+                        dirtyPlan.classList.remove('is-dirty');
+                    }
+                    if (estado) estado.textContent = 'Tema disponible con Plan Pro';
                     abrirModalPro('Temas de la página', 'El Plan Gratis usa el tema Libreta. Con GADU Control Pro desbloqueás los 12 temas.');
                     return;
                 }
 
                 const boton = document.getElementById('tema-pagina-guardar');
-                const estado = document.getElementById('tema-pagina-estado');
                 const textoBoton = boton ? boton.innerHTML : '';
                 guardandoTemaPagina = true;
                 if (boton) { boton.disabled = true; boton.innerHTML = 'Guardando…'; }
                 if (estado) estado.textContent = '';
 
                 try {
-                    const { error } = await supabase
+                    const { data, error } = await supabase
                         .from('salones')
                         .update({
                             landing_tema: temaPaginaSeleccionado,
                             landing_modo: modoPaginaSeleccionado
                         })
-                        .eq('id', contexto.salonId);
+                        .eq('id', contexto.salonId)
+                        .select('landing_tema, landing_modo')
+                        .single();
                     if (error) throw error;
+                    if (!data ||
+                        data.landing_tema !== temaPaginaSeleccionado ||
+                        data.landing_modo !== modoPaginaSeleccionado) {
+                        throw new Error('tema_no_persistido');
+                    }
 
-                    contexto.landingTema = temaPaginaSeleccionado;
-                    contexto.landingModo = modoPaginaSeleccionado;
+                    contexto.landingTema = data.landing_tema;
+                    contexto.landingModo = data.landing_modo;
                     // I112 · persistir la elección única (app + página)
                     aplicarTemaUnificado(temaPaginaSeleccionado, modoPaginaSeleccionado, true);
-                    if (estado) estado.textContent = 'Tema guardado ✓';
+                    pintarTemaPagina();
+                    if (estado) estado.textContent = 'Guardado ✓';
                     mostrarBanner('Tema actualizado en la app y en tu página.', 'ok');
                 } catch (error) {
                     console.error('No se pudo guardar el tema de la página:', error);
+                    // No dejar la app en un estado visual que no se persistió.
+                    temaPaginaSeleccionado = temaPaginaValido(contexto.landingTema) ? contexto.landingTema : 'libreta';
+                    modoPaginaSeleccionado = modoPaginaValido(contexto.landingModo);
+                    pintarTemaPagina();
+                    const dirtyError = document.getElementById('tema-pagina-dirty');
+                    if (dirtyError) {
+                        dirtyError.textContent = 'No se guardó';
+                        dirtyError.classList.add('is-dirty');
+                    }
+                    if (estado) estado.textContent = 'No se guardó';
                     const texto = String((error && (error.message || error.details)) || '');
                     if (/landing_tema|landing_modo|PGRST204|column/i.test(texto)) {
                         mostrarBanner('Falta aplicar la migración i110 en Supabase para guardar el tema.', 'error');
@@ -15532,7 +15618,7 @@
                 const slug = normalizarSlug(campo ? campo.value : '');
                 if (preview) {
                     preview.textContent = slug
-                        ? 'Tu link público: marketplace.html?slug=' + slug
+                        ? 'Tu link público de reservas: reservar.html?slug=' + slug
                         : 'Todavía no definiste el slug.';
                 }
                 pintarBotonMarketplace(slug);
@@ -15544,11 +15630,11 @@
                 if (!boton) return;
                 const limpio = String(slug || '').trim();
                 if (limpio) {
-                    boton.setAttribute('href', 'marketplace.html?slug=' + encodeURIComponent(limpio));
+                    boton.setAttribute('href', 'reservar.html?slug=' + encodeURIComponent(limpio));
                     boton.classList.remove('opacity-50', 'pointer-events-none');
                     boton.removeAttribute('aria-disabled');
                     boton.removeAttribute('tabindex');
-                    boton.title = 'Ver tu perfil público en GADU Turnos';
+                    boton.title = 'Abrir tu página pública para reservar turno';
                 } else {
                     boton.removeAttribute('href');
                     boton.classList.add('opacity-50', 'pointer-events-none');
@@ -15567,7 +15653,7 @@
                 e.preventDefault();
                 const slug = String((window.contexto && window.contexto.slug) || '').trim();
                 window.open(
-                    slug ? 'marketplace.html?slug=' + encodeURIComponent(slug) : 'marketplace.html',
+                    slug ? 'reservar.html?slug=' + encodeURIComponent(slug) : urlReservaSalon(),
                     '_blank',
                     'noopener'
                 );
@@ -15866,7 +15952,18 @@
 
                 const pie = nodoPerfil('div', 'vp-pie');
                 pie.appendChild(nodoPerfil('span', 'vp-rubro', datos.rubroTexto || 'Rubro sin elegir'));
-                pie.appendChild(nodoPerfil('span', 'vp-reservar', 'Reservar'));
+                if (contexto.slug || contexto.salonId) {
+                    const reservar = nodoPerfil('a', 'vp-reservar', 'Reservar');
+                    reservar.href = urlReservaSalon();
+                    reservar.target = '_blank';
+                    reservar.rel = 'noopener noreferrer';
+                    reservar.title = 'Abrir la página pública para sacar un turno';
+                    pie.appendChild(reservar);
+                } else {
+                    const sinLink = nodoPerfil('span', 'vp-reservar vp-reservar-off', 'Falta link');
+                    sinLink.title = 'Configurá y guardá el slug del salón para habilitar las reservas';
+                    pie.appendChild(sinLink);
+                }
                 cuerpo.appendChild(pie);
 
                 tarjeta.appendChild(cuerpo);
