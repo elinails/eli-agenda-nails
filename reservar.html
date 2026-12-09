@@ -466,7 +466,11 @@
         SLOTS_POR_HORA = {};
         select.textContent = '';
         select.disabled = true;
-        if (boton) boton.disabled = true;
+        select.setAttribute('aria-busy', 'true');
+        if (boton) {
+          boton.disabled = true;
+          boton.setAttribute('aria-busy', 'true');
+        }
 
         try {
           var respuesta = await fetchConTimeout(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_disponibilidad', {
@@ -505,12 +509,21 @@
             vacio.disabled = true;
             select.appendChild(vacio);
             select.disabled = false;
+            select.removeAttribute('aria-busy');
+            if (boton) {
+              boton.disabled = true;
+              boton.removeAttribute('aria-busy');
+            }
             return;
           }
 
           select.disabled = false;
+          select.removeAttribute('aria-busy');
           select.value = String(slots[0].hora || '').slice(0, 5);
-          if (boton) boton.disabled = false;
+          if (boton) {
+            boton.disabled = false;
+            boton.removeAttribute('aria-busy');
+          }
           mostrarError('');
         } catch (error) {
           if (token !== SLOTS_REQUEST) return;
@@ -520,6 +533,8 @@
           fallo.disabled = true;
           select.appendChild(fallo);
           select.disabled = false;
+          select.removeAttribute('aria-busy');
+          if (boton) boton.removeAttribute('aria-busy');
           mostrarError('No pudimos consultar los horarios disponibles. Probá de nuevo.', actualizarSlots);
         }
       }
@@ -732,6 +747,7 @@
         var boton = $('reserva-btn');
         ENVIANDO = true;
         boton.disabled = true;
+        boton.setAttribute('aria-busy', 'true');
         boton.textContent = 'Enviando…';
 
         try {
@@ -820,6 +836,7 @@
         } finally {
           ENVIANDO = false;
           boton.disabled = false;
+          boton.removeAttribute('aria-busy');
           boton.textContent = 'Solicitar turno';
         }
       }
@@ -836,6 +853,8 @@
           document.documentElement.getAttribute('data-landing-tema'),
           document.documentElement.getAttribute('data-landing-modo')
         );
+        var card = $('card');
+        if (card) card.setAttribute('aria-busy', 'true');
         var hoy = fechaLocalISO();
         $('reserva-fecha').min = hoy;
         $('reserva-fecha').value = hoy;
@@ -845,8 +864,10 @@
           ocultarErrorCarga();
           $('cargando').classList.add('oculto');
           $('contenido').classList.remove('oculto');
+          if (card) card.removeAttribute('aria-busy');
         } catch (error) {
           $('cargando').classList.add('oculto');
+          if (card) card.removeAttribute('aria-busy');
           var mensaje = (error && error.name === 'AbortError')
             ? 'La conexión tardó demasiado. Probá de nuevo.'
             : (error && error.message ? error.message : 'No pudimos cargar el salón.');

@@ -4790,6 +4790,7 @@
         .solicitud-nombre { font-weight: 600; font-size: 14px; }
         .solicitud-meta { margin-top: 2px; font-size: 12px; color: var(--ink-soft); }
         .solicitud-servicio { margin-top: 8px; font-size: 13px; }
+        .solicitud-amigo { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--gold-ink); font-size: 11px; font-weight: 600; }
         .solicitud-acciones { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
         .solicitud-acciones .btn-primary,
         .solicitud-acciones .btn-danger { width: auto; }
@@ -7724,6 +7725,7 @@
             }
 
             function clienteAmigoSolicitud(sol) {
+                if (sol && sol.cliente_amigo === true) return true;
                 const tel = String((sol && sol.cliente_telefono) || '').replace(/\D/g, '');
                 if (!tel) return false;
                 return (store.clientes || []).some(function (cliente) {
@@ -7790,7 +7792,7 @@
                         superior.appendChild(crearNodoSolicitud('div', 'setting-note', 'Atiende: ' + profesional));
                     }
                     if (clienteAmigoSolicitud(sol)) {
-                        superior.appendChild(crearNodoSolicitud('div', 'setting-note',
+                        superior.appendChild(crearNodoSolicitud('div', 'solicitud-amigo',
                             'Cliente amigo · la dueña decide si exime la seña'));
                     }
                     if (sol.requiere_sena) {
@@ -16109,18 +16111,32 @@
                 if (boton) { boton.disabled = true; boton.innerHTML = 'Guardando…'; }
                 if (estado) estado.textContent = '';
 
+                if (boton) boton.setAttribute('aria-busy', 'true');
                 try {
-                    let guardado = await supabase.from('salones').update(datos).eq('id', contexto.salonId);
+                    let guardado = await supabase
+                        .from('salones')
+                        .update(datos)
+                        .eq('id', contexto.salonId)
+                        .select('id, nombre, telefono_contacto, instagram, descripcion')
+                        .single();
                     // Compatibilidad con esquemas viejos: si falta alguna de las
                     // columnas nuevas, se guarda al menos el nombre.
                     if (guardado.error && esFaltaColumna(guardado.error)) {
-                        guardado = await supabase.from('salones').update({ nombre: nombre }).eq('id', contexto.salonId);
+                        guardado = await supabase
+                            .from('salones')
+                            .update({ nombre: nombre })
+                            .eq('id', contexto.salonId)
+                            .select('id, nombre')
+                            .single();
                     }
                     if (guardado.error && guardado.error.code === '23514') {
                         mostrarBanner('Revisá los datos del salón: teléfono, Instagram o frase corta no cumplen el formato.', 'error');
                         return;
                     }
                     if (guardado.error) throw guardado.error;
+                    if (!guardado.data || guardado.data.nombre !== nombre) {
+                        throw new Error('branding_no_persistido');
+                    }
 
                     contexto.nombreSalon = nombre;
                     contexto.telefono = telefono;
@@ -16134,14 +16150,20 @@
                     mostrarToast('Datos del salón actualizados.', 'ok');
                 } catch (error) {
                     console.error('No se pudieron guardar los datos del salón:', error);
-                    if (esPerfilIncompleto(error)) {
+                    if (/branding_no_persistido/.test(String(error && error.message))) {
+                        mostrarBanner('No se pudo confirmar el guardado del salón. Volvé a intentar.', 'error');
+                    } else if (esPerfilIncompleto(error)) {
                         mostrarBanner('No se pudo guardar: el perfil público del salón está incompleto. Contactá al soporte de GADU Turnos.', 'error');
                     } else {
                         mostrarBanner(mensajeError(error), 'error');
                     }
                 } finally {
                     guardandoBranding = false;
-                    if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
+                    if (boton) {
+                        boton.disabled = false;
+                        boton.innerHTML = textoBoton;
+                        boton.removeAttribute('aria-busy');
+                    }
                 }
             }
 
