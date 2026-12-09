@@ -2,9 +2,9 @@
 // Red primero; cache como respaldo. Precarga el shell para que la app abra
 // sin conexión y para no devolver nunca "undefined" en respondWith (iOS muestra
 // "no se puede abrir la página" en ese caso).
-// GADU v20: disponibilidad por profesional, seña y temas de la página.
+// GADU v22: instrucciones de seña, resumen de solicitud y reintentos.
 // Subir esta constante cada vez que cambie el shell.
-const CACHE = 'gadu-turnos-v21';
+const CACHE = 'gadu-turnos-v22';
 const SHELL = [
     './',
     'index.html',

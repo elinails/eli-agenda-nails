@@ -5105,6 +5105,9 @@
         .sena-monto-fila { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
         .sena-monto-fila label { font-size: 12px; color: var(--ink-soft); }
         .sena-monto-fila input { max-width: 160px; min-height: 38px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+        .sena-instrucciones { display: grid; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--ink-soft); }
+        .sena-instrucciones em { font-style: normal; opacity: .8; }
+        .sena-instrucciones textarea { width: 100%; min-height: 72px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12.5px; resize: vertical; }
         .profesional-config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .profesional-config-grid .full { grid-column: 1 / -1; }
         .profesional-config-grid label { display: grid; gap: 4px; font-size: 12px; color: var(--ink-soft); }
@@ -6411,6 +6414,12 @@
                             <label for="sena-monto">Monto de la seña</label>
                             <input id="sena-monto" type="number" min="0" step="100" inputmode="decimal" value="0">
                         </div>
+                        <label class="sena-instrucciones" for="sena-instrucciones">
+                            <span>Instrucciones o alias para pagar la seña <em>(opcional)</em></span>
+                            <textarea id="sena-instrucciones" maxlength="500" rows="3"
+                                      placeholder="Ej: Alias: GADU.TURNOS · Enviá el comprobante por WhatsApp"></textarea>
+                        </label>
+                        <p class="setting-note">Se muestran en la página pública cuando la seña está activa. No se procesa ningún pago desde GADU.</p>
                         <div class="tema-pagina-barra">
                             <button type="button" id="sena-guardar" class="btn-secondary px-4 py-2.5 rounded-lg font-medium text-sm">Guardar seña</button>
                             <span id="sena-estado" class="setting-note" role="status" aria-live="polite"></span>
@@ -7273,7 +7282,7 @@
             const CLAVES = ['turnos', 'clientes', 'servicios', 'gastos', 'deudas', 'pagos_deudas', 'miembros'];
 
             // I39 · contexto multi-tenant. Vive SOLO en memoria (nunca en localStorage).
-            const contexto = { salonId: null, rol: null, userId: null, email: null, nombreSalon: '', logoUrl: '', telefono: '', instagram: '', descripcion: '', rubro: '', bio: '', fotoPortadaUrl: '', slug: '', publicado: false, direccion: '', landingTema: 'libreta', landingModo: 'dia', senaActiva: false, senaMonto: 0, esFundador: false };
+            const contexto = { salonId: null, rol: null, userId: null, email: null, nombreSalon: '', logoUrl: '', telefono: '', instagram: '', descripcion: '', rubro: '', bio: '', fotoPortadaUrl: '', slug: '', publicado: false, direccion: '', landingTema: 'libreta', landingModo: 'dia', senaActiva: false, senaMonto: 0, senaInstrucciones: '', esFundador: false };
 
             // GADU Turnos · funciones retiradas de la experiencia.
             // El código de datos históricos se conserva; estas banderas solo
@@ -7349,6 +7358,7 @@
                 contexto.landingModo = 'dia';
                 contexto.senaActiva = false;
                 contexto.senaMonto = 0;
+                contexto.senaInstrucciones = '';
                 contexto.esFundador = false;
                 temaPaginaSeleccionado = null;
                 modoPaginaSeleccionado = null;
@@ -7391,11 +7401,19 @@
                     const CAMPOS_I69 = CAMPOS_I62 + ', direccion';
                     const CAMPOS_I110 = CAMPOS_I69 + ', landing_tema, landing_modo';
                     const CAMPOS_I111 = CAMPOS_I110 + ', sena_online_activa, sena_online_monto, es_fundador';
+                    const CAMPOS_I114 = CAMPOS_I111 + ', sena_online_instrucciones';
                     let consultaSalon = await supabase
                         .from('salones')
-                        .select(CAMPOS_I111)
+                        .select(CAMPOS_I114)
                         .eq('id', contexto.salonId)
                         .limit(1);
+                    if (consultaSalon.error) {
+                        consultaSalon = await supabase
+                            .from('salones')
+                            .select(CAMPOS_I111)
+                            .eq('id', contexto.salonId)
+                            .limit(1);
+                    }
                     if (consultaSalon.error) {
                         consultaSalon = await supabase
                             .from('salones')
@@ -7455,6 +7473,7 @@
                         contexto.landingModo = salon.landing_modo === 'noche' ? 'noche' : 'dia';
                         contexto.senaActiva = salon.sena_online_activa === true;
                         contexto.senaMonto = Number(salon.sena_online_monto) || 0;
+                        contexto.senaInstrucciones = String(salon.sena_online_instrucciones || '').trim();
                         contexto.esFundador = salon.es_fundador === true;
                     }
                 } catch (error) { /* sin salon visible: queda el logo por defecto */ }
@@ -15262,11 +15281,13 @@
             function pintarSenaConfig() {
                 const activa = document.getElementById('sena-activa');
                 const monto = document.getElementById('sena-monto');
+                const instrucciones = document.getElementById('sena-instrucciones');
                 const estado = document.getElementById('sena-estado');
                 if (!activa || !monto) return;
                 activa.checked = contexto.senaActiva === true;
                 monto.value = String(Number(contexto.senaMonto) || 0);
                 monto.disabled = !activa.checked;
+                if (instrucciones) instrucciones.value = contexto.senaInstrucciones || '';
                 if (estado) estado.textContent = '';
             }
 
@@ -15281,26 +15302,29 @@
                 }
                 const activa = !!(document.getElementById('sena-activa') || {}).checked;
                 const monto = Math.max(0, Math.round(Number((document.getElementById('sena-monto') || {}).value) || 0));
+                const instrucciones = String((document.getElementById('sena-instrucciones') || {}).value || '').trim().slice(0, 500);
                 const boton = document.getElementById('sena-guardar');
                 const estado = document.getElementById('sena-estado');
                 const textoBoton = boton ? boton.innerHTML : '';
                 if (boton) { boton.disabled = true; boton.innerHTML = 'Guardando…'; }
                 if (estado) estado.textContent = '';
                 try {
-                    const { error } = await supabase.rpc('gadu_guardar_sena_config', {
+                    const { error } = await supabase.rpc('gadu_guardar_sena_config_v2', {
                         p_salon_id: contexto.salonId,
                         p_activa: activa,
-                        p_monto: monto
+                        p_monto: monto,
+                        p_instrucciones: instrucciones
                     });
                     if (error) throw error;
                     contexto.senaActiva = activa;
                     contexto.senaMonto = monto;
+                    contexto.senaInstrucciones = instrucciones;
                     pintarSenaConfig();
                     if (estado) estado.textContent = 'Guardado ✓';
                     mostrarBanner('Configuración de seña actualizada.', 'ok');
                 } catch (error) {
                     console.error('No se pudo guardar la seña:', error);
-                    mostrarBanner('No se pudo guardar la seña. Verificá que la migración i111 esté aplicada.', 'error');
+                    mostrarBanner('No se pudo guardar la seña. Verificá que la migración i114 esté aplicada.', 'error');
                 } finally {
                     if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
                 }

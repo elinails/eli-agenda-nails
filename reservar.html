@@ -76,6 +76,24 @@
       line-height: 1.45;
     }
     .sena-nota strong { color: var(--gold-ink); }
+    .sena-nota { white-space: pre-line; }
+    .reintentar { margin-top: 10px; }
+    .exito-resumen {
+      margin: 0 auto 16px;
+      max-width: 430px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .exito-resumen.oculto, .exito-instrucciones.oculto { display: none; }
+    .exito-fila { display: grid; grid-template-columns: 110px 1fr; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+    .exito-fila:last-child { border-bottom: 0; }
+    .exito-fila span:first-child { color: var(--ink-soft); }
+    .exito-fila span:last-child { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+    .exito-instrucciones { margin: 0 auto 16px; max-width: 430px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 12.5px; line-height: 1.45; white-space: pre-line; text-align: left; }
+    .exito-instrucciones strong { display: block; margin-bottom: 4px; color: var(--gold-ink); }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .campo { display: grid; gap: 6px; }
     .campo.full { grid-column: 1 / -1; }
@@ -139,6 +157,7 @@
       <div id="cargando" class="estado">Cargando el salón…</div>
 
       <div id="error" class="alerta error oculto" role="alert"></div>
+      <button type="button" id="error-retry" class="btn reintentar oculto">Reintentar</button>
 
       <div id="contenido" class="oculto">
         <div class="salon-cab">
@@ -182,13 +201,16 @@
           </div>
           <p id="sena-nota" class="sena-nota oculto"></p>
           <div id="form-error" class="alerta error oculto" role="alert"></div>
+          <button type="button" id="slots-retry" class="btn-secondary reintentar oculto">Reintentar horarios</button>
           <button type="submit" id="reserva-btn" class="btn">Solicitar turno</button>
         </form>
       </div>
 
       <div id="exito" class="exito oculto">
         <h2>¡Solicitud enviada!</h2>
-        <p id="exito-detalle">El salón va a revisar tu pedido y te va a confirmar por WhatsApp. No necesitás cuenta.</p>
+        <p id="exito-detalle">El salón va a revisar tu pedido. No necesitás cuenta.</p>
+        <div id="exito-resumen" class="exito-resumen oculto"></div>
+        <div id="exito-instrucciones" class="exito-instrucciones oculto"></div>
         <a id="exito-wa" class="btn exito-wa oculto" href="#" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
         <button type="button" id="otra-btn" class="btn">Reservar otro turno</button>
       </div>
@@ -205,6 +227,7 @@
       var SUPABASE_KEY = 'sb_publishable_Y32sTccT1KPn_rKSgCzpOw_1F3RZvK1';
       var SALON = null;
       var ENVIANDO = false;
+      var REINTENTAR = null;
       var TZ_RESERVA = 'America/Argentina/Buenos_Aires';
       var TIMEOUT_MS = 9000;
       var TEMAS_LANDING = ['libreta', 'noir', 'tinta', 'rose', 'bosque', 'pizarra', 'cobalto', 'lavanda', 'violeta', 'durazno', 'fucsia', 'turquesa'];
@@ -239,10 +262,31 @@
         if (meta && /^#[0-9a-f]{6}$/i.test(paper)) meta.setAttribute('content', paper);
       }
 
-      function mostrarError(texto) {
+      function mostrarError(texto, reintentar) {
         var caja = $('form-error');
         caja.textContent = texto || '';
         caja.classList.toggle('oculto', !texto);
+        REINTENTAR = texto && typeof reintentar === 'function' ? reintentar : null;
+        var boton = $('slots-retry');
+        if (boton) boton.classList.toggle('oculto', !REINTENTAR);
+      }
+
+      function mostrarErrorCarga(texto, reintentar) {
+        var caja = $('error');
+        if (!caja) return;
+        caja.textContent = texto || 'No pudimos cargar el salón.';
+        caja.classList.remove('oculto');
+        REINTENTAR = typeof reintentar === 'function' ? reintentar : null;
+        var boton = $('error-retry');
+        if (boton) boton.classList.toggle('oculto', !REINTENTAR);
+      }
+
+      function ocultarErrorCarga() {
+        var caja = $('error');
+        if (caja) { caja.textContent = ''; caja.classList.add('oculto'); }
+        var boton = $('error-retry');
+        if (boton) boton.classList.add('oculto');
+        if (REINTENTAR) REINTENTAR = null;
       }
 
       function fechaLocalISO() {
@@ -389,7 +433,11 @@
         if (!nota) return;
         if (SALON && SALON.requiere_sena && Number(SALON.sena_monto) > 0) {
           var monto = Number(SALON.sena_monto) || 0;
-          nota.textContent = 'Este salón pide una seña de $' + monto.toLocaleString('es-AR') + ' para confirmar la reserva. La seña se coordina con el salón.';
+          var instrucciones = String(SALON.sena_instrucciones || '').trim();
+          nota.textContent = 'Este salón pide una seña de $' + monto.toLocaleString('es-AR') + ' para confirmar la reserva.' +
+            (instrucciones
+              ? '\n' + instrucciones
+              : '\nLa seña se coordina con el salón.');
           nota.classList.remove('oculto');
         } else {
           nota.textContent = '';
@@ -472,7 +520,7 @@
           fallo.disabled = true;
           select.appendChild(fallo);
           select.disabled = false;
-          mostrarError('No pudimos consultar los horarios disponibles. Probá de nuevo.');
+          mostrarError('No pudimos consultar los horarios disponibles. Probá de nuevo.', actualizarSlots);
         }
       }
 
@@ -608,6 +656,48 @@
         return 'No pudimos enviar la solicitud. Probá de nuevo.';
       }
 
+      function pintarResumenSolicitud(resumen) {
+        const cont = $('exito-resumen');
+        const instruccionesEl = $('exito-instrucciones');
+        if (!cont) return;
+        cont.textContent = '';
+        const filas = [
+          ['Salón', resumen.salon],
+          ['Servicio', resumen.servicio],
+          ['Profesional', resumen.profesional],
+          ['Fecha y hora', resumen.fecha + ' · ' + resumen.hora],
+          ['Estado', 'Pendiente de confirmación'],
+          ['Seña', resumen.sena]
+        ];
+        filas.forEach(function (fila) {
+          const row = document.createElement('div');
+          row.className = 'exito-fila';
+          const k = document.createElement('span');
+          k.textContent = fila[0];
+          const v = document.createElement('span');
+          v.textContent = fila[1];
+          row.appendChild(k);
+          row.appendChild(v);
+          cont.appendChild(row);
+        });
+        cont.classList.remove('oculto');
+
+        if (instruccionesEl) {
+          const texto = String(resumen.instrucciones || '').trim();
+          if (resumen.requiereSena && texto) {
+            instruccionesEl.textContent = '';
+            const titulo = document.createElement('strong');
+            titulo.textContent = 'Instrucciones para la seña';
+            instruccionesEl.appendChild(titulo);
+            instruccionesEl.appendChild(document.createTextNode(texto));
+            instruccionesEl.classList.remove('oculto');
+          } else {
+            instruccionesEl.textContent = '';
+            instruccionesEl.classList.add('oculto');
+          }
+        }
+      }
+
       async function enviar(evento) {
         evento.preventDefault();
         if (ENVIANDO || !SALON) return;
@@ -618,6 +708,10 @@
         var fecha = String($('reserva-fecha').value || '');
         var hora = String($('reserva-hora').value || '');
         var servicio = String($('reserva-servicio').value || '');
+        var servicioSelect = $('reserva-servicio');
+        var servicioNombre = servicioSelect && servicioSelect.selectedIndex >= 0
+          ? String(servicioSelect.options[servicioSelect.selectedIndex].textContent || '')
+          : '';
         if (!nombre || !telefono || !fecha || !hora || !servicio) {
           mostrarError('Completá nombre, WhatsApp, fecha, hora y servicio.');
           return;
@@ -665,23 +759,52 @@
           }
 
           var profesionalFinal = profesionalPorId(datos.profesional_id) || profesional;
-          var nombreProfesional = profesionalFinal ? ' con ' + etiquetaProfesional(profesionalFinal) : '';
-          var detalleExito = $('exito-detalle');
-          var enlaceWa = $('exito-wa');
-          if (detalleExito) {
-            detalleExito.textContent = datos.requiere_sena
-              ? 'Solicitud enviada' + nombreProfesional + '. El salón te va a confirmar y coordinar la seña de $' + (Number(datos.sena_monto) || 0).toLocaleString('es-AR') + '.'
-              : 'Solicitud enviada' + nombreProfesional + '. El salón te va a confirmar por WhatsApp. No necesitás cuenta.';
-          }
-
+          var etiquetaFinal = profesionalFinal ? etiquetaProfesional(profesionalFinal) : 'Profesional';
+          var nombreProfesional = ' con ' + etiquetaFinal;
+          var requiereSena = datos.requiere_sena === true;
+          var montoSena = Number(datos.sena_monto) || 0;
+          var instruccionesSena = String(SALON.sena_instrucciones || '').trim();
           var telefonoContacto = profesionalFinal && profesionalFinal.telefono
             ? profesionalFinal.telefono
             : (SALON.telefono || '');
           var digitos = String(telefonoContacto || '').replace(/\D/g, '');
+          var tieneWhatsApp = !!digitos;
+
+          var detalleExito = $('exito-detalle');
+          if (detalleExito) {
+            var texto = 'Solicitud enviada' + nombreProfesional + '. Quedó pendiente de confirmación.';
+            if (requiereSena) {
+              texto += ' La seña es de $' + montoSena.toLocaleString('es-AR') + '.';
+              texto += instruccionesSena
+                ? ' Las instrucciones para pagarla están en el resumen.'
+                : ' El salón coordinará el pago con vos.';
+            }
+            texto += tieneWhatsApp
+              ? ' El salón o el profesional te va a confirmar por WhatsApp.'
+              : ' No hay un WhatsApp público configurado; el salón verá tu solicitud en su panel.';
+            detalleExito.textContent = texto;
+          }
+
+          pintarResumenSolicitud({
+            salon: SALON.nombre || 'Salón',
+            servicio: servicioNombre || 'Servicio',
+            profesional: etiquetaFinal,
+            fecha: fecha,
+            hora: hora,
+            sena: requiereSena ? 'Sí · $' + montoSena.toLocaleString('es-AR') + ' · pendiente' : 'No',
+            requiereSena: requiereSena,
+            instrucciones: instruccionesSena
+          });
+
+          var enlaceWa = $('exito-wa');
           if (enlaceWa) {
-            if (digitos) {
+            if (tieneWhatsApp) {
               var mensaje = 'Hola, soy ' + nombre + '. Envié una solicitud de turno para ' +
-                (SALON.nombre || 'el salón') + ' el ' + fecha + ' a las ' + hora + '.';
+                (SALON.nombre || 'el salón') + ' el ' + fecha + ' a las ' + hora +
+                ' (' + (servicioNombre || 'servicio') + ', ' + etiquetaFinal + ').';
+              if (requiereSena) {
+                mensaje += ' Quiero coordinar la seña de $' + montoSena.toLocaleString('es-AR') + '.';
+              }
               enlaceWa.href = 'https://wa.me/' + digitos + '?text=' + encodeURIComponent(mensaje);
               enlaceWa.classList.remove('oculto');
             } else {
@@ -701,6 +824,13 @@
         }
       }
 
+      function reintentarCarga() {
+        ocultarErrorCarga();
+        $('cargando').classList.remove('oculto');
+        $('contenido').classList.add('oculto');
+        iniciar();
+      }
+
       async function iniciar() {
         aplicarTemaLanding(
           document.documentElement.getAttribute('data-landing-tema'),
@@ -712,15 +842,15 @@
         actualizarSlots();
         try {
           await cargar();
+          ocultarErrorCarga();
           $('cargando').classList.add('oculto');
           $('contenido').classList.remove('oculto');
         } catch (error) {
           $('cargando').classList.add('oculto');
-          var caja = $('error');
-          caja.textContent = (error && error.name === 'AbortError')
+          var mensaje = (error && error.name === 'AbortError')
             ? 'La conexión tardó demasiado. Probá de nuevo.'
-            : (error.message || 'No pudimos cargar el salón.');
-          caja.classList.remove('oculto');
+            : (error && error.message ? error.message : 'No pudimos cargar el salón.');
+          mostrarErrorCarga(mensaje, reintentarCarga);
         }
       }
 
@@ -728,6 +858,10 @@
       $('otra-btn').addEventListener('click', function () {
         $('exito').classList.add('oculto');
         $('exito-wa').classList.add('oculto');
+        $('exito-resumen').classList.add('oculto');
+        $('exito-resumen').textContent = '';
+        $('exito-instrucciones').classList.add('oculto');
+        $('exito-instrucciones').textContent = '';
         $('contenido').classList.remove('oculto');
         $('reserva-form').reset();
         pintarProfesionales();
@@ -743,6 +877,12 @@
       $('reserva-profesional').addEventListener('change', function () {
         pintarServiciosDisponibles();
         actualizarSlots();
+      });
+      $('error-retry').addEventListener('click', function () {
+        if (typeof REINTENTAR === 'function') REINTENTAR();
+      });
+      $('slots-retry').addEventListener('click', function () {
+        if (typeof REINTENTAR === 'function') REINTENTAR();
       });
       iniciar();
     })();
