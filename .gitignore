@@ -24,3 +24,6 @@ _qa_*
 # I71 · seeds de QA: contienen emails y contraseñas de prueba en texto plano.
 # Se corren localmente contra un proyecto de prueba, nunca se commitean.
 supabase/seed/
+
+# Auditoría local: puede contener tokens, capturas, artefactos con secretos
+_audit/
