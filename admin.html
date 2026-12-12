@@ -22,6 +22,21 @@
 
             var modo = paleta === "mono-light" ? "light" : (paleta === "mono-dark" ? "dark" : tema);
             document.documentElement.setAttribute("data-modo", modo);
+
+            // Anti-parpadeo del login: si hay una sesion de Supabase persistida,
+            // mostramos "Comprobando sesion..." hasta que arrancar() resuelva.
+            // El setTimeout es una red de seguridad si el script principal falla.
+            try {
+                var haySesion = false;
+                for (var i = 0; i < localStorage.length; i++) {
+                    var clave = localStorage.key(i);
+                    if (clave && clave.indexOf("sb-") === 0 && /-auth-token$/.test(clave)) { haySesion = true; break; }
+                }
+                if (haySesion) {
+                    document.documentElement.classList.add("auth-check");
+                    setTimeout(function () { document.documentElement.classList.remove("auth-check"); }, 12000);
+                }
+            } catch (error) { /* modo privado */ }
         })();
 
         // El toggle del menu lateral vive en el script principal (abajo):
@@ -1469,9 +1484,20 @@
             .operaciones-fila { flex-direction: column; align-items: stretch; }
             .adopcion-fila { grid-template-columns: 104px 1fr 44px; }
         }
+
+        /* Anti-parpadeo de sesion: tapa el login mientras arrancar() comprueba
+           la sesion persistida. Se retira al mostrar cualquier vista. */
+        .auth-check {
+            position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60;
+            display: none; align-items: center; justify-content: center;
+            background: var(--paper); color: var(--ink-soft);
+            font-size: 14px; letter-spacing: .01em;
+        }
+        html.auth-check .auth-check { display: flex; }
     </style>
 </head>
 <body>
+<div id="auth-check" class="auth-check" role="status" aria-live="polite">Comprobando sesión…</div>
 <script>
     // Antes del login: conserva el contexto para que sobreviva a la autenticación.
     (function () {
@@ -2601,6 +2627,7 @@
         function $(id) { return document.getElementById(id); }
 
         function mostrarErrorInicio(mensaje) {
+            document.documentElement.classList.remove('auth-check');
             var el = $('login-alerta');
             if (el) { el.textContent = mensaje || ''; el.className = 'alerta error'; }
             ['vista-2fa', 'app'].forEach(function (v) {
@@ -2626,6 +2653,43 @@
         var factorPendiente = null;
         var usuarioActual = null;
         var adminEmail = '';
+
+        // 2FA - ventana de 24 h: tras verificar el autenticador no lo pedimos
+        // de nuevo en este navegador durante 24 h. Solo guardamos user_id y la
+        // marca de tiempo: nunca tokens, contrasenas, codigos TOTP ni secretos.
+        var DOSFA_VIGENCIA_MS = 24 * 60 * 60 * 1000;
+        var DOSFA_CLAVE = 'eli_admin_2fa_ok';
+
+        function dosFaVigente(uid) {
+            if (!uid) return false;
+            try {
+                var crudo = localStorage.getItem(DOSFA_CLAVE);
+                if (!crudo) return false;
+                var dato = JSON.parse(crudo);
+                if (!dato || dato.uid !== uid || typeof dato.ts !== 'number') {
+                    localStorage.removeItem(DOSFA_CLAVE);
+                    return false;
+                }
+                if (Date.now() - dato.ts >= DOSFA_VIGENCIA_MS) {
+                    localStorage.removeItem(DOSFA_CLAVE);
+                    return false;
+                }
+                return true;
+            } catch (error) {
+                try { localStorage.removeItem(DOSFA_CLAVE); } catch (e) { /* modo privado */ }
+                return false;
+            }
+        }
+
+        function marcarDosFa(uid) {
+            if (!uid) return;
+            try { localStorage.setItem(DOSFA_CLAVE, JSON.stringify({ uid: uid, ts: Date.now() })); } catch (error) { /* modo privado */ }
+        }
+
+        function limpiarDosFa() {
+            try { localStorage.removeItem(DOSFA_CLAVE); } catch (error) { /* modo privado */ }
+        }
+
         var salones = [];
         var planesDisponibles = true;
         var perfilDisponible = true;
@@ -2648,6 +2712,7 @@
 
         // â”€â”€ utilidades â”€â”€
         function mostrar(nombre) {
+            document.documentElement.classList.remove('auth-check');
             ['vista-login', 'vista-2fa', 'app'].forEach(function (v) {
                 var el = $(v);
                 if (el) el.classList.toggle('oculto', v !== nombre);
@@ -3143,6 +3208,10 @@
                     return false;
                 }
 
+                // Ventana de 24 h: si ya verificamos el autenticador en este
+                // navegador para este usuario, no lo pedimos de nuevo.
+                if (dosFaVigente(usuarioActual && usuarioActual.id)) return true;
+
                 var aal = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
                 if (aal && aal.error) throw aal.error;
                 var nivel = aal && aal.data ? aal.data.currentLevel : 'aal1';
@@ -3210,6 +3279,7 @@
             ocupado(boton, 'Verificando…');
             try {
                 await verificarCodigo(codigo);
+                if (usuarioActual && usuarioActual.id) marcarDosFa(usuarioActual.id);
                 factorPendiente = null;
                 await continuar();
             } catch (error) {
@@ -3228,7 +3298,9 @@
 
         $('dosfa-salir').addEventListener('click', async function () {
             if (supabase) await supabase.auth.signOut();
+            limpiarDosFa();
             factorPendiente = null;
+            usuarioActual = null;
             mostrar('vista-login');
         });
 
@@ -3266,6 +3338,7 @@
 
         $('salir-btn').addEventListener('click', async function () {
             if (supabase) await supabase.auth.signOut();
+            limpiarDosFa();
             factorPendiente = null;
             usuarioActual = null;
             salones = [];
@@ -7058,6 +7131,7 @@
         if (supabase) {
             supabase.auth.onAuthStateChange(function (evento) {
                 if (evento === 'SIGNED_OUT') {
+                    limpiarDosFa();
                     usuarioActual = null;
                     mostrar('vista-login');
                 }
@@ -8907,6 +8981,9 @@
         }
 
         actualizarContadorAnuncio();
+
+        // Restaura la sesion persistida al recargar (login -> 2FA -> panel).
+        arrancar();
     })();
     </script>
     <script>
