@@ -732,6 +732,28 @@
         }
         .sidebar-pie { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--hairline); }
         .admin-email { font-size: 11.5px; color: var(--ink-subtle); word-break: break-all; padding: 0 10px; }
+        /* Aviso de llegada desde GADU Control (solo origen=control). */
+        .origen-aviso {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 0 0 14px;
+            padding: 10px 12px;
+            border: 1px solid var(--hairline);
+            border-radius: 10px;
+            background: var(--surface-2);
+            color: var(--ink-soft);
+            font-size: 12.5px;
+            line-height: 1.4;
+        }
+        .origen-aviso.oculto { display: none; }
+        .origen-aviso a {
+            color: var(--ink);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
 
         .app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
         .topbar {
@@ -1434,6 +1456,17 @@
     </style>
 </head>
 <body>
+<script>
+    // Antes del login: conserva el contexto para que sobreviva a la autenticación.
+    (function () {
+        try {
+            var params = new URLSearchParams(location.search);
+            if (params.get('origen') === 'control') {
+                sessionStorage.setItem('gadu_origen_control', '1');
+            }
+        } catch (error) { /* noop */ }
+    })();
+</script>
 
     <!-- 1 · LOGIN -->
     <section id="vista-login" class="acceso">
@@ -1562,6 +1595,10 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
                     Abrir la app
                 </a>
+                <a class="nav-item" href="https://gaducontrol.vercel.app/superadmin?origen=turnos" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
+                    GADU Control · SuperAdmin
+                </a>
                 <button type="button" id="salir-btn" class="nav-item" style="color:var(--danger)">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M16 17l5-5-5-5M21 12H9"/></svg>
                     Cerrar sesión
@@ -1640,6 +1677,10 @@
             </header>
 
             <main class="contenido">
+                <div id="origen-control-aviso" class="origen-aviso oculto" role="status">
+                    <span>Llegaste desde GADU Control.</span>
+                    <a href="https://gaducontrol.vercel.app/superadmin?origen=turnos">Volver al SuperAdmin de Control</a>
+                </div>
                 <div id="panel-alerta" class="alerta error oculto" role="alert" style="margin:0 0 14px"></div>
 
                 <!-- SALONES -->
@@ -8808,6 +8849,17 @@
 
         actualizarContadorAnuncio();
     })();
+    </script>
+    <script>
+        (function () {
+            var aviso = document.getElementById('origen-control-aviso');
+            if (!aviso) return;
+            var desdeControl = false;
+            try {
+                desdeControl = sessionStorage.getItem('gadu_origen_control') === '1';
+            } catch (error) { /* noop */ }
+            if (desdeControl) aviso.classList.remove('oculto');
+        })();
     </script>
 </body>
 </html>

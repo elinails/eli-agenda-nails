@@ -5229,6 +5229,28 @@
             background: linear-gradient(180deg, var(--surface), var(--surface-2));
         }
         .gadu-banner.hidden { display: none; }
+        /* Aviso de llegada desde GADU Control (solo origen=control). */
+        .origen-aviso {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--surface-2);
+            color: var(--ink-soft);
+            font-size: 12.5px;
+            line-height: 1.4;
+        }
+        .origen-aviso.hidden { display: none; }
+        .origen-aviso a {
+            color: var(--ink);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
         .gadu-banner-icono {
             display: inline-flex;
             align-items: center;
@@ -5524,6 +5546,11 @@
             <div class="container mx-auto px-4 py-6 max-w-6xl">
         <!-- Aviso de estado (errores de red / sincronizacion) -->
         <div id="app-banner" class="hidden mb-4 rounded-lg px-4 py-3 text-sm" role="alert"></div>
+
+        <div id="origen-control-aviso" class="origen-aviso hidden" role="status">
+            <span>Llegaste desde GADU Control.</span>
+            <a href="https://gaducontrol.vercel.app/inicio?origen=turnos">Volver a GADU Control</a>
+        </div>
 
         <!-- Header -->
         <header class="mb-6 flex items-start justify-between gap-4">
@@ -5926,7 +5953,7 @@
                         <strong>¿Necesitás más profesionales?</strong>
                         <span>Con GADU Control Pro sumás hasta 10 personas, Landing Web y Catálogo.</span>
                     </div>
-                    <a class="gadu-banner-cta" href="https://gaducontrol.vercel.app/inicio"
+                    <a class="gadu-banner-cta" href="https://gaducontrol.vercel.app/inicio?origen=turnos"
                        target="_blank" rel="noopener noreferrer">Conocer Pro</a>
                     <button type="button" id="gadu-banner-cerrar" class="gadu-banner-cerrar" aria-label="Ocultar este aviso">×</button>
                 </div>
@@ -7055,7 +7082,7 @@
             <div class="p-6">
                 <h3 class="text-xl font-bold" id="modal-pro-titulo">Plan Pro</h3>
                 <p class="setting-note mt-2" id="modal-pro-texto"></p>
-                <a id="modal-pro-action" class="btn-primary w-full py-2.5 rounded-lg font-medium mt-4 inline-flex items-center justify-center" href="https://gaducontrol.vercel.app/login?origen=turnos&amp;upgrade=pro" target="_blank" rel="noopener noreferrer">Ir a GADU Control</a>
+                <a id="modal-pro-action" class="btn-primary w-full py-2.5 rounded-lg font-medium mt-4 inline-flex items-center justify-center" href="https://gaducontrol.vercel.app/login?origen=turnos&amp;next=%2Fsuscripcion" target="_blank" rel="noopener noreferrer">Ir a GADU Control</a>
                 <button type="button" id="modal-pro-cerrar" class="btn-secondary w-full py-2.5 rounded-lg font-medium mt-2">Entendido</button>
             </div>
         </div>
@@ -14959,7 +14986,9 @@
                 const opcionesActuales = opciones || {};
                 url.searchParams.set('origen', 'turnos');
                 if (opcionesActuales.upgrade) {
-                    url.searchParams.set('upgrade', 'pro');
+                    // Control no lee `upgrade`: que aterrice en Mi suscripción
+                    // después del login, sin datos del salón ni tokens.
+                    url.searchParams.set('next', '/suscripcion');
                 } else {
                     const nombre = String(contexto.nombreSalon || '').trim();
                     const tel = String(contexto.telefono || '').trim();
@@ -15525,8 +15554,10 @@
                 const enSoporte = document.body.classList.contains('modo-soporte');
                 let descartado = false;
                 try { descartado = sessionStorage.getItem(CLAVE_BANNER_GADU) === '1'; } catch (error) { /* noop */ }
+                let desdeControl = false;
+                try { desdeControl = new URLSearchParams(location.search).get('origen') === 'control'; } catch (error) { /* noop */ }
                 const gratis = (typeof esGratis === 'boolean') ? esGratis : esPlanGratis();
-                const mostrar = !!planConocido && gratis && !enSoporte && !descartado;
+                const mostrar = !!planConocido && gratis && !enSoporte && !descartado && !desdeControl;
                 banner.classList.toggle('hidden', !mostrar);
             }
 
@@ -17974,6 +18005,19 @@
             // Sin min en los inputs: los turnos pasados son validos (registro de
             // caja) y el filtro debe poder consultar el historial.
         });
+    </script>
+    <script>
+        (function () {
+            // Aviso de contexto: solo `origen=control` de la allowlist.
+            var permitidos = ['turnos', 'control'];
+            var origen = null;
+            try {
+                origen = new URLSearchParams(location.search).get('origen');
+            } catch (error) { /* noop */ }
+            if (permitidos.indexOf(origen) === -1 || origen !== 'control') return;
+            var aviso = document.getElementById('origen-control-aviso');
+            if (aviso) aviso.classList.remove('hidden');
+        })();
     </script>
 </body>
 </html>
