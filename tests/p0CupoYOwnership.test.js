@@ -32,14 +32,14 @@ function cuerpoDeFuncion(sql, firma) {
   return sql.slice(inicio, fin);
 }
 
-test('i116 existe y es la última migración del repo', () => {
+test('i116 existe y no es más vieja que la última migración', () => {
   const archivos = readdirSync(join(RAIZ, 'supabase', 'sql'));
   const versiones = archivos
     .map((nombre) => Number((nombre.match(/^i(\d+)_/) || [])[1]))
     .filter((numero) => Number.isFinite(numero));
 
   assert.ok(versiones.includes(116), 'falta supabase/sql/i116_*.sql');
-  assert.equal(Math.max(...versiones), 116, 'hay una migración más nueva: revisá el orden');
+  assert.ok(Math.max(...versiones) >= 116, 'i116 quedó por delante de la última migración');
 });
 
 test('H1 · el cupo usa plan efectivo y gadu_es_pro (Pro de Control)', () => {

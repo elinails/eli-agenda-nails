@@ -6859,7 +6859,7 @@
                         <input id="profesional-color" type="color" value="#B08A4F">
                     </label>
                     <label>WhatsApp público
-                        <input id="profesional-telefono" type="tel" maxlength="32" placeholder="+54 9 11 ...">
+                        <input id="profesional-telefono" type="tel" maxlength="32" placeholder="+54 9 3547 ...">
                     </label>
                     <label class="sena-check" style="grid-column:1/-1">
                         <input type="checkbox" id="profesional-telefono-visible">
@@ -6871,8 +6871,16 @@
                     <p class="setting-note full" style="grid-column:1/-1">Si no seleccionás ninguno, el profesional atiende todos los servicios activos del salón.</p>
                 </div>
 
-                <p class="setting-label" style="margin-top:16px">Horario semanal</p>
-                <p class="setting-note">Si no configurás horarios, se usa 09:00–20:00.</p>
+                <p class="setting-label" style="margin-top:16px">
+                    <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                    Tornero · disponibilidad semanal
+                </p>
+                <p class="setting-note">Estos tramos son los que ve la clienta en la página de reservas: fuera de ellos no se ofrecen turnos. Si no configurás nada, se usa 09:00–20:00 todos los días.</p>
+                <div class="horario-presets" role="group" aria-label="Horarios rápidos" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px">
+                    <button type="button" class="btn-secondary px-3 py-2 rounded-lg text-sm" data-preset="semana">Lun–Vie 9–18 · Sáb 9–13</button>
+                    <button type="button" class="btn-secondary px-3 py-2 rounded-lg text-sm" data-preset="todo">Todos los días 9–20</button>
+                    <button type="button" class="btn-secondary px-3 py-2 rounded-lg text-sm" data-preset="limpiar">Desactivar todos</button>
+                </div>
                 <div id="profesional-horarios" class="horario-semana"></div>
 
                 <p class="setting-label" style="margin-top:16px">Bloqueo puntual</p>
@@ -16472,6 +16480,74 @@
                 actualizarBotonesQuitar(grupo);
             }
 
+            /**
+             * I117 · Presets del tornero: cargan la semana completa de una vez.
+             * La reserva pública sólo ofrece los tramos activos de esta grilla.
+             */
+            function aplicarPresetHorarios(tipo) {
+                const cont = document.getElementById('profesional-horarios');
+                if (!cont) return;
+                const planes = {
+                    semana: {
+                        1: { inicio: '09:00', fin: '18:00', activo: true },
+                        2: { inicio: '09:00', fin: '18:00', activo: true },
+                        3: { inicio: '09:00', fin: '18:00', activo: true },
+                        4: { inicio: '09:00', fin: '18:00', activo: true },
+                        5: { inicio: '09:00', fin: '18:00', activo: true },
+                        6: { inicio: '09:00', fin: '13:00', activo: true },
+                        0: { inicio: '09:00', fin: '18:00', activo: false }
+                    },
+                    todo: {
+                        1: { inicio: '09:00', fin: '20:00', activo: true },
+                        2: { inicio: '09:00', fin: '20:00', activo: true },
+                        3: { inicio: '09:00', fin: '20:00', activo: true },
+                        4: { inicio: '09:00', fin: '20:00', activo: true },
+                        5: { inicio: '09:00', fin: '20:00', activo: true },
+                        6: { inicio: '09:00', fin: '20:00', activo: true },
+                        0: { inicio: '09:00', fin: '20:00', activo: true }
+                    },
+                    limpiar: {
+                        1: { inicio: '09:00', fin: '18:00', activo: false },
+                        2: { inicio: '09:00', fin: '18:00', activo: false },
+                        3: { inicio: '09:00', fin: '18:00', activo: false },
+                        4: { inicio: '09:00', fin: '18:00', activo: false },
+                        5: { inicio: '09:00', fin: '18:00', activo: false },
+                        6: { inicio: '09:00', fin: '18:00', activo: false },
+                        0: { inicio: '09:00', fin: '18:00', activo: false }
+                    }
+                };
+                const plan = planes[tipo];
+                if (!plan) return;
+                cont.textContent = '';
+                [1, 2, 3, 4, 5, 6, 0].forEach(function (dia) {
+                    const grupo = document.createElement('div');
+                    grupo.className = 'horario-grupo';
+                    const cab = document.createElement('div');
+                    cab.className = 'horario-grupo-cab';
+                    const etiqueta = document.createElement('strong');
+                    etiqueta.textContent = DIAS_SEMANA[dia];
+                    cab.appendChild(etiqueta);
+                    const agregar = document.createElement('button');
+                    agregar.type = 'button';
+                    agregar.className = 'horario-agregar';
+                    agregar.textContent = '＋ Agregar tramo';
+                    agregar.addEventListener('click', function () { agregarTramoHorario(dia, grupo); });
+                    cab.appendChild(agregar);
+                    grupo.appendChild(cab);
+                    const conf = plan[dia];
+                    grupo.appendChild(crearFilaHorario(dia, {
+                        dia_semana: dia,
+                        hora_inicio: conf.inicio,
+                        hora_fin: conf.fin,
+                        activo: conf.activo
+                    }, grupo));
+                    actualizarBotonesQuitar(grupo);
+                    cont.appendChild(grupo);
+                });
+                const estado = document.getElementById('profesional-estado');
+                if (estado) estado.textContent = 'Preset aplicado. Guardá para publicarlo.';
+            }
+
             function pintarHorariosProfesional(horarios) {
                 const cont = document.getElementById('profesional-horarios');
                 if (!cont) return;
@@ -16788,6 +16864,12 @@
                 if (cerrar) cerrar.addEventListener('click', function () { cerrarModal(document.getElementById('profesional-modal')); });
                 const guardar = document.getElementById('profesional-guardar');
                 if (guardar) guardar.addEventListener('click', guardarProfesionalConfig);
+                const presets = document.querySelectorAll('#profesional-modal [data-preset]');
+                Array.prototype.forEach.call(presets, function (boton) {
+                    boton.addEventListener('click', function () {
+                        aplicarPresetHorarios(boton.getAttribute('data-preset'));
+                    });
+                });
                 const bloquear = document.getElementById('bloqueo-guardar');
                 if (bloquear) bloquear.addEventListener('click', guardarBloqueoProfesional);
                 const select = document.getElementById('historial-profesional-select');

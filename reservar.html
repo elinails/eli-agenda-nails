@@ -134,11 +134,28 @@
     .exito .exito-wa { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin-bottom: 10px; }
     .exito .exito-wa.oculto { display: none; }
     .pie { margin-top: 26px; text-align: center; color: var(--ink-soft); font-size: 12px; }
+    /* I117 · reserva rápida en pasos */
+    .pasos-intro { margin: 0 0 14px; color: var(--ink-soft); font-size: 14px; }
+    .paso { border-top: 1px solid var(--line); padding: 16px 0 6px; }
+    .paso:first-of-type { border-top: 0; padding-top: 0; }
+    .paso-titulo { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 0 0 10px; }
+    .paso-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid var(--line); background: transparent; color: inherit; border-radius: 999px; padding: 9px 14px; font-size: 14px; line-height: 1.25; cursor: pointer; text-align: left; }
+    .chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+    .chip small { display: block; font-size: 11px; font-weight: 400; opacity: .75; }
+    .chip.agotado { opacity: .45; }
+    .chip.agotado small { text-decoration: line-through; }
+    .aviso { margin: 10px 0 0; font-size: 13px; color: var(--ink-soft); }
+    .otro-dia { display: block; margin-top: 12px; font-size: 12px; color: var(--ink-soft); }
+    .otro-dia input { display: block; margin-top: 4px; }
+    .servicios .chip { border-radius: 12px; }
     @media (max-width: 540px) {
       .card { padding: 20px; }
       .form-grid { grid-template-columns: 1fr; }
       .salon-nombre { font-size: 25px; }
       .salon-cab { align-items: flex-start; }
+      .chip { padding: 10px 13px; }
     }
   </style>
 </head>
@@ -169,36 +186,51 @@
         </div>
         <p id="salon-bio" class="salon-bio"></p>
 
-        <h2 class="seccion-titulo">Servicios</h2>
-        <div id="servicios" class="servicios"></div>
+        <p class="pasos-intro">Elegí servicio, profesional y horario. Solo te pedimos nombre y WhatsApp.</p>
 
         <form id="reserva-form" novalidate>
-          <div class="form-grid">
-            <div class="campo">
-              <label for="cliente-nombre">Tu nombre</label>
-              <input id="cliente-nombre" name="nombre" type="text" maxlength="80" autocomplete="name" required>
-            </div>
-            <div class="campo">
-              <label for="cliente-telefono">Tu WhatsApp</label>
-              <input id="cliente-telefono" name="telefono" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" required placeholder="+54 9 11 ...">
-            </div>
-            <div class="campo">
-              <label for="reserva-fecha">Fecha</label>
+          <section class="paso" id="paso-servicio">
+            <h2 class="paso-titulo"><span class="paso-num">1</span> ¿Qué te vas a hacer?</h2>
+            <div id="servicios" class="chips" role="group" aria-label="Servicios"></div>
+            <select id="reserva-servicio" class="oculto" required></select>
+          </section>
+
+          <section class="paso" id="paso-profesional">
+            <h2 class="paso-titulo"><span class="paso-num">2</span> ¿Con quién?</h2>
+            <div id="profesionales-chips" class="chips" role="group" aria-label="Profesionales"></div>
+            <select id="reserva-profesional" class="oculto" required></select>
+          </section>
+
+          <section class="paso" id="paso-dia">
+            <h2 class="paso-titulo"><span class="paso-num">3</span> ¿Qué día?</h2>
+            <div id="dias-chips" class="chips" role="group" aria-label="Días disponibles"></div>
+            <p id="dias-estado" class="aviso oculto"></p>
+            <label class="otro-dia" for="reserva-fecha">Otro día
               <input id="reserva-fecha" name="fecha" type="date" required>
+            </label>
+          </section>
+
+          <section class="paso" id="paso-hora">
+            <h2 class="paso-titulo"><span class="paso-num">4</span> ¿A qué hora?</h2>
+            <div id="horas-chips" class="chips" role="group" aria-label="Horarios disponibles"></div>
+            <p id="sin-horarios" class="aviso oculto"></p>
+            <select id="reserva-hora" name="hora" class="oculto" required></select>
+          </section>
+
+          <section class="paso" id="paso-datos">
+            <h2 class="paso-titulo"><span class="paso-num">5</span> Tus datos</h2>
+            <div class="form-grid">
+              <div class="campo">
+                <label for="cliente-nombre">Tu nombre</label>
+                <input id="cliente-nombre" name="nombre" type="text" maxlength="80" autocomplete="name" required>
+              </div>
+              <div class="campo">
+                <label for="cliente-telefono">Tu WhatsApp</label>
+                <input id="cliente-telefono" name="telefono" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" required placeholder="+54 9 3547 123456">
+              </div>
             </div>
-            <div class="campo">
-              <label for="reserva-hora">Hora</label>
-              <select id="reserva-hora" name="hora" required></select>
-            </div>
-            <div class="campo full" id="campo-profesional">
-              <label for="reserva-profesional">Profesional</label>
-              <select id="reserva-profesional" name="profesional" required></select>
-            </div>
-            <div class="campo full">
-              <label for="reserva-servicio">Servicio</label>
-              <select id="reserva-servicio" name="servicio" required></select>
-            </div>
-          </div>
+          </section>
+
           <p id="sena-nota" class="sena-nota oculto"></p>
           <div id="form-error" class="alerta error oculto" role="alert"></div>
           <button type="button" id="slots-retry" class="btn-secondary reintentar oculto">Reintentar horarios</button>
@@ -332,6 +364,8 @@
       var SERVICIOS = [];
       var SLOTS_POR_HORA = {};
       var SLOTS_REQUEST = 0;
+      var DIAS_VISIBLES = 10;
+      var DIAS_REQUEST = 0;
 
       function profesionalPorId(id) {
         for (var i = 0; i < PROFESIONALES.length; i++) {
@@ -353,14 +387,16 @@
 
       function pintarProfesionales() {
         var select = $('reserva-profesional');
-        var campo = $('campo-profesional');
-        if (!select || !campo) return;
+        var cont = $('profesionales-chips');
+        var paso = $('paso-profesional');
+        if (!select) return;
 
         var lista = Array.isArray(SALON && SALON.profesionales) ? SALON.profesionales.slice() : [];
         PROFESIONALES = lista;
         PROFESIONAL_ETIQUETAS = {};
         select.textContent = '';
-        campo.classList.toggle('oculto', !lista.length || !SALON.multi_staff);
+        if (cont) cont.textContent = '';
+        if (paso) paso.classList.toggle('oculto', !lista.length || !SALON.multi_staff || lista.length === 1);
 
         if (!lista.length) {
           select.disabled = true;
@@ -373,6 +409,15 @@
           cualquiera.value = '__any__';
           cualquiera.textContent = 'Cualquiera disponible';
           select.appendChild(cualquiera);
+          if (cont) {
+            var chipAny = document.createElement('button');
+            chipAny.type = 'button';
+            chipAny.className = 'chip';
+            chipAny.dataset.id = '__any__';
+            chipAny.textContent = 'Cualquiera disponible';
+            chipAny.addEventListener('click', function () { elegirProfesional('__any__'); });
+            cont.appendChild(chipAny);
+          }
         }
 
         var conteoNombres = {};
@@ -393,9 +438,37 @@
           opt.value = String(prof.id);
           opt.textContent = etiqueta;
           select.appendChild(opt);
+          if (cont) {
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'chip';
+            chip.dataset.id = String(prof.id);
+            chip.textContent = etiqueta;
+            chip.addEventListener('click', function () { elegirProfesional(prof.id); });
+            cont.appendChild(chip);
+          }
         });
 
         if (!SALON.multi_staff || lista.length === 1) select.value = String(lista[0].id);
+        marcarChipsProfesional();
+      }
+
+      function elegirProfesional(id) {
+        var select = $('reserva-profesional');
+        if (!select) return;
+        select.value = String(id);
+        marcarChipsProfesional();
+        pintarServiciosDisponibles();
+        pintarDias();
+      }
+
+      function marcarChipsProfesional() {
+        var select = $('reserva-profesional');
+        var cont = $('profesionales-chips');
+        if (!select || !cont) return;
+        Array.prototype.forEach.call(cont.querySelectorAll('.chip'), function (chip) {
+          chip.setAttribute('aria-pressed', chip.dataset.id === String(select.value) ? 'true' : 'false');
+        });
       }
 
       function pintarServiciosDisponibles() {
@@ -412,20 +485,58 @@
         });
         if (!visibles.length) visibles = SERVICIOS.slice();
 
+        var caja = $('servicios');
         select.textContent = '';
+        if (caja) caja.textContent = '';
         visibles.forEach(function (s) {
           var opt = document.createElement('option');
           var precio = Number(s.precio) || 0;
+          var dur = Number(s.duracion) || 0;
           opt.value = String(s.id);
           opt.textContent = String(s.nombre || 'Servicio') +
             (precio > 0 ? ' · $' + precio.toLocaleString('es-AR') : '');
           select.appendChild(opt);
+
+          if (caja) {
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'chip';
+            chip.dataset.id = String(s.id);
+            chip.appendChild(document.createTextNode(String(s.nombre || 'Servicio')));
+            var detalle = [precio > 0 ? '$' + precio.toLocaleString('es-AR') : '',
+                           dur > 0 ? dur + ' min' : ''].filter(Boolean).join(' · ');
+            if (detalle) {
+              var small = document.createElement('small');
+              small.textContent = detalle;
+              chip.appendChild(small);
+            }
+            chip.addEventListener('click', function () { elegirServicio(this.dataset.id); });
+            caja.appendChild(chip);
+          }
         });
         if (actual && visibles.some(function (s) { return String(s.id) === String(actual); })) {
           select.value = actual;
         } else if (select.options.length) {
           select.selectedIndex = 0;
         }
+        marcarServicio();
+      }
+
+      function elegirServicio(id) {
+        var select = $('reserva-servicio');
+        if (!select) return;
+        select.value = String(id);
+        marcarServicio();
+        pintarDias();
+      }
+
+      function marcarServicio() {
+        var select = $('reserva-servicio');
+        var caja = $('servicios');
+        if (!select || !caja) return;
+        Array.prototype.forEach.call(caja.querySelectorAll('.chip'), function (chip) {
+          chip.setAttribute('aria-pressed', chip.dataset.id === String(select.value) ? 'true' : 'false');
+        });
       }
 
       function pintarSenaNota() {
@@ -445,6 +556,183 @@
         }
       }
 
+      function sumarDias(fechaISO, dias) {
+        var partes = String(fechaISO).split('-');
+        var d = new Date(Date.UTC(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2])));
+        d.setUTCDate(d.getUTCDate() + dias);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function etiquetaDia(fecha, indice) {
+        if (indice === 0) return 'Hoy';
+        if (indice === 1) return 'Mañana';
+        var partes = String(fecha).split('-');
+        var d = new Date(Date.UTC(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2])));
+        var dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+        return dias[d.getUTCDay()] + ' ' + Number(partes[2]);
+      }
+
+      async function pedirDisponibilidad(fecha, servicio, profesionalId) {
+        var respuesta = await fetchConTimeout(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_disponibilidad', {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            p_salon_id: SALON.salon_id,
+            p_profesional_id: profesionalId,
+            p_servicio_id: Number(servicio),
+            p_fecha: fecha
+          })
+        });
+        var datos = await respuesta.json().catch(function () { return null; });
+        if (!respuesta.ok) {
+          throw new Error((datos && (datos.message || datos.details)) || 'disponibilidad_fallida');
+        }
+        return {
+          slots: datos && Array.isArray(datos.slots) ? datos.slots : [],
+          configurado: !!(datos && datos.configurado),
+          cerrado: !!(datos && datos.cerrado)
+        };
+      }
+
+      function profesionalParaDisponibilidad() {
+        var prof = profesionalSeleccionado();
+        if (prof) return prof.id;
+        if (!SALON || !SALON.multi_staff) {
+          return PROFESIONALES.length ? PROFESIONALES[0].id : null;
+        }
+        return null;
+      }
+
+      async function pintarDias() {
+        var cont = $('dias-chips');
+        var estado = $('dias-estado');
+        var fechaInput = $('reserva-fecha');
+        if (!cont || !SALON || !fechaInput) return;
+        var servicio = String(($('reserva-servicio') || {}).value || '');
+        if (!servicio) return;
+
+        var token = ++DIAS_REQUEST;
+        var hoy = fechaLocalISO();
+        var profesionalId = profesionalParaDisponibilidad();
+        var fechas = [];
+        for (var i = 0; i < DIAS_VISIBLES; i++) fechas.push(sumarDias(hoy, i));
+
+        var resultados = await Promise.all(fechas.map(function (fecha) {
+          return pedirDisponibilidad(fecha, servicio, profesionalId)
+            .catch(function () { return null; });
+        }));
+        if (token !== DIAS_REQUEST) return;
+
+        cont.textContent = '';
+        if (estado) { estado.textContent = ''; estado.classList.add('oculto'); }
+        var elegida = null;
+        resultados.forEach(function (r, indice) {
+          var fecha = fechas[indice];
+          var libres = r ? r.slots.length : 0;
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip';
+          chip.dataset.fecha = fecha;
+          chip.appendChild(document.createTextNode(etiquetaDia(fecha, indice)));
+          var small = document.createElement('small');
+          if (!r) small.textContent = 'sin datos';
+          else if (libres) small.textContent = libres + (libres === 1 ? ' libre' : ' libres');
+          else if (r.cerrado) small.textContent = 'cerrado';
+          else if (!r.configurado) small.textContent = 'sin configurar';
+          else small.textContent = 'sin turnos';
+          chip.appendChild(small);
+          if (!libres) chip.classList.add('agotado');
+          chip.setAttribute('aria-pressed', 'false');
+          chip.addEventListener('click', function () { elegirDia(fecha, chip); });
+          cont.appendChild(chip);
+          if (libres && !elegida) elegida = { fecha: fecha, chip: chip };
+        });
+
+        if (elegida) {
+          elegirDia(elegida.fecha, elegida.chip);
+          return;
+        }
+        fechaInput.value = hoy;
+        if (estado) {
+          estado.textContent = 'No hay horarios libres en los próximos ' + DIAS_VISIBLES +
+            ' días. Probá con otro día o escribile al salón.';
+          estado.classList.remove('oculto');
+        }
+        await actualizarSlots();
+      }
+
+      function elegirDia(fecha, chip) {
+        var fechaInput = $('reserva-fecha');
+        if (fechaInput) fechaInput.value = fecha;
+        var cont = $('dias-chips');
+        if (cont) {
+          Array.prototype.forEach.call(cont.querySelectorAll('.chip'), function (c) {
+            c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+          });
+        }
+        actualizarSlots();
+      }
+
+      function pintarHoras(slots, configurado, cerrado, profesionalId) {
+        var cont = $('horas-chips');
+        var select = $('reserva-hora');
+        var aviso = $('sin-horarios');
+        SLOTS_POR_HORA = {};
+        if (cont) cont.textContent = '';
+        if (select) select.textContent = '';
+        if (aviso) { aviso.textContent = ''; aviso.classList.add('oculto'); }
+
+        slots.forEach(function (slot) {
+          var hora = String(slot.hora || '').slice(0, 5);
+          if (!/^\d{2}:\d{2}$/.test(hora)) return;
+          SLOTS_POR_HORA[hora] = slot.profesional_id || profesionalId || null;
+          if (select) {
+            var opt = document.createElement('option');
+            opt.value = hora;
+            opt.textContent = hora;
+            select.appendChild(opt);
+          }
+          if (cont) {
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'chip';
+            chip.dataset.hora = hora;
+            chip.textContent = hora;
+            chip.setAttribute('aria-pressed', 'false');
+            chip.addEventListener('click', function () { elegirHora(hora, chip); });
+            cont.appendChild(chip);
+          }
+        });
+
+        if (!slots.length) {
+          if (aviso) {
+            aviso.textContent = !configurado
+              ? 'El salón todavía no cargó la disponibilidad de este profesional.'
+              : (cerrado
+                ? 'Ese día el salón no atiende. Elegí otro día.'
+                : 'No quedan horarios libres ese día. Probá otro día.');
+            aviso.classList.remove('oculto');
+          }
+          return;
+        }
+        elegirHora(String(slots[0].hora || '').slice(0, 5));
+      }
+
+      function elegirHora(hora, chip) {
+        var select = $('reserva-hora');
+        var cont = $('horas-chips');
+        if (select) select.value = hora;
+        if (cont) {
+          Array.prototype.forEach.call(cont.querySelectorAll('.chip'), function (c) {
+            c.setAttribute('aria-pressed', c === chip || c.dataset.hora === hora ? 'true' : 'false');
+          });
+        }
+      }
+
       async function actualizarSlots() {
         var select = $('reserva-hora');
         var boton = $('reserva-btn');
@@ -456,14 +744,8 @@
           return;
         }
 
-        var prof = profesionalSeleccionado();
-        var profesionalId = prof ? prof.id : null;
-        if (!SALON.multi_staff && !profesionalId && PROFESIONALES.length) {
-          profesionalId = PROFESIONALES[0].id;
-        }
-
+        var profesionalId = profesionalParaDisponibilidad();
         var token = ++SLOTS_REQUEST;
-        SLOTS_POR_HORA = {};
         select.textContent = '';
         select.disabled = true;
         select.setAttribute('aria-busy', 'true');
@@ -473,68 +755,26 @@
         }
 
         try {
-          var respuesta = await fetchConTimeout(SUPABASE_URL + '/rest/v1/rpc/gadu_reserva_disponibilidad', {
-            method: 'POST',
-            headers: {
-              'apikey': SUPABASE_KEY,
-              'Authorization': 'Bearer ' + SUPABASE_KEY,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              p_salon_id: SALON.salon_id,
-              p_profesional_id: profesionalId,
-              p_servicio_id: Number(servicio),
-              p_fecha: fecha
-            })
-          });
-          var datos = await respuesta.json().catch(function () { return null; });
+          var datos = await pedirDisponibilidad(fecha, servicio, profesionalId);
           if (token !== SLOTS_REQUEST) return;
-          if (!respuesta.ok) throw new Error((datos && (datos.message || datos.details)) || 'disponibilidad_fallida');
 
-          var slots = datos && Array.isArray(datos.slots) ? datos.slots : [];
-          slots.forEach(function (slot) {
-            var hora = String(slot.hora || '').slice(0, 5);
-            if (!/^\d{2}:\d{2}$/.test(hora)) return;
-            SLOTS_POR_HORA[hora] = slot.profesional_id || profesionalId;
-            var opt = document.createElement('option');
-            opt.value = hora;
-            opt.textContent = hora;
-            select.appendChild(opt);
-          });
-
-          if (!slots.length) {
-            var vacio = document.createElement('option');
-            vacio.value = '';
-            vacio.textContent = 'Sin horarios disponibles';
-            vacio.disabled = true;
-            select.appendChild(vacio);
-            select.disabled = false;
-            select.removeAttribute('aria-busy');
-            if (boton) {
-              boton.disabled = true;
-              boton.removeAttribute('aria-busy');
-            }
-            return;
-          }
-
+          pintarHoras(datos.slots, datos.configurado, datos.cerrado, profesionalId);
           select.disabled = false;
           select.removeAttribute('aria-busy');
-          select.value = String(slots[0].hora || '').slice(0, 5);
           if (boton) {
-            boton.disabled = false;
+            boton.disabled = !datos.slots.length;
             boton.removeAttribute('aria-busy');
           }
-          mostrarError('');
+          if (datos.slots.length) mostrarError('');
         } catch (error) {
           if (token !== SLOTS_REQUEST) return;
-          var fallo = document.createElement('option');
-          fallo.value = '';
-          fallo.textContent = 'No se pudo cargar la disponibilidad';
-          fallo.disabled = true;
-          select.appendChild(fallo);
+          pintarHoras([], false, false, profesionalId);
           select.disabled = false;
           select.removeAttribute('aria-busy');
-          if (boton) boton.removeAttribute('aria-busy');
+          if (boton) {
+            boton.disabled = true;
+            boton.removeAttribute('aria-busy');
+          }
           mostrarError('No pudimos consultar los horarios disponibles. Probá de nuevo.', actualizarSlots);
         }
       }
@@ -564,8 +804,12 @@
         if (datos.direccion) meta.push(String(datos.direccion));
         if (datos.instagram) meta.push('@' + String(datos.instagram).replace(/^@+/, ''));
         $('salon-meta').textContent = meta.join(' · ');
-        $('salon-bio').textContent = String(datos.bio || '').trim();
-        $('salon-bio').classList.toggle('oculto', !$('salon-bio').textContent);
+        // I117 · Textos residuales: si la bio es solo un saludo ("Gracias"),
+        // no se muestra debajo del nombre/Instagram.
+        var bio = String(datos.bio || '').trim();
+        if (/^[¡!]?\s*gracias[.!]?\s*$/i.test(bio)) bio = '';
+        $('salon-bio').textContent = bio;
+        $('salon-bio').classList.toggle('oculto', !bio);
 
         var logoEl = $('salon-logo');
         logoEl.onerror = function () {
@@ -599,29 +843,17 @@
           return;
         }
         servicios.forEach(function (s) {
-          var fila = document.createElement('div');
-          fila.className = 'servicio';
-          var izq = document.createElement('strong');
-          izq.textContent = String(s.nombre || 'Servicio');
-          var der = document.createElement('span');
           var precio = Number(s.precio) || 0;
-          var dur = Number(s.duracion) || 0;
-          der.textContent = (precio > 0 ? '$' + precio.toLocaleString('es-AR') : '') +
-            (precio > 0 && dur > 0 ? ' · ' : '') +
-            (dur > 0 ? dur + ' min' : '');
-          fila.appendChild(izq);
-          fila.appendChild(der);
-          caja.appendChild(fila);
-
           var opt = document.createElement('option');
           opt.value = String(s.id);
           opt.textContent = String(s.nombre || 'Servicio') +
             (precio > 0 ? ' · $' + precio.toLocaleString('es-AR') : '');
           select.appendChild(opt);
         });
+        // I117 · Los chips de servicio los dibuja pintarServiciosDisponibles().
         pintarServiciosDisponibles();
         aplicarTemaLanding(datos.tema, datos.modo);
-        actualizarSlots();
+        pintarDias();
       }
 
       async function cargar() {
@@ -858,7 +1090,6 @@
         var hoy = fechaLocalISO();
         $('reserva-fecha').min = hoy;
         $('reserva-fecha').value = hoy;
-        actualizarSlots();
         try {
           await cargar();
           ocultarErrorCarga();
@@ -890,14 +1121,27 @@
         var hoy = fechaLocalISO();
         $('reserva-fecha').min = hoy;
         $('reserva-fecha').value = hoy;
-        actualizarSlots();
+        pintarDias();
         mostrarError('');
       });
-      $('reserva-fecha').addEventListener('change', actualizarSlots);
-      $('reserva-servicio').addEventListener('change', actualizarSlots);
-      $('reserva-profesional').addEventListener('change', function () {
-        pintarServiciosDisponibles();
+      $('reserva-fecha').addEventListener('change', function () {
+        // Si elige una fecha a mano, los chips de día dejan de estar activos.
+        var cont = $('dias-chips');
+        if (cont) {
+          Array.prototype.forEach.call(cont.querySelectorAll('.chip'), function (c) {
+            c.setAttribute('aria-pressed', c.dataset.fecha === $('reserva-fecha').value ? 'true' : 'false');
+          });
+        }
         actualizarSlots();
+      });
+      $('reserva-servicio').addEventListener('change', function () {
+        marcarServicio();
+        pintarDias();
+      });
+      $('reserva-profesional').addEventListener('change', function () {
+        marcarChipsProfesional();
+        pintarServiciosDisponibles();
+        pintarDias();
       });
       $('error-retry').addEventListener('click', function () {
         if (typeof REINTENTAR === 'function') REINTENTAR();
