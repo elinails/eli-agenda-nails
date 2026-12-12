@@ -1,27 +1,27 @@
 // ============================================================================
-// GADU TURNOS Â· sync-gadu-pro (v2 Â· Etapa 2 del Plan Pro compartido)
+// GADU TURNOS · sync-gadu-pro (v2 · Etapa 2 del Plan Pro compartido)
 //
-// Se invoca UNA sola vez al iniciar sesiÃ³n en index.html (sin polling).
-// Pregunta a GADU Control por el email ya validado del dueÃ±o y guarda el
-// entitlement en `public.entitlement_control` (cachÃ© con TTL de 10 minutos).
+// Se invoca UNA sola vez al iniciar sesión en index.html (sin polling).
+// Pregunta a GADU Control por el email ya validado del dueño y guarda el
+// entitlement en `public.entitlement_control` (caché con TTL de 10 minutos).
 //
-// QuÃ© cambiÃ³ respecto de la v1:
-//   Â· Consume el contrato v1 completo (plan, pro, trial, source, valid_until,
+// Qué cambió respecto de la v1:
+//   · Consume el contrato v1 completo (plan, pro, trial, source, valid_until,
 //     trial_hasta, features.turnos_pro), no solo un booleano `es_pro`.
-//   Â· NO escribe `salones.plan_id` ni `suscripciones`: asÃ­ una revocaciÃ³n de
+//   · NO escribe `salones.plan_id` ni `suscripciones`: así una revocación de
 //     Control vence sola y el Pro local sigue intacto (nunca se degrada).
-//   Â· Respeta el feature flag `control_entitlement_habilitado` de
-//     `configuracion_global`: si estÃ¡ en false no llama a Control.
-//   Â· Respeta el TTL: con cachÃ© fresca no gasta una request.
-//   Â· Canal firmado: `x-gadu-secret` + `x-gadu-timestamp` + `x-gadu-signature`
+//   · Respeta el feature flag `control_entitlement_habilitado` de
+//     `configuracion_global`: si está en false no llama a Control.
+//   · Respeta el TTL: con caché fresca no gasta una request.
+//   · Canal firmado: `x-gadu-secret` + `x-gadu-timestamp` + `x-gadu-signature`
 //     (HMAC-SHA256 de "<timestamp>.<cuerpo crudo>").
 //
 // Seguridad:
-//   Â· JWT del llamador validado con la publishable key.
-//   Â· service_role SOLO en el servidor.
-//   Â· GADU_INTERNAL_SECRET nunca se expone al frontend.
-//   Â· Si falta configuraciÃ³n o Control no responde: 200 con `saltado` y la
-//     cachÃ© previa intacta (degradaciÃ³n silenciosa, nunca un freemium falso).
+//   · JWT del llamador validado con la publishable key.
+//   · service_role SOLO en el servidor.
+//   · GADU_INTERNAL_SECRET nunca se expone al frontend.
+//   · Si falta configuración o Control no responde: 200 con `saltado` y la
+//     caché previa intacta (degradación silenciosa, nunca un freemium falso).
 //
 // Secrets:
 //   GADU_CONTROL_ENTITLEMENT_URL  URL del endpoint de Control.
@@ -46,7 +46,7 @@ const ORIGENES = [
   "http://127.0.0.1:3080",
 ];
 
-/** TTL de la cachÃ©: 10 minutos, igual que `mi_entitlement_control()`. */
+/** TTL de la caché: 10 minutos, igual que `mi_entitlement_control()`. */
 const TTL_MS = 10 * 60 * 1000;
 
 /** Timeout de la llamada a Control. */
@@ -79,7 +79,7 @@ function json(cuerpo: unknown, estado: number, origen: string | null) {
   });
 }
 
-// â”€â”€ CachÃ© â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Caché ───────────────────────────────────────────────────────────────────
 
 interface FilaEntitlement {
   version: number;
@@ -115,8 +115,8 @@ function esUuid(valor: string | null): boolean {
 }
 
 /**
- * Saneo defensivo del contrato: solo campos conocidos y con tipos vÃ¡lidos.
- * Devuelve `null` si el contrato es invÃ¡lido (no se cachea basura).
+ * Saneo defensivo del contrato: solo campos conocidos y con tipos válidos.
+ * Devuelve `null` si el contrato es inválido (no se cachea basura).
  */
 function sanearContrato(datos: Record<string, unknown>): FilaEntitlement | null {
   const version = Number(datos.version ?? 0);
@@ -152,7 +152,7 @@ function sanearContrato(datos: Record<string, unknown>): FilaEntitlement | null 
   };
 }
 
-/** Pro vigente AHORA segÃºn la fila (misma regla que `_gadu_entitlement_pro`). */
+/** Pro vigente AHORA según la fila (misma regla que `_gadu_entitlement_pro`). */
 function proVigente(fila: FilaEntitlement, ahora: number = Date.now()): boolean {
   if (!fila.pro) return false;
   if (!fila.valid_until) return true;
@@ -240,7 +240,7 @@ async function escribirCache(
   }
 }
 
-// â”€â”€ Canal firmado â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Canal firmado ───────────────────────────────────────────────────────────
 
 function aHex(bytes: ArrayBuffer): string {
   return Array.from(new Uint8Array(bytes))
@@ -324,7 +324,7 @@ async function pedirEntitlement(opciones: {
   }
 }
 
-// â”€â”€ Handler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Handler ─────────────────────────────────────────────────────────────────
 
 Deno.serve(async (req) => {
   const origen = req.headers.get("origin");
@@ -349,7 +349,7 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
   if (!supabaseUrl || !anonKey || !serviceKey) {
-    // No rompemos el login si falta configuraciÃ³n del proyecto.
+    // No rompemos el login si falta configuración del proyecto.
     return json({ ok: false, pro: false, saltado: "config_supabase" }, 200, origen);
   }
 
@@ -368,7 +368,7 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // 1 Â· Feature flag. Sin flag o sin tabla: no se toca nada.
+  // 1 · Feature flag. Sin flag o sin tabla: no se toca nada.
   const flag = await leerFlag(admin);
   if (flag === null) {
     return json({ ok: true, pro: false, actualizado: false, saltado: "sin_sql" }, 200, origen);
@@ -377,7 +377,7 @@ Deno.serve(async (req) => {
     return json({ ok: true, pro: false, actualizado: false, saltado: "flag_off" }, 200, origen);
   }
 
-  // 2 Â· SalÃ³n del dueÃ±o.
+  // 2 · Salón del dueño.
   const { data: salon, error: salonError } = await admin
     .from("salones")
     .select("id, plan_id, es_fundador")
@@ -397,7 +397,7 @@ Deno.serve(async (req) => {
     return json({ ok: true, pro: true, actualizado: false, saltado: "fundador" }, 200, origen);
   }
 
-  // 3 Â· CachÃ© fresca: no se gasta una request (salvo `forzar` explÃ­cito).
+  // 3 · Caché fresca: no se gasta una request (salvo `forzar` explícito).
   let forzar = false;
   try {
     const cuerpoPeticion = await req.clone().json();
@@ -427,7 +427,7 @@ Deno.serve(async (req) => {
     }, 200, origen);
   }
 
-  // 4 Â· ConfiguraciÃ³n del puente.
+  // 4 · Configuración del puente.
   const url = (
     Deno.env.get("GADU_CONTROL_ENTITLEMENT_URL") ||
     Deno.env.get("GADU_CONTROL_PRO_CHECK_URL") ||
@@ -436,11 +436,11 @@ Deno.serve(async (req) => {
   const secreto = Deno.env.get("GADU_INTERNAL_SECRET") || "";
 
   if (!url || secreto.length < 24) {
-    // Sin integraciÃ³n configurada no hay error para la usuaria.
+    // Sin integración configurada no hay error para la usuaria.
     return json({ ok: true, pro: false, actualizado: false, saltado: "no_configurado" }, 200, origen);
   }
 
-  // 5 Â· Control.
+  // 5 · Control.
   const respuesta = await pedirEntitlement({
     url,
     secreto,
@@ -449,7 +449,7 @@ Deno.serve(async (req) => {
   });
 
   if (!respuesta.ok) {
-    // Control caÃ­do, lento o sin SQL: cachÃ© intacta, sin degradar.
+    // Control caído, lento o sin SQL: caché intacta, sin degradar.
     return json({
       ok: false,
       pro: cache ? proVigente(cache as FilaEntitlement) : false,
@@ -458,7 +458,7 @@ Deno.serve(async (req) => {
     }, 200, origen);
   }
 
-  // 6 Â· Control respondiÃ³ ok:false (sin negocio / sin vinculaciÃ³n).
+  // 6 · Control respondió ok:false (sin negocio / sin vinculación).
   if (respuesta.datos.ok === false) {
     const detalle = texto(respuesta.datos.error);
     const motivo = texto(respuesta.datos.motivo);
@@ -482,7 +482,7 @@ Deno.serve(async (req) => {
     }, 200, origen);
   }
 
-  // 7 Â· Control respondiÃ³ ok:true.
+  // 7 · Control respondió ok:true.
   const fila = sanearContrato(respuesta.datos);
   if (!fila) {
     return json({

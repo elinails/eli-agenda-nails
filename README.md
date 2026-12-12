@@ -100,8 +100,8 @@ vercel --prod
 | `SUPABASE_URL` | URL del proyecto Supabase | Frontend + Edge Functions |
 | `SUPABASE_ANON_KEY` / `SUPABASE_PUBLISHABLE_KEY` | Clave pública (anon) | Frontend (`index.html`, `reservar.html`, `admin.html`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Secreto** — solo Edge Functions | `supabase/functions/*/index.ts` (vía `Deno.env`) |
-| `GADU_INTERNAL_SECRET` | Secreto compartido con GADU Control | `sync-gadu-pro` |
-| `GADU_CONTROL_PRO_CHECK_URL` | Endpoint de verificación de GADU Control | `sync-gadu-pro` |
+| `GADU_INTERNAL_SECRET` | Secreto compartido con GADU Control (≥ 24 caracteres) | `sync-gadu-pro` |
+| `GADU_CONTROL_ENTITLEMENT_URL` | Endpoint del entitlement de GADU Control (`/api/gadu/entitlement-turnos`). Se acepta el nombre viejo `GADU_CONTROL_PRO_CHECK_URL` | `sync-gadu-pro` |
 | `GITHUB_BACKUP_TOKEN` | PAT con `actions:write` | `admin-backup-trigger` |
 | `GITHUB_REPO` | `owner/repo` destino del backup | `admin-backup-trigger` |
 | `ADMIN_ORIGINS` | Orígenes permitidos para God Mode | `impersonate`, `admin-user` |
@@ -132,6 +132,27 @@ npm run preview        # Sirve build local para verificación previa
 - **RPCs** (`SECURITY DEFINER` + `search_path` fijo): `turnos_de_cliente`, `obtener_mis_puntos`, `cliente_canjear_puntos`, `crear_resena`, `vincular_mi_cuenta`, etc.
 - **Edge Functions:** Operaciones sensibles (backups, impersonación, admin users, sincronía externa) — corren con `service_role` solo en servidor.
 - **PWA:** `sw.js` cachea shell + assets; `manifest.json` permite "Instalar app" en iOS/Android.
+
+---
+
+## Puente con GADU Control (`i115`)
+
+Turnos puede tomar el **Plan Pro** que emite GADU Control sin compartir base ni Auth:
+la identidad se vincula por el email ya verificado en el JWT de Turnos y un canal
+servidor a servidor firmado (secreto + timestamp + HMAC-SHA256).
+
+- **Caché:** `public.entitlement_control` (una fila por salón, **TTL 10 min**). La
+  escribe solo la Edge Function `sync-gadu-pro` con `service_role`; la app la lee con
+  `mi_entitlement_control()`. Si Control no responde, se mantiene la última caché.
+- **Feature flag:** `configuracion_global.control_entitlement_habilitado` (default
+  `false`). Apagado, el comportamiento es el de siempre; se enciende con un `update`,
+  sin deploy.
+- **Nunca degrada:** `gadu_es_pro()` = Pro local **o** Pro de Control vigente. El Pro
+  pagado en Turnos y el Fundador siguen mandando.
+- **SQL:** [`supabase/sql/i115_gadu_entitlement_control.sql`](supabase/sql/i115_gadu_entitlement_control.sql)
+  (idempotente, no destructivo).
+- **Secrets (solo Edge Functions):** `GADU_CONTROL_ENTITLEMENT_URL` +
+  `GADU_INTERNAL_SECRET` (mismo valor que en Control, ≥ 24 caracteres).
 
 ---
 
