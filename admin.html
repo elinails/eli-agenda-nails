@@ -55,6 +55,21 @@
             --line: #EADFDB;
             --gold: #BE9E6F;
             --gold-ink: #8C6B3A;
+
+            /* I115 · tokens base que faltaban en el panel.
+               --radio y --mono se usaban en .kpi, .tabla .saldo y
+               .movimiento-monto pero nunca se definían: las KPI quedaban a 0px
+               y las cifras perdían la monoespaciada. --overlay sólo existía en
+               index.html.
+               --on-gold / --on-danger son los colores de texto sobre superficies
+               sólidas: dorado y rojo de marca son claros en las 8 paletas y en
+               ambos modos, así que el texto va oscuro (>= 4.5:1 medido). */
+            --radio: 14px;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --overlay: rgba(59, 47, 53, .55);
+            --on-gold: #2B1F26;
+            --on-danger: #FFFFFF;
+            color-scheme: light;
         }
 
         :root[data-theme="dark"] {
@@ -68,6 +83,9 @@
             --line: #4E3A44;
             --gold: #D9BE8E;
             --gold-ink: #D9BE8E;
+            --overlay: rgba(0, 0, 0, .62);
+            --on-danger: #2B1F26;
+            color-scheme: dark;
         }
 
         :root[data-tema="salvia"] {
@@ -264,9 +282,12 @@
             --hairline-2: var(--blush);
             --ink-muted: var(--ink-soft);
 
-            /* 3 niveles de texto: el más tenue se mezcla con el fondo */
+            /* 3 niveles de texto. I115 · el nivel "tenue" se mezclaba 72% con el
+               papel y caía a 2.9-3.4:1 en modo día (kpi-label, th, subtítulos).
+               Al 96% queda en 4.66-6.02:1 día y 7.4-8.4:1 noche, y sigue siendo
+               un escalón más suave que --ink-muted. */
             --ink-subtle: var(--ink-soft);
-            --ink-subtle: color-mix(in srgb, var(--ink-soft) 72%, var(--paper));
+            --ink-subtle: color-mix(in srgb, var(--ink-soft) 96%, var(--paper));
 
             /* estados: la app tiene ok/danger; warn e info se derivan */
             --ok: var(--ok-ink);
@@ -294,8 +315,6 @@
             --danger-ink: #F3A5A5;
             --danger-bg: rgba(224, 121, 110, .20);
 
-            --btn-ink: #221A20;
-
             --topbar: rgba(43, 31, 38, .90);
             --topbar: color-mix(in srgb, var(--paper) 90%, transparent);
 
@@ -304,7 +323,6 @@
         :root[data-theme="light"] {
             --info: #2F5E8F;
             --info-soft: rgba(47, 94, 143, .10);
-            --btn-ink: #FFFFFF;
             --sombra: 0 18px 40px rgba(59, 47, 53, .12);
             /* I94 · estados en claro */
             --ok-ink: #2F6B2F;
@@ -316,10 +334,11 @@
         :root[data-tema="mono-dark"][data-theme="light"] {
             --info: #8FB2D9;
             --info-soft: rgba(143, 178, 217, .14);
-            --btn-ink: #221A20;
         }
 
-        /* I57 · el botón dorado lleva texto claro en modo día */
+        /* I115 · antes acá decía "el botón dorado lleva texto claro en modo día"
+           pero no había ninguna regla: era texto blanco sobre dorado (2.24-3.10:1).
+           El texto sobre dorado ahora es --on-gold en ambos modos. */
 
         /* selector de paletas */
         /* I93 · campana de notificaciones del SuperAdmin */
@@ -343,7 +362,7 @@
             min-width: 17px; height: 17px; padding: 0 4px;
             display: inline-flex; align-items: center; justify-content: center;
             border-radius: 999px;
-            background: var(--danger, #C0392B); color: #fff;
+            background: var(--danger, #C0392B); color: var(--on-danger, #fff);
             font-size: 10px; font-weight: 700; line-height: 1;
             box-shadow: 0 0 0 2px var(--surface-2);
         }
@@ -549,7 +568,7 @@
         .btn:hover { background: var(--surface-3); border-color: var(--hairline-2); }
         .btn:active { transform: translateY(1px); }
         .btn:disabled { opacity: .5; cursor: not-allowed; }
-        .btn-primario { background: var(--gold); border-color: var(--gold); color: var(--btn-ink); font-weight: 600; }
+        .btn-primario { background: var(--gold); border-color: var(--gold); color: var(--on-gold); font-weight: 600; }
         .btn-primario:hover { background: var(--gold-2); border-color: var(--gold-2); }
         .btn-peligro { color: var(--danger); border-color: var(--hairline); background: transparent; }
         .btn-peligro:hover { background: var(--danger-soft); border-color: var(--danger); }
@@ -724,7 +743,7 @@
             justify-content: center;
             border-radius: 999px;
             background: var(--gold);
-            color: #2B1F26;
+            color: var(--on-gold);
             font-size: 11px;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
@@ -818,17 +837,16 @@
         .hist-item:last-child { border-bottom: 0; }
         .hist-fecha { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
         .hist-texto { font-size: 12.5px; line-height: 1.35; }
+        /* I115 · superficie translúcida derivada del tema. Antes era blanco al
+           4% con override aparte por [data-theme] y en modo noche el buscador
+           global (#busqueda-resultados) quedaba casi transparente. */
         .glass {
-            background: rgba(255, 255, 255, .04);
+            background: rgba(255, 255, 255, .72);                          /* fallback sin color-mix */
+            background: color-mix(in srgb, var(--surface) 88%, transparent);
             -webkit-backdrop-filter: blur(18px) saturate(140%);
             backdrop-filter: blur(18px) saturate(140%);
-            border: 1px solid rgba(255, 255, 255, .08);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .05);
-        }
-        [data-theme="light"] .glass {
-            background: rgba(255, 255, 255, .72);
-            border-color: rgba(59, 47, 53, .10);
-            box-shadow: 0 10px 30px rgba(59, 47, 53, .08), inset 0 1px 0 rgba(255, 255, 255, .8);
+            border: 1px solid var(--hairline);
+            box-shadow: var(--sombra);
         }
         .panel-top { padding: 16px; margin-bottom: 14px; }
         .top-lista { display: flex; flex-direction: column; gap: 8px; }
@@ -842,7 +860,11 @@
         .sem-verde { background: var(--ok); box-shadow: 0 0 0 3px rgba(127, 176, 138, .18); }
         .sem-amarillo { background: #D6A24A; box-shadow: 0 0 0 3px rgba(214, 162, 74, .18); }
         .sem-rojo { background: var(--danger); box-shadow: 0 0 0 3px rgba(224, 121, 110, .18); }
-        .grafico svg { display: block; width: 100%; height: auto; }
+        .grafico svg { display: block; width: 100%; height: auto; color: var(--gold); }
+        /* I115 · el SVG usa currentColor: la serie sigue la paleta y se recolorea
+           sola al cambiar de tema, sin volver a pintar el gráfico. */
+        .grafico svg stop { stop-color: currentColor; }
+        .grafico-etiqueta { fill: var(--ink-subtle); opacity: .9; }
         .buscador-global { position: relative; flex: 1; max-width: 380px; }
         .buscador-global input { width: 100%; }
         .buscar-resultados {
@@ -858,7 +880,7 @@
         .badge-alerta {
             margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px;
             display: inline-flex; align-items: center; justify-content: center;
-            border-radius: 999px; background: var(--danger); color: #fff;
+            border-radius: 999px; background: var(--danger); color: var(--on-danger, #fff);
             font-size: 10.5px; font-weight: 700; line-height: 1;
         }
 
@@ -871,7 +893,7 @@
         .muted { color: var(--ink-subtle); font-size: 12.5px; }
         .barras { display: flex; align-items: flex-end; gap: 6px; height: 120px; }
         .barra-caja { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
-        .barra { width: 100%; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, var(--gold), rgba(190,158,111,.35)); min-height: 2px; }
+        .barra { width: 100%; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, var(--gold), rgba(190,158,111,.35)); background: linear-gradient(180deg, var(--gold), color-mix(in srgb, var(--gold) 35%, transparent)); min-height: 2px; }
         .barra-mes { font-size: 9.5px; color: var(--ink-subtle); white-space: nowrap; }
         .switch-fila { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--hairline); }
         .switch-fila:last-child { border-bottom: 0; }
@@ -956,7 +978,7 @@
             align-items: center;
             gap: 4px;
             background: linear-gradient(135deg, var(--gold), var(--gold-ink));
-            color: var(--ink);
+            color: var(--on-gold);
             font-size: 11px;
             font-weight: 600;
             padding: 4px 10px;
@@ -1350,7 +1372,7 @@
         .badge-alerta {
             margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px;
             display: inline-flex; align-items: center; justify-content: center;
-            border-radius: 999px; background: var(--danger); color: #fff;
+            border-radius: 999px; background: var(--danger); color: var(--on-danger, #fff);
             font-size: 10.5px; font-weight: 700; line-height: 1;
         }
         .alerta.error { border-color: rgba(180, 69, 60, .35); }
@@ -1365,9 +1387,11 @@
             font-weight: 500;
             margin-right: 8px;
         }
-        .badge-ok { background: #E8F5E9; color: #2D6D3D; }
-        .badge-fondo { background: #F0F0F0; color: #666666; }
-        .badge-amarillo { background: #FFF8E1; color: #BF8F00; }
+        /* I115 · chips tokenizados (estas tres clases no se usan hoy en el DOM,
+           pero tenían colores fijos que reaparecerían si se reutilizan). */
+        .badge-ok { background: var(--ok-soft); color: var(--ok); }
+        .badge-fondo { background: var(--surface-3); color: var(--ink-muted); }
+        .badge-amarillo { background: var(--warn-soft); color: var(--warn); }
 
         /* I79 · estilos bulk actions y checklist */
         .filtro-masivo {
@@ -1400,17 +1424,20 @@
             align-items: center;
             gap: 8px;
         }
+        /* I115 · el checklist se armaba con crema fija (#F7EFEC / #3B2F35 /
+           #BE9E6F): en modo noche aparecía un bloque claro dentro del modal
+           "Completar perfil y aprobar". Ahora usa tokens del tema. */
         .checklist-aprobacion {
             margin: 20px 0;
             padding: 16px;
-            background: #F7EFEC;
+            background: var(--surface-2);
             border-radius: 12px;
-            border-left: 4px solid #BE9E6F;
+            border-left: 4px solid var(--gold);
         }
         .checklist-aprobacion h4 {
             font-size: 14px;
             font-weight: 600;
-            color: #3B2F35;
+            color: var(--ink);
             margin-bottom: 12px;
         }
         .checklist-item {
@@ -1422,8 +1449,10 @@
             padding: 6px 0;
             font-size: 13px;
         }
-        .checklist-ok { color: #2D6D3D; }
-        .checklist-pendiente { color: #8C6B3A; }
+        .checklist-ok { color: var(--ok); }
+        /* pendiente: --warn sobre --surface-2 quedaba en 4.3:1 en 5 paletas;
+           va en --ink-muted (>= 5:1) y la señal la da el ✗ del propio ítem. */
+        .checklist-pendiente { color: var(--ink-muted); }
 
         /* â”€â”€ I66 · operaciones, adopción y soporte â”€â”€ */
         .operaciones-fila {
@@ -3267,9 +3296,9 @@
                 grad.setAttribute("x1", "0"); grad.setAttribute("y1", "0");
                 grad.setAttribute("x2", "0"); grad.setAttribute("y2", "1");
                 var stop1 = document.createElementNS(NS, "stop");
-                stop1.setAttribute("offset", "0%"); stop1.setAttribute("stop-color", "#BE9E6F"); stop1.setAttribute("stop-opacity", "0.45");
+                stop1.setAttribute("offset", "0%"); stop1.setAttribute("stop-opacity", "0.45");
                 var stop2 = document.createElementNS(NS, "stop");
-                stop2.setAttribute("offset", "100%"); stop2.setAttribute("stop-color", "#BE9E6F"); stop2.setAttribute("stop-opacity", "0.02");
+                stop2.setAttribute("offset", "100%"); stop2.setAttribute("stop-opacity", "0.02");
                 grad.appendChild(stop1); grad.appendChild(stop2); defs.appendChild(grad); svg.appendChild(defs);
 
                 var area = document.createElementNS(NS, "polygon");
@@ -3287,7 +3316,7 @@
                     rect.setAttribute("width", anchoBarra.toFixed(1));
                     rect.setAttribute("height", alto.toFixed(1));
                     rect.setAttribute("rx", "3");
-                    rect.setAttribute("fill", "#BE9E6F");
+                    rect.setAttribute("fill", "currentColor");
                     rect.setAttribute("opacity", "0.85");
                     svg.appendChild(rect);
                 });
@@ -3297,7 +3326,7 @@
                 var linea = document.createElementNS(NS, "polyline");
                 linea.setAttribute("points", puntos.join(" "));
                 linea.setAttribute("fill", "none");
-                linea.setAttribute("stroke", "#BE9E6F");
+                linea.setAttribute("stroke", "currentColor");
                 linea.setAttribute("stroke-width", "2");
                 linea.setAttribute("stroke-linejoin", "round");
                 svg.appendChild(linea);
@@ -3306,7 +3335,7 @@
                     circulo.setAttribute("cx", (PAD_X + i * paso).toFixed(1));
                     circulo.setAttribute("cy", yDe(v).toFixed(1));
                     circulo.setAttribute("r", "2.5");
-                    circulo.setAttribute("fill", "#BE9E6F");
+                    circulo.setAttribute("fill", "currentColor");
                     var titulo = document.createElementNS(NS, "title");
                     titulo.textContent = mesCorto(serie[i].mes) + ": " + dinero(v);
                     circulo.appendChild(titulo);
@@ -3322,8 +3351,7 @@
                 texto.setAttribute("y", ALTO - 8);
                 texto.setAttribute("text-anchor", "middle");
                 texto.setAttribute("font-size", "9");
-                texto.setAttribute("fill", "currentColor");
-                texto.setAttribute("opacity", "0.6");
+                texto.setAttribute("class", "grafico-etiqueta");
                 texto.textContent = mesCorto(f.mes);
                 svg.appendChild(texto);
             });
@@ -8543,6 +8571,15 @@
             }
         }
 
+        // I115 · el canvas 2D no resuelve var(): hay que leer el token ya
+        // computado. Antes 'var(--ok)' se descartaba en silencio y quedaba negro.
+        function colorTema(nombre, respaldo) {
+            try {
+                var valor = getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+                return valor || respaldo;
+            } catch (error) { return respaldo; }
+        }
+
         async function cargarGraficoFlujoDatos() {
             try {
                 var res = await supabase.rpc('admin_resumen_mensual_puntos', { p_meses: 6 });
@@ -8573,7 +8610,7 @@
                     var alturaCanjeado = (d.puntos_canjeados || 0) / alturaMax * (alto - margen);
 
                     // Barra de ganados (verde)
-                    ctx.fillStyle = 'var(--ok)';
+                    ctx.fillStyle = colorTema('--ok', '#2F6B2F');
                     ctx.beginPath();
                     ctx.moveTo(x, alto);
                     ctx.lineTo(x + anchoBarra / 2, alto);
@@ -8583,7 +8620,7 @@
 
                     // Barra de canjeados (rojo)
                     if (alturaCanjeado > 0) {
-                        ctx.fillStyle = 'var(--danger)';
+                        ctx.fillStyle = colorTema('--danger', '#9B2C2C');
                         ctx.beginPath();
                         ctx.moveTo(x + anchoBarra / 2, alto);
                         ctx.lineTo(x + anchoBarra, alto);
@@ -8594,7 +8631,7 @@
                 });
 
                 // Ejes
-                ctx.strokeStyle = 'var(--line)';
+                ctx.strokeStyle = colorTema('--line', '#EADFDB');
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(margen, alto - margen);
@@ -8602,7 +8639,7 @@
                 ctx.stroke();
 
                 // Etiquetas
-                ctx.fillStyle = 'var(--ink-soft)';
+                ctx.fillStyle = colorTema('--ink-soft', '#776569');
                 ctx.font = '10px sans-serif';
                 ctx.textAlign = 'center';
                 datos.forEach(function (d, i) {
