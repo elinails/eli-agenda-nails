@@ -16805,7 +16805,13 @@
             }
 
             async function limiteDelPlan() {
-                const planId = contexto.planId === 'premium' ? 'pro' : (contexto.planId || 'gratis');
+                // I116 · Plan efectivo: un Pro vigente de GADU Control no cambia
+                // `salones.plan_id`, así que mirar solo eso dejaba a la dueña
+                // bloqueada con el cupo de Gratis.
+                const planLocal = planVigente.plan || contexto.planId || 'gratis';
+                const planId = (controlProVigente() && !contexto.esFundador)
+                    ? 'pro'
+                    : (planLocal === 'premium' ? 'pro' : planLocal);
                 const base = {
                     gratis: { nombre: 'Gratis', limite: 1 },
                     pro: { nombre: 'Pro', limite: 10 }
@@ -16858,10 +16864,15 @@
                     if (error) {
                         const texto = String(error.message || error.code || '');
                         if (/limite_plan/i.test(texto)) {
+                            // I116 · el servidor manda el cupo real: `limite_plan:N`.
+                            const limiteServidor = (texto.match(/limite_plan:\s*(\d+)/i) || [])[1];
+                            const limite = limiteServidor ? Number(limiteServidor) : plan.limite;
                             if (esPlanGratis()) {
                                 mostrarUpsellMultiStaff();
                             } else {
-                                fallo('Llegaste al límite de personas activas de tu plan ' + plan.nombre + '.');
+                                fallo('Tu plan ' + plan.nombre + ' permite ' + limite + ' persona' +
+                                     (limite === 1 ? '' : 's') + ' activa' + (limite === 1 ? '' : 's') +
+                                     ' (incluida la dueña). Para sumar más personas, pasá a un plan con más cupo.');
                             }
                         } else if (/owner_unico|ya_es_duena/i.test(texto)) {
                             fallo('Este salón ya tiene dueña. Solo se pueden invitar empleadas.');
