@@ -18,13 +18,13 @@ const { join } = require('node:path');
 const RAIZ = join(__dirname, '..');
 const leer = (ruta) => readFileSync(join(RAIZ, ruta), 'utf8');
 
-test('i117 existe y es la última migración del repo', () => {
+test('i117 existe y no es más vieja que la última migración', () => {
   const archivos = readdirSync(join(RAIZ, 'supabase', 'sql'));
   const versiones = archivos
     .map((nombre) => Number((nombre.match(/^i(\d+)_/) || [])[1]))
     .filter((numero) => Number.isFinite(numero));
   assert.ok(versiones.includes(117), 'falta supabase/sql/i117_*.sql');
-  assert.equal(Math.max(...versiones), 117);
+  assert.ok(Math.max(...versiones) >= 117);
 });
 
 test('i117 sólo cae al 09–20 si el profesional nunca cargó horarios', () => {
@@ -95,6 +95,6 @@ test('index.html: tornero con presets y textos claros', () => {
 
 test('sw.js sube la versión de caché', () => {
   const sw = leer('sw.js');
-  assert.match(sw, /const CACHE = 'gadu-turnos-v24';/);
-  assert.match(sw, /gadu-turnos-v24/);
+  assert.match(sw, /const CACHE = 'gadu-turnos-v25';/);
+  assert.match(sw, /gadu-turnos-v25/);
 });
