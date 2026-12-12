@@ -647,7 +647,15 @@
             top: 0;
             height: 100dvh;
             z-index: 40;
+            /* El contenido (10 secciones + pie) puede superar el alto del
+               viewport: sin esto el padre .app lo recorta y no hay scroll. */
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scrollbar-gutter: stable;
         }
+        /* Las secciones del sidebar no se comprimen: el scroll es del panel. */
+        .sidebar-marca, .sidebar-toggle, .nav, .sidebar-pie { flex: 0 0 auto; }
         /* Colapso del sidebar.
            Desktop: body.sidebar-colapsado lo pliega por ancho (sin dejar hueco).
            Mobile : el drawer usa body.menu-abierto (ver @media 980px). */
@@ -1167,6 +1175,24 @@
         .select-inline { min-height: 32px; padding: 4px 8px; font-size: 12px; background: var(--surface-2); border-radius: 7px; }
         .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
+        /* Planes: la tabla puede ser mas ancha que el panel; la columna
+           Guardar queda fija a la derecha para que nunca se pierda. */
+        #seccion-planes .tabla { min-width: 900px; }
+        #seccion-planes .tabla td { white-space: normal; }
+        #seccion-planes .tabla th, #seccion-planes .tabla td { padding: 8px 10px; }
+        #seccion-planes .tabla thead th:last-child,
+        #seccion-planes .tabla td.celda-accion {
+            position: sticky;
+            right: 0;
+            z-index: 2;
+            background: var(--surface-1);
+            box-shadow: -10px 0 12px -10px rgba(0, 0, 0, .35);
+        }
+        #seccion-planes .tabla tbody tr:hover td.celda-accion { background: var(--surface-2); }
+        #seccion-planes .toolbar input[type="text"],
+        #seccion-planes .toolbar input[type="number"] { flex: 1 1 150px; width: auto; min-width: 0; }
+        #seccion-planes .toolbar .btn { flex: 0 0 auto; }
+
         .grid-anuncios { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
         .panel h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
         .panel .sub { margin: 0 0 16px; color: var(--ink-subtle); font-size: 12.5px; }
@@ -1358,6 +1384,10 @@
             }
             .tabla tbody td.celda-accion { justify-content: flex-end; padding-top: 10px; }
             .tabla tbody td.celda-accion::before { content: ''; }
+            /* En mobile la tabla pasa a tarjetas: sin ancho minimo ni sticky. */
+            #seccion-planes .tabla { min-width: 0; }
+            #seccion-planes .tabla thead th:last-child,
+            #seccion-planes .tabla td.celda-accion { position: static; box-shadow: none; }
             .salon-nombre { white-space: normal; }
             .drawer { width: 100%; border-left: 0; padding: 20px; }
             .drawer-acciones .btn { flex: 1 1 100%; }
@@ -3517,7 +3547,7 @@
                 tdPlan.appendChild(crear('div', 'salon-id', p.id));
                 var nombre = document.createElement('input');
                 nombre.type = 'text'; nombre.maxLength = 40;
-                nombre.className = 'btn'; nombre.style.width = '100%'; nombre.style.minWidth = '130px';
+                nombre.className = 'btn'; nombre.style.width = '100%'; nombre.style.minWidth = '110px';
                 nombre.value = String(p.nombre || '');
                 nombre.setAttribute('aria-label', 'Nombre del plan ' + p.id);
                 tdPlan.appendChild(nombre);
@@ -3546,7 +3576,7 @@
                 tdDesc.setAttribute('data-label', 'Descripción');
                 var desc = document.createElement('input');
                 desc.type = 'text'; desc.maxLength = 120;
-                desc.className = 'btn'; desc.style.width = '100%'; desc.style.minWidth = '160px';
+                desc.className = 'btn'; desc.style.width = '100%'; desc.style.minWidth = '140px';
                 desc.value = String(p.descripcion || '');
                 tdDesc.appendChild(desc);
                 fila.appendChild(tdDesc);
