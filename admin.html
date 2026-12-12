@@ -4932,6 +4932,8 @@
                     fundador_nota: p.fundador_nota || ''
                 };
             });
+            // I119 · completar con el Pro vigente de GADU Control (solo lectura).
+            await cargarPlanesEfectivos();
         }
 
         async function cargarKpis() {
@@ -4964,16 +4966,19 @@
             var pastdue = 0;
             var gratis = 0;
             var fundadores = 0;
+            var proControl = 0;
             salones.forEach(function (s) {
                 // I103 · un Fundador usa Pro pero NO paga: no suma MRR.
                 if (s.es_fundador) fundadores++;
+                // I119 · Pro de Control: lo cobra GADU Control, Turnos no suma MRR.
+                if (s.pro_control) proControl++;
                 if (s.estado === 'trial') trial++;
                 else if (s.estado === 'past_due') pastdue++;
                 else if (s.estado === 'active') {
                     activos++;
                     if (!s.es_fundador) mrr += precioPlan(s.plan_id);
                 }
-                if (s.plan_id === 'gratis') gratis++;
+                if (s.plan_id === 'gratis' && !s.pro_control) gratis++;
             });
             $('kpi-mrr').textContent = dinero(mrr);
             $('kpi-trial').textContent = String(trial);
@@ -4981,6 +4986,10 @@
             $('kpi-activos').textContent = String(activos);
             $('kpi-pastdue').textContent = String(pastdue);
             $('kpi-gratis').textContent = String(gratis);
+            var kpiGratis = $('kpi-gratis');
+            if (kpiGratis && proControl > 0) {
+                kpiGratis.title = proControl + ' salón(es) con Pro de GADU Control (no cuentan como Gratis)';
+            }
             var kpiFund = $('kpi-fundadores');
             if (kpiFund) kpiFund.textContent = String(fundadores);
         }
@@ -5101,6 +5110,8 @@
                 fila.appendChild(celda('Dueña', s.dueno));
                 var tdPlanFila = celda('Plan', planPill(s.plan_id));
                 if (esFundador(s)) tdPlanFila.appendChild(chipFundador(s));
+                // I119 · el Pro de GADU Control se muestra como badge, sin cambiar el plan local.
+                if (s.pro_control) tdPlanFila.appendChild(chipProControl(s));
                 fila.appendChild(tdPlanFila);
                 fila.appendChild(celda('Suscripción', estadoPill(s.estado)));
                 fila.appendChild(celda('Miembros', s.miembros));
@@ -5473,6 +5484,47 @@
         }
 
         function esFundador(s) { return !!(s && s.es_fundador); }
+
+        // ── I119 · plan efectivo en el panel (solo lectura) ─────────────────
+        // El plan local (`salones.plan_id`) y el Pro de GADU Control se muestran
+        // juntos sin tocar el plan ni `gadu_es_pro`. Si la RPC no está aplicada
+        // en Supabase, el panel sigue igual con el plan local.
+        var planesEfectivos = {};
+        var planEfectivoDisponible = false;
+
+        async function cargarPlanesEfectivos() {
+            planesEfectivos = {};
+            planEfectivoDisponible = false;
+            try {
+                var res = await supabase.rpc('admin_salones_plan_efectivo');
+                if (res.error) throw res.error;
+                (res.data || []).forEach(function (fila) {
+                    if (fila && fila.salon_id) planesEfectivos[String(fila.salon_id)] = fila;
+                });
+                planEfectivoDisponible = true;
+            } catch (error) {
+                console.info('I119 · plan efectivo no disponible (aplicar i119):', error && error.message);
+            }
+            salones.forEach(function (s) {
+                var fila = planesEfectivos[String(s.id)] || null;
+                s.pro_control = !!(fila && fila.pro === true && fila.source === 'control');
+                s.plan_efectivo = fila && fila.plan_efectivo ? fila.plan_efectivo : 'local';
+                s.entitlement_valid_until = fila ? fila.entitlement_valid_until || null : null;
+                s.entitlement_consultado_en = fila ? fila.entitlement_consultado_en || null : null;
+            });
+        }
+
+        function chipProControl(s) {
+            var chip = crear('span', 'pill pill-info', 'Pro Control');
+            var detalle = [];
+            if (s.entitlement_valid_until) detalle.push('hasta ' + fechaCorta(s.entitlement_valid_until));
+            if (s.entitlement_consultado_en) detalle.push('consultado ' + fechaCorta(s.entitlement_consultado_en));
+            chip.title = detalle.length
+                ? 'Pro vigente desde GADU Control · ' + detalle.join(' · ')
+                : 'Pro vigente desde GADU Control (sin vencimiento)';
+            return chip;
+        }
+        // ── fin I119 ───────────────────────────────────────────────────────
 
         function sincronizarFundadorLocal(s, datos) {
             var fila = datos || {};

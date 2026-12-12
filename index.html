@@ -14989,6 +14989,99 @@
                 return !!(control && control.habilitado && control.proEfectivo);
             }
 
+            // ── I119 · TTL + foco: revalidación del entitlement ──────────────
+            // Sin polling. Al volver a la pestaña (o al recuperar el foco) se
+            // revisa si la caché de `entitlement_control` venció (10 min) y, solo
+            // si corresponde, se revalida. Si la red o Control fallan se conserva
+            // el estado anterior: nunca se degrada un plan local ni Fundador y
+            // esta capa no escribe `salones.plan_id` (el no-downgrade lo garantiza
+            // `gadu_es_pro()` en el servidor).
+            const TTL_ENTITLEMENT_MS = 10 * 60 * 1000;
+            const REVALIDACION_FOCO_MS = 60 * 1000;
+            const REVALIDACION_CONTROL_MS = 10 * 60 * 1000;
+            let ultimaRevalidacionFoco = 0;
+            let ultimoSyncForzado = 0;
+
+            function entitlementVencido(control) {
+                if (!control) return false;
+                if (control.stale === true) return true;
+                if (!control.consultadoEn) return true;
+                const consultado = Date.parse(control.consultadoEn);
+                if (!Number.isFinite(consultado)) return true;
+                return (Date.now() - consultado) > TTL_ENTITLEMENT_MS;
+            }
+
+            function revalidacionEntitlementNecesaria(control) {
+                if (!control) return false;
+                // Flag apagado confirmado por la RPC: no se consulta ni se toca nada.
+                if (control.disponible === true && control.habilitado === false) return false;
+                // Sin datos (RPC no aplicada o caída) o caché vencida.
+                return control.disponible !== true || entitlementVencido(control);
+            }
+
+            function cambioEntitlementVisible(antes) {
+                const control = planVigente.control;
+                return controlProVigente() !== antes.pro
+                    || control.trial !== antes.trial
+                    || control.dias !== antes.dias
+                    || control.plan !== antes.plan;
+            }
+
+            async function revalidarEntitlementSiVence() {
+                if (typeof document !== 'undefined' && document.hidden) return;
+                if (!supabase || !contexto.salonId) return;
+                if (document.body.classList.contains('modo-soporte')) return;
+                const control = planVigente.control;
+                if (!control) return;
+                if (!revalidacionEntitlementNecesaria(control)) return;
+
+                const ahora = Date.now();
+                if (ahora - ultimaRevalidacionFoco < REVALIDACION_FOCO_MS) return;
+                ultimaRevalidacionFoco = ahora;
+
+                const antes = {
+                    pro: controlProVigente(),
+                    trial: control.trial,
+                    dias: control.dias,
+                    plan: control.plan
+                };
+                await cargarEntitlementControl(true);
+                if (!cambioEntitlementVisible(antes)) return;
+
+                // Cambió algo visible: se recalcula el plan efectivo y la UI.
+                // Todas las llamadas son de lectura; el server decide el plan.
+                planVigente.cargado = false;
+                await cargarPlanEfectivo(true);
+                await pintarMiPlan();
+                actualizarBloqueosPro();
+            }
+
+            async function sincronizarEntitlementSiSigueVencido() {
+                if (contexto.rol !== 'owner') return;
+                if (document.body.classList.contains('modo-soporte')) return;
+                if (!revalidacionEntitlementNecesaria(planVigente.control)) return;
+                const ahora = Date.now();
+                if (ahora - ultimoSyncForzado < REVALIDACION_CONTROL_MS) return;
+                ultimoSyncForzado = ahora;
+                await sincronizarGaduPro(true);
+            }
+
+            (function conectarRevalidacionEntitlement() {
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden) {
+                        revalidarEntitlementSiVence()
+                            .then(sincronizarEntitlementSiSigueVencido)
+                            .catch(function () { /* se conserva el estado previo */ });
+                    }
+                });
+                window.addEventListener('focus', function () {
+                    revalidarEntitlementSiVence()
+                        .then(sincronizarEntitlementSiSigueVencido)
+                        .catch(function () { /* se conserva el estado previo */ });
+                });
+            })();
+            // ── fin I119 ─────────────────────────────────────────────────────
+
             function diasEnPalabras(cantidad) {
                 if (cantidad === null || cantidad === undefined) return '';
                 if (cantidad <= 0) return 'hoy';

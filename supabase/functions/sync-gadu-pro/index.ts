@@ -377,12 +377,39 @@ Deno.serve(async (req) => {
     return json({ ok: true, pro: false, actualizado: false, saltado: "flag_off" }, 200, origen);
   }
 
-  // 2 · Salón del dueño.
+  // 2 · Salón del usuario. Mismo criterio que `index.html` y
+  // `mi_entitlement_control()`: membresías activas, owner activa primero y, a
+  // igualdad de rol, la más antigua (`creado_en` ascendente). Antes se resolvía
+  // por el dueño del salón con `limit(1)` sin orden: en cuentas con varios
+  // salones la caché podía escribirse en uno y la app leerla en otro, y una
+  // empleada o manager nunca sincronizaba.
+  const { data: membresias, error: membresiasError } = await admin
+    .from("miembros_salon")
+    .select("salon_id, rol, activo, creado_en")
+    .eq("user_id", user.id)
+    .order("creado_en", { ascending: true });
+
+  if (membresiasError) {
+    return json({ ok: false, pro: false, saltado: "sin_membresia" }, 200, origen);
+  }
+
+  const activas = (Array.isArray(membresias) ? membresias : []).filter(
+    (m: Record<string, unknown>) =>
+      Boolean(m) && m.activo !== false && typeof m.salon_id === "string",
+  );
+
+  if (activas.length === 0) {
+    return json({ ok: true, pro: false, actualizado: false, saltado: "sin_salon" }, 200, origen);
+  }
+
+  // Owner activa primero; si no hay, la membresía activa más antigua (staff/manager).
+  const elegida =
+    activas.find((m: Record<string, unknown>) => m.rol === "owner") || activas[0];
+
   const { data: salon, error: salonError } = await admin
     .from("salones")
     .select("id, plan_id, es_fundador")
-    .eq("dueno_user_id", user.id)
-    .limit(1)
+    .eq("id", elegida.salon_id as string)
     .maybeSingle();
 
   if (salonError) {
@@ -395,6 +422,26 @@ Deno.serve(async (req) => {
   // Un Fundador ya tiene Pro sin vencimiento: no se toca.
   if (salon.es_fundador === true) {
     return json({ ok: true, pro: true, actualizado: false, saltado: "fundador" }, 200, origen);
+  }
+
+  // La identidad con GADU Control se resuelve por email: el plan del salón es el
+  // de la DUEÑA. Un staff/manager puede tener otra cuenta (o ninguna) en Control,
+  // así que no se consulta ni se escribe la caché con su email: eso podría pisar
+  // el Pro de la dueña. Se devuelve la caché existente y se deja que
+  // `mi_entitlement_control()` la lea como cualquier miembro.
+  if (elegida.rol !== "owner") {
+    const cacheMiembro = await leerCache(admin, elegida.salon_id as string);
+    return json({
+      ok: true,
+      pro: cacheMiembro ? proVigente(cacheMiembro as FilaEntitlement) : false,
+      es_pro: cacheMiembro ? proVigente(cacheMiembro as FilaEntitlement) : false,
+      plan: cacheMiembro?.plan ?? null,
+      trial: cacheMiembro?.trial === true,
+      source: cacheMiembro?.source ?? null,
+      valid_until: cacheMiembro?.valid_until ?? null,
+      actualizado: false,
+      saltado: "sin_owner",
+    }, 200, origen);
   }
 
   // 3 · Caché fresca: no se gasta una request (salvo `forzar` explícito).
