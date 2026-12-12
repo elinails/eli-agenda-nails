@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="dark" data-modo="dark">
 <head>
     <meta charset="UTF-8">
     <script>
         // I57 · el tema se aplica antes de pintar para que no haya flash.
+        // I116 · data-theme = preferencia de la persona; data-modo = modo
+        // EFECTIVO (lo que realmente se ve). Las paletas mono-* fijan el modo,
+        // así que el chrome (logo, alertas, color-scheme) se engancha a
+        // data-modo y no a la preferencia.
         (function () {
             var guardado = null;
             try { guardado = localStorage.getItem("eli_admin_tema"); } catch (error) { /* modo privado */ }
@@ -15,6 +19,9 @@
             try { paleta = localStorage.getItem("eli_admin_paleta"); } catch (error) { /* modo privado */ }
             if (!paleta || PALETAS.indexOf(paleta) < 0) paleta = "blush";
             document.documentElement.setAttribute("data-tema", paleta);
+
+            var modo = paleta === "mono-light" ? "light" : (paleta === "mono-dark" ? "dark" : tema);
+            document.documentElement.setAttribute("data-modo", modo);
         })();
 
         // El toggle del menu lateral vive en el script principal (abajo):
@@ -72,7 +79,7 @@
             color-scheme: light;
         }
 
-        :root[data-theme="dark"] {
+        :root[data-modo="dark"] {
             --paper: #2B1F26;
             --surface: #3A2830;
             --surface-2: #452F3A;
@@ -101,7 +108,7 @@
             --gold-ink: #7E6738;
         }
 
-        :root[data-tema="salvia"][data-theme="dark"] {
+        :root[data-tema="salvia"][data-modo="dark"] {
             --paper: #1E2721;
             --surface: #28332B;
             --surface-2: #334036;
@@ -127,7 +134,7 @@
             --gold-ink: #856742;
         }
 
-        :root[data-tema="mauve"][data-theme="dark"] {
+        :root[data-tema="mauve"][data-modo="dark"] {
             --paper: #241A24;
             --surface: #332533;
             --surface-2: #3F2F3F;
@@ -153,7 +160,7 @@
             --gold-ink: #8A6A12;
         }
 
-        :root[data-tema="rose-gold"][data-theme="dark"] {
+        :root[data-tema="rose-gold"][data-modo="dark"] {
             --paper: #241C1B;
             --surface: #322624;
             --surface-2: #3E2E2B;
@@ -179,7 +186,7 @@
             --gold-ink: #866A1F;
         }
 
-        :root[data-tema="golden-glam"][data-theme="dark"] {
+        :root[data-tema="golden-glam"][data-modo="dark"] {
             --paper: #1F1A10;
             --surface: #2B2416;
             --surface-2: #382F1D;
@@ -205,7 +212,7 @@
             --gold-ink: #85652E;
         }
 
-        :root[data-tema="nude-gold"][data-theme="dark"] {
+        :root[data-tema="nude-gold"][data-modo="dark"] {
             --paper: #221B14;
             --surface: #2E251B;
             --surface-2: #3A2F22;
@@ -218,6 +225,10 @@
             --gold-ink: #DDC08A;
         }
 
+        /* I116 · mono-light y mono-dark son paletas de un solo modo: el modo
+           efectivo (data-modo) lo fija sincronizarModo()/el pre-paint, así que
+           ya no hace falta duplicar los tokens para el caso "paleta forzada en
+           el modo contrario" (esa combinación ya no existe). */
         :root[data-tema="mono-light"] {
             --paper: #FAFAFA;
             --surface: #FFFFFF;
@@ -231,33 +242,7 @@
             --gold-ink: #333333;
         }
 
-        :root[data-tema="mono-light"][data-theme="dark"] {
-            --paper: #FAFAFA;
-            --surface: #FFFFFF;
-            --surface-2: #F0F0F0;
-            --blush: #E2E2E2;
-            --blush-2: #EDEDED;
-            --ink: #111111;
-            --ink-soft: #5A5A5A;
-            --line: #D9D9D9;
-            --gold: #9A9A9A;
-            --gold-ink: #333333;
-        }
-
         :root[data-tema="mono-dark"] {
-            --paper: #0F0F0F;
-            --surface: #1A1A1A;
-            --surface-2: #242424;
-            --blush: #3A3A3A;
-            --blush-2: #2A2A2A;
-            --ink: #F5F5F5;
-            --ink-soft: #B0B0B0;
-            --line: #333333;
-            --gold: #C9C9C9;
-            --gold-ink: #E8E8E8;
-        }
-
-        :root[data-tema="mono-dark"][data-theme="light"] {
             --paper: #0F0F0F;
             --surface: #1A1A1A;
             --surface-2: #242424;
@@ -320,7 +305,7 @@
 
             --sombra: 0 20px 50px rgba(0, 0, 0, .45);
         }
-        :root[data-theme="light"] {
+        :root[data-modo="light"] {
             --info: #2F5E8F;
             --info-soft: rgba(47, 94, 143, .10);
             --sombra: 0 18px 40px rgba(59, 47, 53, .12);
@@ -330,11 +315,9 @@
             --danger-ink: #9B2C2C;
             --danger-bg: #FDECEC;
         }
-        /* mono-dark fuerza chrome oscuro aun en modo día */
-        :root[data-tema="mono-dark"][data-theme="light"] {
-            --info: #8FB2D9;
-            --info-soft: rgba(143, 178, 217, .14);
-        }
+        /* I116 · con data-modo, mono-dark ya es "modo noche" por definición:
+           no hace falta reponer aquí el --info oscuro (mono-dark nunca se ve
+           en modo día). */
 
         /* I115 · antes acá decía "el botón dorado lleva texto claro en modo día"
            pero no había ninguna regla: era texto blanco sobre dorado (2.24-3.10:1).
@@ -466,11 +449,15 @@
         .paleta-muestras i { width: 11px; height: 11px; border-radius: 50%; display: block; }
         .paleta-opcion span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-        /* I57 · icono del toggle: sol en modo noche, luna en modo día */
-        [data-theme="light"] .icono-luna { display: none; }
-        [data-theme="dark"] .icono-sol { display: none; }
-        [data-theme="light"] .alerta.error { border-color: rgba(180, 69, 60, .35); }
-        [data-theme="light"] .alerta.ok { border-color: rgba(46, 122, 87, .35); }
+        /* I57 · el icono del toggle muestra el modo VIGENTE: sol de día, luna
+           de noche. I116 · con paletas mono-* el modo lo fija la paleta y el
+           botón queda inactivo (aria-disabled), no deshabilitado nativo, para
+           que siga siendo enfocable y muestre su explicación. */
+        [data-modo="light"] .icono-luna { display: none; }
+        [data-modo="dark"] .icono-sol { display: none; }
+        #tema-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+        [data-modo="light"] .alerta.error { border-color: rgba(180, 69, 60, .35); }
+        [data-modo="light"] .alerta.ok { border-color: rgba(46, 122, 87, .35); }
         *, *::before, *::after {
             box-sizing: inherit;
         }
@@ -514,8 +501,8 @@
         /* GADU Turnos · logo de marca según día/noche */
         .gadu-logo { display: block; max-width: 100%; height: auto; }
         .gadu-logo-dark { display: none; }
-        [data-theme="dark"] .gadu-logo-light { display: none; }
-        [data-theme="dark"] .gadu-logo-dark { display: block; }
+        [data-modo="dark"] .gadu-logo-light { display: none; }
+        [data-modo="dark"] .gadu-logo-dark { display: block; }
         .admin-gadu-logo { width: 178px; margin: 0 0 10px; }
         .sidebar-marca .admin-gadu-logo { width: 158px; margin-bottom: 8px; }
         .marca { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: .01em; }
@@ -537,8 +524,8 @@
             min-height: 42px;
         }
         /* I94 · que el ícono nativo del date picker combine con el tema */
-        :root[data-theme="dark"] input[type="date"] { color-scheme: dark; }
-        :root[data-theme="light"] input[type="date"] { color-scheme: light; }
+        :root[data-modo="dark"] input[type="date"] { color-scheme: dark; }
+        :root[data-modo="light"] input[type="date"] { color-scheme: light; }
         input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: var(--gold);
@@ -2828,23 +2815,51 @@
 
         // â”€â”€ I57 · tema día / noche â”€â”€
         // La preferencia vive en localStorage y se aplica temprano en el <head>.
-        // Acá solo se mantiene el botón sincronizado con el tema vigente.
+        // Acá se mantiene el botón sincronizado y se calcula el modo EFECTIVO.
         var CLAVE_TEMA = 'eli_admin_tema';
 
         function temaActual() {
             return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
         }
 
-        function aplicarTema(tema, guardar) {
-            var elegido = tema === 'light' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', elegido);
+        // I116 · hay paletas que fijan el modo: mono-light siempre es día y
+        // mono-dark siempre es noche. Devuelven null las paletas normales, que
+        // respetan la preferencia (data-theme).
+        function modoFijadoPorPaleta() {
+            var paleta = document.documentElement.getAttribute('data-tema') || 'blush';
+            if (paleta === 'mono-light') return 'light';
+            if (paleta === 'mono-dark') return 'dark';
+            return null;
+        }
+
+        // I116 · data-modo es lo que el CSS usa para el chrome (logo, alertas,
+        // color-scheme). Nunca queda desfasado de la paleta ni del tema, y el
+        // botón refleja el modo real, no la preferencia guardada.
+        function sincronizarModo() {
+            var fijo = modoFijadoPorPaleta();
+            var modo = fijo || (temaActual() === 'light' ? 'light' : 'dark');
+            document.documentElement.setAttribute('data-modo', modo);
+
             var boton = $('tema-btn');
-            if (boton) {
-                var aClaro = elegido === 'dark';
-                boton.setAttribute('aria-pressed', elegido === 'light' ? 'true' : 'false');
+            if (!boton) return;
+            boton.setAttribute('aria-pressed', modo === 'light' ? 'true' : 'false');
+            if (fijo) {
+                var esDia = modo === 'light';
+                boton.setAttribute('aria-disabled', 'true');
+                boton.setAttribute('aria-label', 'Modo ' + (esDia ? 'día' : 'noche') + ' fijado por la paleta Mono');
+                boton.title = 'La paleta Mono fija el modo ' + (esDia ? 'día' : 'noche') + '. Elegí otra paleta para usar el switch.';
+            } else {
+                boton.removeAttribute('aria-disabled');
+                var aClaro = modo === 'dark';
                 boton.setAttribute('aria-label', aClaro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
                 boton.title = aClaro ? 'Cambiar a modo día' : 'Cambiar a modo noche';
             }
+        }
+
+        function aplicarTema(tema, guardar) {
+            var elegido = tema === 'light' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', elegido);
+            sincronizarModo();
             if (guardar) { try { localStorage.setItem(CLAVE_TEMA, elegido); } catch (error) { /* sin storage */ } }
         }
 
@@ -2853,6 +2868,10 @@
             var boton = $('tema-btn');
             if (!boton) return;
             boton.addEventListener('click', function () {
+                if (boton.getAttribute('aria-disabled') === 'true') {
+                    toast('La paleta Mono fija el modo. Elegí otra paleta para usar el switch.', 'ok');
+                    return;
+                }
                 aplicarTema(temaActual() === 'dark' ? 'light' : 'dark', true);
             });
         })();
@@ -2915,6 +2934,9 @@
             document.documentElement.setAttribute('data-tema', elegida);
             if (guardar) { try { localStorage.setItem(CLAVE_PALETA, elegida); } catch (error) { /* sin storage */ } }
             pintarOpcionesPaleta();
+            // I116 · mono-* cambia el modo efectivo: hay que resincronizar el
+            // chrome y el estado del switch en el mismo paso.
+            sincronizarModo();
         }
 
         function abrirPaletas() {
