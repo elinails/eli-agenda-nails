@@ -14874,7 +14874,25 @@
                 motivo: null,
                 dias: null,
                 trialHasta: null,
-                venceEn: null
+                venceEn: null,
+                // I115 · entitlement de GADU Control (caché con TTL 10 min).
+                // Solo puede SUMAR Pro: nunca degrada un plan local ni Fundador.
+                control: {
+                    cargado: false,
+                    disponible: false,
+                    habilitado: false,
+                    vinculado: false,
+                    pro: false,
+                    proEfectivo: false,
+                    plan: null,
+                    trial: false,
+                    source: null,
+                    validUntil: null,
+                    dias: null,
+                    consultadoEn: null,
+                    stale: true,
+                    motivo: null
+                }
             };
 
             async function cargarPlanEfectivo(forzar) {
@@ -14900,14 +14918,67 @@
                     planVigente.venceEn = fila.vence_en || null;
                     // El plan efectivo manda: también para los límites de plan.
                     if (planVigente.plan) contexto.planId = planVigente.plan;
+                    // I115 · Primero el entitlement de Control: si suma Pro, los
+                    // candados y las paletas tienen que verlo desde el arranque.
+                    await cargarEntitlementControl(forzar === true);
                     planProPaletas = !esPlanGratis();
                     planPaletasResuelto = true;
                     refrescarCandados();
                 } catch (error) {
                     planVigente.disponible = false;
                     console.warn('I56 · no se pudo leer mi_plan_efectivo:', error && error.message);
+                    // I115: aunque falle el plan local, Control todavía puede sumar Pro.
+                    await cargarEntitlementControl(forzar === true);
                 }
                 return planVigente;
+            }
+
+            // ── I115 · Entitlement de GADU Control (caché + TTL 10 min) ──────
+            // Read-only. Si la RPC no existe todavía, falla la red o el flag está
+            // apagado, `disponible` queda en false y el plan local manda igual.
+            // El Pro de Control nunca reemplaza al local: se suman.
+            async function cargarEntitlementControl(forzar) {
+                const control = planVigente.control;
+                if (!supabase || !contexto.salonId) {
+                    control.disponible = false;
+                    return control;
+                }
+                if (control.cargado && !forzar) return control;
+                control.cargado = true;
+                try {
+                    const { data, error } = await supabase.rpc('mi_entitlement_control');
+                    if (error) throw error;
+                    const fila = Array.isArray(data) ? data[0] : data;
+                    if (!fila || fila.ok !== true) {
+                        control.disponible = false;
+                        return control;
+                    }
+                    control.disponible = true;
+                    control.habilitado = fila.habilitado === true;
+                    control.vinculado = fila.vinculado === true;
+                    control.pro = fila.pro === true;
+                    control.proEfectivo = fila.pro_efectivo === true;
+                    control.plan = fila.plan || null;
+                    control.trial = fila.trial === true;
+                    control.source = fila.source || null;
+                    control.validUntil = fila.valid_until || null;
+                    control.dias = (fila.dias_restantes === null || fila.dias_restantes === undefined)
+                        ? null
+                        : Number(fila.dias_restantes);
+                    control.consultadoEn = fila.consultado_en || null;
+                    control.stale = fila.stale === true;
+                    control.motivo = fila.vinculacion || null;
+                } catch (error) {
+                    control.disponible = false;
+                    console.info('I115 · entitlement de GADU Control no disponible:', error && error.message);
+                }
+                return control;
+            }
+
+            // ¿Control otorga Pro vigente a este salón? (flag + caché + fecha)
+            function controlProVigente() {
+                const control = planVigente.control;
+                return !!(control && control.habilitado && control.proEfectivo);
             }
 
             function diasEnPalabras(cantidad) {
@@ -14965,6 +15036,8 @@
             function esPlanGratis() {
                 // Fundador siempre es Pro, aunque el plan efectivo venga raro.
                 if (contexto.esFundador === true) return false;
+                // I115 · el Pro de GADU Control suma (nunca quita).
+                if (controlProVigente()) return false;
                 // I56: manda el plan efectivo; si la RPC no está, el guardado.
                 const plan = planVigente.plan || contexto.planId || 'gratis';
                 return plan === 'gratis';
@@ -15399,13 +15472,25 @@
                 await cargarPlanes();
                 // I56: primero el plan efectivo, después se pinta todo.
                 await cargarPlanEfectivo();
-                const actualId = contexto.planId === 'premium' ? 'pro' : (contexto.planId || 'gratis');
+                const actualId = (controlProVigente() && !contexto.esFundador)
+                    ? 'pro'
+                    : (contexto.planId === 'premium' ? 'pro' : (contexto.planId || 'gratis'));
                 const actual = datosPlan(actualId);
                 const gratis = datosPlan('gratis');
                 const pro = datosPlan('pro');
 
                 const chip = document.getElementById('mi-plan-chip');
-                if (chip) chip.textContent = actual.nombre;
+                if (chip) {
+                    // I115 · Prueba Pro otorgada por GADU Control: se muestra
+                    // como Pro con sus días. Nunca se nombra un pago.
+                    const control = planVigente.control;
+                    if (controlProVigente() && control.trial) {
+                        chip.textContent = actual.nombre + ' · Prueba'
+                            + (control.dias !== null && control.dias !== undefined ? ' (' + control.dias + ' d)' : '');
+                    } else {
+                        chip.textContent = actual.nombre;
+                    }
+                }
 
                 // I56: aviso de vigencia (trial, gracia, vencido, suspendido).
                 const bloqueEstado = document.getElementById('mi-plan-estado');
@@ -15509,25 +15594,36 @@
                 if (contexto.rol === 'owner') sincronizarGaduPro();
             }
 
-            // GADU Control → GADU Turnos. Una sola consulta por sesión.
-            // Si la función no está desplegada o faltan secretos, se omite en
-            // silencio y la app sigue con el plan actual.
+            // GADU Control → GADU Turnos (I115). Una sola consulta por sesión.
+            // · Con el flag apagado no se llama a Control.
+            // · Con caché fresca (TTL 10 min) tampoco se gasta una request.
+            // · Si la función no está desplegada o faltan secretos, se omite en
+            //   silencio y la app sigue con el plan actual.
             let syncGaduProHecho = false;
-            async function sincronizarGaduPro() {
-                if (syncGaduProHecho) return;
+            async function sincronizarGaduPro(forzar) {
+                if (syncGaduProHecho && !forzar) return;
                 if (!supabase || contexto.rol !== 'owner') return;
                 syncGaduProHecho = true;
                 if (document.body.classList.contains('modo-soporte')) return;
-                if (!esPlanGratis()) return;
+
+                const control = planVigente.control;
+                if (control && control.disponible && control.habilitado === false) return;
+                if (!forzar && control && control.disponible && control.stale === false) return;
+
                 try {
                     const { data, error } = await supabase.functions.invoke('sync-gadu-pro', {
-                        body: { origen: 'turnos' }
+                        body: { origen: 'turnos', forzar: forzar === true }
                     });
                     if (error) throw error;
-                    if (data && data.pro === true && data.actualizado === true) {
+                    if (data && data.saltado) {
+                        console.info('GADU Control · ' + data.saltado);
+                    }
+                    const toco = data && (data.actualizado === true || data.saltado === 'cache_fresca');
+                    if (toco) {
                         planVigente.cargado = false;
                         await cargarPlanEfectivo(true);
                         await pintarMiPlan();
+                        actualizarBloqueosPro();
                     }
                 } catch (error) {
                     console.info('GADU Control: sincronización omitida.', error && error.message);
